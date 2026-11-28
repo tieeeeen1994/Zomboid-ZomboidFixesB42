@@ -26,8 +26,9 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 - **Limit Workshop uploads** (many subscribers): batch fixes into one release. workshop.txt = short summary; every
   detail in forum.txt (the pinned thread). Never trim feature text to fit Steam's 8000 characters.
 - **The server always runs the Workshop copy**, Java add-on included (user, 2026-11-29). `~/bin/zomboid-update-mods`
-  (run by hand, then restart) downloads every `WorkshopItems=` item of NuecaB42.ini with steamcmd and runs Zomboid
-  Fixes' own `java/install.bash`. Don't edit `zomboid-start` or the other scripts for this, and never scp a jar or
+  (run by hand, then restart) asks Steam's GetPublishedFileDetails for each `WorkshopItems=` item's manifest, downloads
+  with steamcmd only those whose manifest differs from `appworkshop_108600.acf` (or missing on disk), and runs Zomboid
+  Fixes' own `java/install.bash` only when its Workshop jar / menu.lua differ from the installed ones. Don't edit `zomboid-start` or the other scripts for this, and never scp a jar or
   mod files onto the server. After an upload, don't call the server fine until its mirror's `mod.info` shows the new
   version and it has restarted.
 - **MP tests**: the client runs this dev folder, the server the Workshop copy (ID 3800148259, fetched only at server
