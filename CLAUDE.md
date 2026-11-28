@@ -12,8 +12,9 @@ changed for this mod is in "42.22 changes that touch this mod" below, and notes 
 ## 42.22 changes that touch this mod
 
 Reviewed 2026-11-10 by diffing a full Vineflower decompile of the 42.22.2 jar against the 42.21 one (486 changed
-classes) and reading every changed vanilla Lua file a fix wraps. Now vanilla (the fixes are listed as redundant in
-TODO.md; each is harmless while it stays):
+classes) and reading every changed vanilla Lua file a fix wraps. Now vanilla (cleaned up 2026-11-29: MapSymbols is a
+one-time restore, UserPanel keeps only its own two tick boxes, PrintMedia lost its paper map half, the FastTransfers
+cheat path is gone):
 - Map item markings sync: `ISWorldMapSymbolTool:syncMapItem` → `syncItemFields` after every edit, and
   `SyncItemFieldsPacket` carries a `MapItem`'s symbols (`MapItem.saveData/loadData`, `clearUserAnnotations` before
   loading). Maps whose markings only live in `*_MapSymbols.lua`'s modData still need one restore.
@@ -49,8 +50,15 @@ Optimization, optional) → `-javaagent:ZomboidFixesB42/zfix-agent.jar` → any 
 the previous one's bytes, so a class pzopt replaces reaches us as pzopt's; pzopt's installers only prepend / remove
 their own argument. Each patch (`java/src/zfix/patches/`) names one method and the fingerprints of the code it was
 written for (instructions with symbolic operands, SHA-256, first 8 bytes); other code there is skipped and logged.
-premain loads no game class. Toggles: `<game>/ZomboidFixesB42/java.ini`, `Option=true` (missing = off; the shipped
-file has every fix on). `java/build.sh` (JDK: `source /d/PZ_Optimization/local/pzopt-env.sh`) compiles into the
+premain loads no game class. Toggles: `<Zomboid>/Lua/ZomboidFixesB42_java.ini` (written by the main menu's ZOMBOID FIXES screen,
+`java/menu.lua`, shipped beside the jar and run by the `MainMenu` patch at the end of `LuaManager.LoadDirBase()`
+(clients only) through `RunLua`, so it is in no Lua load list and never in the MP file check `NetChecksum`; loose Lua
+in `media/lua` would be, the game's `SandboxVars.lua` exemption compares a lowercased path and never matches; its lines win; `<Zomboid>` = `-cachedir=` from
+`sun.java.command` else user.home/Zomboid), then `<game>/ZomboidFixesB42/java.ini` (servers); the agent writes
+`<Zomboid>/Lua/ZomboidFixesB42_java_status.txt` (`Option=on|off|skipped`, rewritten when a patch skips), from which the
+screen builds its rows, so a new fix needs only its name and text in menu.lua's `FIXES` (English: no mod
+translations at the main menu). `java.ini`: `Option=true` (missing = off; the shipped
+file has every fix on). `java/build.sh` (JDK 25 + vineflower + PZ_DIR in the repo's gitignored `local/`, `local/env.sh`, sourced by build.sh) compiles into the
 gitignored `Contents/.../42.20/java/` and runs `zfix.Check` (fingerprint + JVM verifier) against the installed jar;
 `java/install.sh install|uninstall` copies into the game folder and edits `ProjectZomboid64.json`. On Windows the
 agent needs a launch wrapper (`java/launch.cmd` = pzopt's `pzopt-launch.cmd`, jre64\bin on PATH); a Windows server's
@@ -68,7 +76,40 @@ queued craft's start cost M x M x Q x inputs Kahlua reads, 100-600 ms with a bat
 indexes the queue once per state: table, size, first / last action, current action + `craftStarted`; a second patch
 under the same line wraps `CraftRecipeData.setManualInputsFor` in `QueuedAmount.enter/exit` (exit before each return and
 in a catch-all handler) so each item's answer is kept for that call). `zfix.Check` also verifies each class with all its
-patches applied together. `fixMovedItems` (Lua, CraftingPerformance) finds 12+ moved ingredients in one tree walk. java.ini
+patches applied together. `CraftAddInputOnce` (`CraftRecipeData$InputScriptData.addInputItem` ran `consumeInputFromItems` twice per added
+ingredient: `isInputItemsSatisifiedToMaximum` repeats `isInputItemsSatisfied`'s call, idempotent with `clearUsed`; its
+tail is inlined, private fields read as a nestmate; ~54% of a queued batch's start in the 2026-11-28 profile).
+`NoDebugShortcuts` (`NetworkPlayerAI.checkDebugInput` returns). `PzoptLoadingFreeze` patches PZ Optimization's own
+`pzopt.LuaZombie.frameStart` (loaded from the game folder by the system loader, so our transformer sees it; `Check`
+reads such classes from the game folder): it took `LuaEventManager`'s `EventMap` monitor every main-thread step, which
+the loader thread holds while it fires Lua events, so the loading screen froze ~24 s per join; it now returns while
+`GameLoadingState.loader` is alive. Rule (the user's, 2026-11-29): the pzopt fork carries no game edits; fixes go in
+this Java add-on (the fork's `noDebugShortcuts` override was reverted there and moved here).
+`AnimalPenClientReplay` (client `DesignationZoneAnimal.doMeta` = `check()` only), `AnimalPenCatchUp` (server/SP: the
+baby loop's `Set.size()` -> 1; `AnimalManagerMain.fromWorker` sets `fromMeta` only while the zone is not `streamed`, so
+late arrivals no longer freeze), `TimedActionReject` (`NetTimedAction.parse`: a throwing `actionArgs.load` -> action
+null -> the existing Reject). `FastForwardAnimEvents` (`AnimEventEmulator.update` -> `zfix.rt.AnimEvents`: per-event game clock = real ms x
+`getTrueMultiplier`, exactly vanilla at 1x, catch-up above; tested against the real emulator: 1x identical, 40x
+141 vs 3 firings of an 800 ms event in 3 s), `FastForwardItems` (server item step x speed in
+`InventoryItem.calculateTimeMultiplier`; `Food.update`'s cookingTime increases x the Lua fix's S*min(1,a)/min(1,S*a)),
+`FastForwardTransfers` (`Transaction.getDuration` / speed on a server; the server's fast forward state carries
+`javaTransfers`, clients then skip the CMD_TRANSFER_TIMED path and stretch `getItemTransactionDuration` back by the
+speed; `ZomboidFixesB42.realTransactionDuration` is the unstretched one). Washers / dryers (ProcessIsoObject every
+update, game-clock minutes) and nutrition already follow fast forward (checked 2026-11-29).
+`BagContentsSync` (GameServer's five container sends wrapped in `zfix.rt.BagSends` enter / exit: vehicle as parent for a
+bag in a vehicle part, whole outer bag resent from `ServerMap.preupdate` otherwise; covers Java callers too).
+`ConsistentSaves` (lost entities after crashes / restored backups, traced 2026-11-29): `GameEntityManager.Save` truncated
+`entity_data.bin` in place under no lock (now temp file + atomic rename under `IsoChunk.WriteLock`,
+`zfix.rt.AtomicFileOutputStream`); `ZipBackup`'s locked second pass took a top-level save file from the unlocked first pass
+whenever that pass had it, changed or not (`lambda$writeBackupArchive$2`: top-level files now re-zipped when changed),
+so `entity_data.bin` never matched the chunk files; the locked pass now waits up to 5 s for `GameEntityManager.needSave`;
+and `ServerMap.ServerCell.update` skipped hot saves on a dedicated server (`!GameServer.server &&`), so a loaded chunk's
+file kept MetaTags the next `entity_data.bin` no longer had (hot saves now run, via `saveChunk` -> the saver thread).
+A Lua fix a Java fix replaces steps aside through `ZomboidFixesB42.javaFixOn(option)`
+(shared, reads the status file once) and its sandbox tooltip says so (the user's rule, 2026-11-29; the menu's text
+names the Lua fix): AnimalZoneResync (client), BabyAnimalCatchUp; StuckActions stays as a backstop, CraftingPerformance
+mostly stops waiting by itself.
+`fixMovedItems` (Lua, CraftingPerformance) finds 12+ moved ingredients in one tree walk. java.ini
 `Verify=true` makes runtime helpers run the game's code beside theirs and print `CraftQueuedAmount mismatch` lines
 to console.txt. The installers append java.ini lines a player's copy lacks (missing = off), keeping the rest. Runtime helpers live in
 `zfix.rt` (compiled against the game jar, loaded by the game on first call; premain never touches them).
@@ -642,8 +683,9 @@ Lua: `player:getStats():get(CharacterStat.X)` / `:set(CharacterStat.X, v)` (`set
   action and sets `ignoreAction`), but only that one world item is addressed per transaction. Its `isValid` turns false
   as soon as the world item leaves the square, which stops the action (and the queue behind it) when a server move
   lands first. Callers: world Grab menu, `ISBuildingObject` picking up materials, search mode icons. Java's
-  `Transaction.getDuration` never reads the instant cheat; `FastTransfers` sends each grab batch as `CMD_TRANSFER`
-  from the floor instead.
+  `Transaction.getDuration` read no cheat in 42.21; since 42.22 it is 0 for `isTimedActionInstant()`, so the old
+  `FastTransfers` cheat path (`CMD_TRANSFER`) was removed 2026-11-29; the Java `FastForwardAnimEvents` also gives a
+  cheating player's emulated events the catch-up (shrunk periods such as `ISHutchGrabEgg`'s 20 ms).
 - The fast transfer path (`*_Transfer.lua` / `*_Server.lua`, Fast Timed Actions cheat and fast forward's timed
   batches) used to decline floor items outside the 3x3 around the **server's** position of the player (trails the
   client's while walking) and to check the main inventory's weight, which vanilla's server never does; a declined item
@@ -1418,8 +1460,8 @@ Body-stat editing belongs to `Capability.CanModifyBodyStats` (admin and moderato
   Ctrl+Z `/createhorde2` of one zombie in front. Ctrl+A is also the inventory's select-all
   (`ISInventoryPane` ~1986), so selecting all items spawns a bull (reported 2026-11-10). Lua cannot block it, and
   the Lua console needs `-debug` (Java `UIDebugConsole`), so admins keep the flag (a sidebar Debug button without
-  it was built and dropped 2026-11-10 for that reason). The user's pzopt fork (`D:\PZ_Optimization`) overrides
-  `NetworkPlayerAI` instead: `checkDebugInput` returns at once with Config `noDebugShortcuts` (default on).
+  it was built and dropped 2026-11-10 for that reason). The Java add-on's `NoDebugShortcuts` makes
+  `checkDebugInput` return at once (moved from the user's pzopt fork, 2026-11-29).
 - `client/DebugUIs/DebugMenu/General/ISStatsAndBody.lua` is the Body panel. It edits `getPlayer()` only, sliders
   write the local copy and then call `sendPlayerStat` / `sendPlayerNutrition`. Everything else it edits
   (HealthFromFoodTimer, TimeSinceLastSmoke, ColdDamageStage, OverallBodyHealth, ColdStrength, the Fitness perk level,

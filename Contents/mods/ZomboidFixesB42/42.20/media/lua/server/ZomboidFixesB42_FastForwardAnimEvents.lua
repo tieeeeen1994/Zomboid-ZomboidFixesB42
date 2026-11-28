@@ -75,7 +75,8 @@ local events = {}
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42
-    return vars ~= nil and vars.MultiplayerFastForward == true
+    -- The Java add-on's FastForwardAnimEvents runs the emulator at the game speed itself: step aside there.
+    return vars ~= nil and vars.MultiplayerFastForward == true and not ZomboidFixesB42.javaFixOn("FastForwardAnimEvents")
 end
 
 --- Mark the action ended when the server completes or stops it.

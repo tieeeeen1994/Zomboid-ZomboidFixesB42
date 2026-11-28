@@ -201,9 +201,8 @@ local function listed(option, action)
 end
 
 --- Must this action finish before auto fast forward votes (AutoFastForwardFinishFirstActions)?
--- A transfer the instant cheat makes instant never has to.
 local function finishesFirst(action)
-    return listed("AutoFastForwardFinishFirstActions", action) and not action.zfixFast
+    return listed("AutoFastForwardFinishFirstActions", action)
 end
 
 -- Local player index -> { voted, votedAt, heldFor, busySince, idleSince, current,
@@ -349,6 +348,8 @@ local function onServerCommand(module, command, args)
     }
     -- Read by ZomboidFixesB42_Transfer.lua, which times transfers at this speed.
     ZomboidFixesB42.fastForwardSpeed = state.speed
+    -- The server's Java add-on times transfers at this speed (FastForwardTransfers): see ZomboidFixesB42_Transfer.lua.
+    ZomboidFixesB42.fastForwardJavaTransfers = args.javaTransfers == true
     if type(args.votes) == "table" then
         for id, speed in pairs(args.votes) do
             state.votes[tostring(id)] = tonumber(speed) or 1

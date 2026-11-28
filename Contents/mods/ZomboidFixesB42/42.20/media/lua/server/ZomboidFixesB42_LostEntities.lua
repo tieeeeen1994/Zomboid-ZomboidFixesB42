@@ -154,6 +154,8 @@ local saveQueue = {}
 local queued = {}
 
 local function chunkSavesAllowed()
+    -- The Java add-on's ConsistentSaves hot-saves these chunks itself, on the chunk saver's thread.
+    if ZomboidFixesB42.javaFixOn("ConsistentSaves") then return false end
     local period = getServerOptions():getInteger("BackupsPeriod")
     return not period or period <= 0
 end

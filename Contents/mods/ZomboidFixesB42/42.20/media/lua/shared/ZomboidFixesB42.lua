@@ -93,7 +93,6 @@ ZomboidFixesB42 = ZomboidFixesB42 or {}
 ZomboidFixesB42.MODULE = "ZomboidFixesB42"
 
 -- client -> server
-ZomboidFixesB42.CMD_TRANSFER = "instantTransfer"
 ZomboidFixesB42.CMD_ANIMAL_GENDER = "setAnimalGender"
 ZomboidFixesB42.CMD_FORAGE_DEBUG_ICON = "createForageIcon"
 ZomboidFixesB42.CMD_FORAGE_REFRESH_ZONE = "refreshForageZone"
@@ -104,7 +103,6 @@ ZomboidFixesB42.CMD_FLUID_DEBUG = "addFluidDebug"
 ZomboidFixesB42.CMD_HUTCH_REMOVE_EGG = "hutchRemoveEgg"
 ZomboidFixesB42.CMD_REMOVE_MAKEUP = "removeMakeUp"
 ZomboidFixesB42.CMD_NOTEBOOK_LOCK = "notebookLock"
-ZomboidFixesB42.CMD_MAP_READ = "mapRead"
 ZomboidFixesB42.CMD_FAST_FORWARD_VOTE = "fastForwardVote"
 ZomboidFixesB42.CMD_FAST_FORWARD_HELLO = "fastForwardHello"
 ZomboidFixesB42.CMD_TURBO_INSERT = "turboInsertCartridge"
@@ -159,6 +157,31 @@ ZomboidFixesB42.CMD_REMOVE_ITEM_TOOL_DONE = "removeItemToolDone"
 -- fast forward, faster forward and wait. Multiplayer fast forward offers exactly
 -- these, so a vote can only ever be one of them.
 ZomboidFixesB42.FAST_FORWARD_SPEEDS = { 1, 5, 20, 40 }
+
+--[[ The optional Java add-on's fixes on this machine. Its agent writes Zomboid/Lua/ZomboidFixesB42_java_status.txt at
+    every start, one "Option=on|off|skipped" line per fix (on = switched on in java.ini or the main menu's ZOMBOID FIXES
+    screen; skipped = written when the fix met other game code than it was made for, as its class loaded). A Lua fix
+    that a Java fix replaces asks here and steps aside where the Java one runs. Read on the first question after Lua
+    loads (in game, so the classes these fixes edit have loaded by then); no file = no Java add-on, every answer false.
+    On a dedicated server it is the server's own file. --]]
+local javaStatus = nil
+
+function ZomboidFixesB42.javaFixOn(option)
+    if not javaStatus then
+        javaStatus = {}
+        local reader = getFileReader("ZomboidFixesB42_java_status.txt", false)
+        if reader then
+            while true do
+                local line = reader:readLine()
+                if not line then break end
+                local id, state = string.match(line, "^([%w_]+)=(%a+)")
+                if id then javaStatus[id] = state end
+            end
+            reader:close()
+        end
+    end
+    return javaStatus[option] == "on"
+end
 
 function ZomboidFixesB42.isFastForwardSpeed(speed)
     for _, allowed in ipairs(ZomboidFixesB42.FAST_FORWARD_SPEEDS) do
@@ -230,13 +253,6 @@ function ZomboidFixesB42.isZombieNear(player)
     end
     return false
 end
-
--- How long a cheated item transfer takes, in the same units as the vanilla
--- ISInventoryTransferAction maxTime. 1 is what ISInventoryTransferAction:new gives
--- single player under the cheat (isTimedActionInstant), so the transfer is over in
--- a tick and shows no progress bar. In multiplayer it still lasts until the
--- server's move has arrived; see the client file.
-ZomboidFixesB42.TRANSFER_MAX_TIME = 1
 
 --- How long moving one item takes at normal speed, in timed action units (20 ms of
 -- real time on a server). The server's own length, zombie.core.Transaction.getDuration

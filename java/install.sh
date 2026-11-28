@@ -37,6 +37,7 @@ case "${1:-}" in
     # Copy, then rename into place: a running game or server reads classes from the jar it opened, and a rename
     # leaves that file untouched (cp would rewrite it in place); the new jar is used from the next start.
     cp "$src/zfix-agent.jar" "$dst/.zfix-agent.jar.new" && mv -f "$dst/.zfix-agent.jar.new" "$dst/zfix-agent.jar"
+    cp "$src/menu.lua" "$dst/"
     if [[ -f "$dst/java.ini" ]]; then
       # Keep the choices; add the lines of fixes that are new since that copy (a missing line means off).
       $py - "$src/java.ini" "$dst/java.ini" <<'PY'

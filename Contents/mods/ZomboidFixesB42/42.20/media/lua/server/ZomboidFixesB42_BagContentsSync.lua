@@ -58,7 +58,8 @@ if isClient() then return end
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42
-    return vars ~= nil and vars.BagContentsSync == true
+    -- The Java add-on's BagContentsSync does the same inside GameServer's own sends (Java's callers included): step aside.
+    return vars ~= nil and vars.BagContentsSync == true and not ZomboidFixesB42.javaFixOn("BagContentsSync")
 end
 
 -- Bags inside bags; vanilla stops far short of this.

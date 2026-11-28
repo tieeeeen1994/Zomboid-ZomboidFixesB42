@@ -1,5 +1,5 @@
 --[[
-    Zomboid Fixes B42.20 -- server, read brochures, fliers and maps show on the world map
+    Zomboid Fixes B42.20 -- server, read brochures and fliers show on the world map
 
     The world map's print media layer (ISWorldMap:renderPrintMedia) draws an icon for
     every media ID in character:getReadPrintMedia(), a set saved with the player.
@@ -12,14 +12,11 @@
         server. The auto-reveal of the locations (getCore()
         :getOptionAutoRevealPrintMediaMapLocations()) is also asked of the server's
         Core, not the player's own option.
-      * Paper maps: ISInventoryPaneContextMenu.onCheckMap calls
-        playerObj:addReadMap(map) on the client only, so the server never saves it
-        and a relog forgets the map was read.
 
     So the server tells the owner each media ID it adds
     (client/ZomboidFixesB42_PrintMedia.lua adds it and reveals the locations if the
-    player's own option says so), and records a map the client says it read, after
-    finding that map in the player's inventory.
+    player's own option says so). Paper maps were recorded here as well until 42.22,
+    whose ISReadMapItem (shared) calls addReadMap in its server complete.
 --]]
 
 if isClient() then return end
@@ -45,20 +42,3 @@ function ISReadABook:complete(...)
     end
     return result
 end
-
-local function onMapRead(player, args)
-    if not player or not isEnabled() then return end
-    local id = tonumber(args.id)
-    if not id then return end
-    local map = ZomboidFixesB42.findItemById(player:getInventory(), id)
-    if not map or not instanceof(map, "MapItem") then return end
-    player:addReadMap(map)
-end
-
-local function onClientCommand(module, command, player, args)
-    if module ~= ZomboidFixesB42.MODULE then return end
-    if command ~= ZomboidFixesB42.CMD_MAP_READ then return end
-    onMapRead(player, args or {})
-end
-
-Events.OnClientCommand.Add(onClientCommand)

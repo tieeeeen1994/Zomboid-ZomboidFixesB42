@@ -1,29 +1,20 @@
 --[[
-    Zomboid Fixes B42.20 -- client, the User Panel's corner info choices are remembered
+    Zomboid Fixes B42.20 -- client, the User Panel can hide the game version and the coordinates line
 
-    The multiplayer User Panel (client/ISUI/UserPanel/ISUserPanelUI.lua, 42.21) has two
-    tick boxes, Show connection info and Show server info. They call the Lua globals
-    setShowConnectionInfo / setShowServerInfo, which only set two static fields of
-    zombie/network/NetworkAIParams (both false when the game starts; its Init puts them
-    back to false / true on connect with -debug). Nothing saves them, so they are gone
-    after every restart of the game. ISVersionWaterMark's WaterMarkUI:render reads them
-    (isShowServerInfo / isShowConnectionInfo) to draw the server time and ping line and
-    the "name" (ip:port) line in the bottom right corner.
+    The bottom right corner (ISVersionWaterMark's WaterMarkUI:render) always shows the game version
+    (WaterMarkUI.revButton, a borderless button at the very bottom that copies the git revision when clicked) and,
+    while the server option ShowCoordinates is on (or with -debug), a line with the player's x / y / z, the screen
+    resolution and the frame rate. Neither can be turned off.
 
-    The same corner always shows the game version (WaterMarkUI.revButton, a borderless
-    button at the very bottom that copies the git revision when clicked) and, while the
-    server option ShowCoordinates is on (or with -debug), a line with the player's
-    x / y / z, the screen resolution and the frame rate. Neither can be turned off.
+    The multiplayer User Panel (client/ISUI/UserPanel/ISUserPanelUI.lua) gets two more tick boxes, Show game version
+    and Show coordinates and resolution (the latter only while that line is drawn at all), kept in
+    Zomboid/Lua/ZomboidFixesB42_UserPanel.ini (one file for every server: a display preference). The render is
+    wrapped: the version button is hidden, the coordinates line is skipped, and every other line (server info,
+    connection info, cheats, this mod's own lines from AdminPowersWatermark and AdminFullBright, both inside this
+    wrapper) is drawn lower by the room they left, so the corner has no gap. Multiplayer only, like the panel itself.
 
-    So the choices are kept in Zomboid/Lua/ZomboidFixesB42_UserPanel.ini (one file for
-    every server: it is a display preference) and the two Java flags are set again at
-    OnGameStart. The panel gets two more tick boxes, Show game version and Show
-    coordinates and resolution (the latter only while that line is drawn at all). The
-    render is wrapped: the version button is hidden, the coordinates line is skipped,
-    and every other line (server info, connection info, cheats, this mod's own lines
-    from AdminPowersWatermark and AdminFullBright, both inside this wrapper) is drawn
-    lower by the room they left, so the corner has no gap. Multiplayer only, like the
-    panel itself.
+    Its two vanilla tick boxes, Show connection info and Show server info, used to be remembered here too; 42.22 saves
+    them itself (NetworkAIParams.setShowConnectionInfo / setShowServerInfo write Core options, Init reads them back).
 --]]
 
 require "ISUI/UserPanel/ISUserPanelUI"
@@ -35,7 +26,7 @@ local function isEnabled()
 end
 
 local STATE_FILE = "ZomboidFixesB42_UserPanel.ini"
-local KEYS = { "connection", "server", "version", "coordinates" }
+local KEYS = { "version", "coordinates" }
 
 -- Only what was ever chosen: a missing key leaves vanilla's behaviour.
 local settings = {}
@@ -72,25 +63,7 @@ end
 
 load()
 
-Events.OnGameStart.Add(function()
-    if not isClient() or not isEnabled() then return end
-    if settings.connection ~= nil then setShowConnectionInfo(settings.connection) end
-    if settings.server ~= nil then setShowServerInfo(settings.server) end
-end)
-
--- The panel: remember the two vanilla tick boxes, add the two new ones above Close.
-
-local previousShowConnectionInfo = ISUserPanelUI.onShowConnectionInfo
-function ISUserPanelUI:onShowConnectionInfo(option, enabled, ...)
-    previousShowConnectionInfo(self, option, enabled, ...)
-    set("connection", enabled)
-end
-
-local previousShowServerInfo = ISUserPanelUI.onShowServerInfo
-function ISUserPanelUI:onShowServerInfo(option, enabled, ...)
-    previousShowServerInfo(self, option, enabled, ...)
-    set("server", enabled)
-end
+-- The panel: two more tick boxes above Close.
 
 function ISUserPanelUI:zfixOnShowVersion(option, enabled)
     set("version", enabled)

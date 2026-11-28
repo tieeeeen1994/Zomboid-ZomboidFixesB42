@@ -104,6 +104,9 @@ local function tally()
     if not speed or asleep == #players then speed = 1 end
 
     state.speed = speed
+    -- The Java add-on's FastForwardTransfers on this server times vanilla transactions at the game speed itself:
+    -- clients then use them instead of the timed-batch command (ZomboidFixesB42_Transfer.lua).
+    state.javaTransfers = ZomboidFixesB42.javaFixOn("FastForwardTransfers") or nil
     return speed, state
 end
 

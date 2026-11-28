@@ -107,7 +107,8 @@ if isClient() then return end
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42
-    return vars ~= nil and vars.BabyAnimalCatchUp == true
+    -- The Java add-on's AnimalPenCatchUp fixes the baby loop itself (and the frozen late arrivals): step aside there.
+    return vars ~= nil and vars.BabyAnimalCatchUp == true and not ZomboidFixesB42.javaFixOn("AnimalPenCatchUp")
 end
 
 -- A zone back in range with no baby to flag is let go after this long. Vanilla's

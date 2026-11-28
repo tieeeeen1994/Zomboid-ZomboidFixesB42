@@ -14,10 +14,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import zfix.patches.AnimalPenCatchUp;
+import zfix.patches.BagContentsSync;
+import zfix.patches.ConsistentSaves;
+import zfix.patches.AnimalPenClientReplay;
+import zfix.patches.CraftAddInputOnce;
 import zfix.patches.CraftInputItems;
 import zfix.patches.CraftManualInputsScope;
 import zfix.patches.CraftQueuedAmount;
+import zfix.patches.FastForwardAnimEvents;
+import zfix.patches.FastForwardItems;
+import zfix.patches.FastForwardTransfers;
 import zfix.patches.HandcraftRecipeCacheLeak;
+import zfix.patches.MainMenu;
+import zfix.patches.NoDebugShortcuts;
+import zfix.patches.PzoptLoadingFreeze;
+import zfix.patches.TimedActionReject;
 
 /**
  * Zomboid Fixes B42, Java part: a Java agent that edits single game methods as their classes load.
@@ -34,12 +46,26 @@ import zfix.patches.HandcraftRecipeCacheLeak;
  *
  * Files, all in one folder of the game folder (<game>/ZomboidFixesB42/): zfix-agent.jar (this), java.ini (one line per
  * fix, "Option=true" turns it on; a fix whose line is missing or not "true" stays off), agent.log.
+ *
+ * A player's own switches: <Zomboid>/Lua/ZomboidFixesB42_java.ini, written by the Lua mod's page in Options > Mods; any
+ * line there wins over java.ini. Beside it the agent writes ZomboidFixesB42_java_status.txt, one "Option=on|off|skipped"
+ * line per fix (skipped = its game code differs), which that page reads. <Zomboid> is the game's cache folder: the
+ * -cachedir= argument, else user.home/Zomboid (ZomboidFileSystem.getCacheDir). Lua can only read and write there.
  */
 public final class Agent {
    /** Every fix. A new one goes here and gets its line in java/java.ini. */
-   static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH };
+   static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH,
+      CraftAddInputOnce.PATCH, NoDebugShortcuts.PATCH, PzoptLoadingFreeze.PATCH, MainMenu.PATCH,
+      AnimalPenClientReplay.PATCH, AnimalPenCatchUp.BABIES, AnimalPenCatchUp.FROZEN, TimedActionReject.PATCH,
+      FastForwardAnimEvents.PATCH, FastForwardItems.STEP, FastForwardItems.COOKING,
+      FastForwardTransfers.PATCH,
+      BagContentsSync.ADD, BagContentsSync.ADD_ALL, BagContentsSync.REPLACE, BagContentsSync.REMOVE, BagContentsSync.REMOVE_ALL,
+      BagContentsSync.FLUSH,
+      ConsistentSaves.ENTITY_SAVE, ConsistentSaves.BACKUP_TOPLEVEL, ConsistentSaves.BACKUP_QUIET, ConsistentSaves.HOT_SAVES };
 
    private static Path logFile;
+   private static Path statusFile;
+   private static final Map<String, String> STATUS = new java.util.LinkedHashMap<>();
 
    private Agent() {
    }
@@ -62,6 +88,25 @@ public final class Agent {
             ini.load(r);
          }
       }
+      System.setProperty("zfix.dir", dir.toString()); // zfix.rt.MenuLua finds menu.lua beside the jar
+      Path luaDir = zomboidDir().resolve("Lua");
+      Path userIni = luaDir.resolve("ZomboidFixesB42_java.ini");
+      if (Files.isRegularFile(userIni)) {
+         Properties user = new Properties();
+         try (Reader r = Files.newBufferedReader(userIni, StandardCharsets.UTF_8)) {
+            user.load(r);
+         }
+         ini.putAll(user);
+         log("player's switches read from " + userIni);
+      }
+      if (Files.isDirectory(luaDir)) {
+         statusFile = luaDir.resolve("ZomboidFixesB42_java_status.txt");
+      }
+      for (Patch p : PATCHES) {
+         STATUS.put(p.option(), "true".equalsIgnoreCase(ini.getProperty(p.option(), "").trim()) ? "on" : "off");
+      }
+      STATUS.put("Verify", "true".equalsIgnoreCase(ini.getProperty("Verify", "").trim()) ? "on" : "off");
+      writeStatus();
       if ("true".equalsIgnoreCase(ini.getProperty("Verify", "").trim())) {
          System.setProperty("zfix.verify", "true"); // runtime self-checks (QueuedAmount) compare with the game's code
       }
@@ -99,6 +144,44 @@ public final class Agent {
          }
       });
       log("active: " + String.join(", ", on));
+   }
+
+   /** The game's cache folder as ZomboidFileSystem picks it: -cachedir=<dir> on the command line, else user.home/Zomboid. */
+   private static Path zomboidDir() {
+      String cmd = System.getProperty("sun.java.command", "");
+      int i = cmd.indexOf("-cachedir=");
+      if (i >= 0) {
+         int end = cmd.indexOf(" -", i + 10); // the folder may contain spaces; the next argument starts with " -"
+         String dir = (end < 0 ? cmd.substring(i + 10) : cmd.substring(i + 10, end)).trim();
+         if (!dir.isEmpty()) {
+            return Path.of(dir.replace("/", java.io.File.separator)).toAbsolutePath();
+         }
+      }
+      String root = System.getProperty("deployment.user.cachedir");
+      if (root == null || System.getProperty("os.name", "").startsWith("Win")) {
+         root = System.getProperty("user.home");
+      }
+      return Path.of(root, "Zomboid");
+   }
+
+   /** A fix that is on found other code than it was written for (Patch.apply): shown as skipped on the options page. */
+   static synchronized void skipped(String option) {
+      if (STATUS.containsKey(option)) {
+         STATUS.put(option, "skipped");
+         writeStatus();
+      }
+   }
+
+   private static synchronized void writeStatus() {
+      if (statusFile == null) {
+         return;
+      }
+      StringBuilder b = new StringBuilder();
+      STATUS.forEach((k, v) -> b.append(k).append('=').append(v).append(System.lineSeparator()));
+      try {
+         Files.writeString(statusFile, b.toString(), StandardCharsets.UTF_8);
+      } catch (Throwable ignored) {
+      }
    }
 
    /** stdout of a premain reaches neither console.txt nor the launcher's output, so every line also goes to agent.log. */

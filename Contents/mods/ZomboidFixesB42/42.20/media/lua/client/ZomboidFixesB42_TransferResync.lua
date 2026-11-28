@@ -480,7 +480,7 @@ local function watch(self, spec)
     end
 
     if not batch.asked then
-        local units = getItemTransactionDuration(id) or 0
+        local units = (ZomboidFixesB42.realTransactionDuration or getItemTransactionDuration)(id) or 0
         if now > batch.since + units * 20 + LATE_GRACE_MS then
             batch.asked = true
             ZomboidFixesB42.resyncTransfer(self.character, batch.items, batch.src, batch.dst, "late",

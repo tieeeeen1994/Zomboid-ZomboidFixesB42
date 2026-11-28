@@ -63,6 +63,7 @@ if ($Uninstall) {
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
 Copy-Item -LiteralPath (Join-Path $here 'zfix-agent.jar') -Destination $dst -Force
 Copy-Item -LiteralPath (Join-Path $here 'launch.cmd') -Destination $dst -Force
+Copy-Item -LiteralPath (Join-Path $here 'menu.lua') -Destination $dst -Force
 $ini = Join-Path $dst 'java.ini'
 if (-not (Test-Path -LiteralPath $ini)) { Copy-Item -LiteralPath (Join-Path $here 'java.ini') -Destination $dst }
 else {

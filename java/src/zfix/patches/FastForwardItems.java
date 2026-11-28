@@ -1,0 +1,74 @@
+package zfix.patches;
+
+import java.lang.classfile.CodeBuilder;
+import java.lang.classfile.CodeElement;
+import java.lang.classfile.CodeTransform;
+import java.lang.classfile.Opcode;
+import java.lang.classfile.instruction.FieldInstruction;
+import java.lang.classfile.instruction.InvokeInstruction;
+import java.lang.constant.ClassDesc;
+import java.lang.constant.ConstantDescs;
+import java.lang.constant.MethodTypeDesc;
+import java.util.Set;
+import zfix.Patch;
+
+/**
+ * Items on a server ignore fast forward (42.22.2, traced 2026-10 / 2026-11-29). Two patches, one java.ini line
+ * (FastForwardItems):
+ *
+ * A server updates items (IsoCell ProcessItems: heat, cooking, wet items drying...) only every 5 real seconds, and
+ * InventoryItem.calculateTimeMultiplier measures each update's step in real seconds with no game speed:
+ * timeMultiplier = getMultiplierFromTimeDelta(real seconds since the item's last update). So at 40x food still warms,
+ * cools and dries as at 1x, and cooking (Food.update: one step per update whose game minute changed) makes one step per
+ * 5 s whatever the speed. The Lua fix FastForwardCooking pays the missing heat and cooking itself.
+ *
+ * STEP: on a server the step is times the game speed (zfix.rt.ItemTime.serverStep). COOKING: every increase of
+ * Food.cookingTime in Food.update (the cooking and the tainted-water branches) is scaled to the steps the speed should
+ * have made (ItemTime.cooking, exactly 1x at normal speed). Server only: clients and single player update items every
+ * frame with the game's own multiplier. Mid-action speed changes are followed from the next item update.
+ */
+public final class FastForwardItems {
+   private static final ClassDesc GAME_TIME = ClassDesc.ofInternalName("zombie/GameTime");
+   private static final ClassDesc FOOD = ClassDesc.ofInternalName("zombie/inventory/types/Food");
+   private static final ClassDesc RUNTIME = ClassDesc.ofInternalName("zfix/rt/ItemTime");
+
+   public static final Patch STEP = new Patch(
+      "FastForwardItems",
+      "zombie/inventory/InventoryItem",
+      "calculateTimeMultiplier", "()V",
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace InventoryItem
+      Set.of("6e0044cd429ee8f5"),
+      new CodeTransform() {
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            if (e instanceof InvokeInstruction i && i.owner().asSymbol().equals(GAME_TIME) && i.name().equalsString("getMultiplierFromTimeDelta")) {
+               // stack: gameTime, seconds -> step x speed
+               b.invokestatic(RUNTIME, "serverStep", MethodTypeDesc.of(ConstantDescs.CD_float, GAME_TIME, ConstantDescs.CD_float));
+               return;
+            }
+            b.with(e);
+         }
+      });
+
+   public static final Patch COOKING = new Patch(
+      "FastForwardItems",
+      "zombie/inventory/types/Food",
+      "update", "()V",
+      // 42.22.2 (3d39148846), the game's code
+      Set.of("6372a17b6929d852"),
+      new CodeTransform() {
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            if (e instanceof FieldInstruction f && f.opcode() == Opcode.PUTFIELD && f.owner().asSymbol().equals(FOOD)
+               && f.name().equalsString("cookingTime")) {
+               // stack: this, new value -> this, the new value scaled against the old one
+               b.aload(0).getfield(FOOD, "cookingTime", ConstantDescs.CD_float)
+                  .invokestatic(RUNTIME, "cooking", MethodTypeDesc.of(ConstantDescs.CD_float, ConstantDescs.CD_float, ConstantDescs.CD_float));
+            }
+            b.with(e);
+         }
+      });
+
+   private FastForwardItems() {
+   }
+}

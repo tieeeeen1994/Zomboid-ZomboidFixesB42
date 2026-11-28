@@ -8,14 +8,9 @@ game).
 
 ## Open
 
-- [ ] Made redundant by 42.22 (reviewed 2026-11-10, see CLAUDE.md "42.22 changes that touch this mod"), still in
-      the mod and harmless meanwhile: MapSymbolsSave (vanilla now syncs map markings; turn the file into a one-time
-      restore of markings saved in modData before 42.22, then drop it), the Fast Timed Actions half of FastTransfers
-      (keep the fast forward transfers, drop the option), the two remembered tick boxes of UserPanelDisplay (keep
-      Show game version / Show coordinates), and the paper map half of PrintMediaSync (the `onCheckMap` wrapper).
-- [ ] 42.22 pen catch-up gap: an animal the worker puts back after its zone's `doMeta` stays frozen (`fromMeta`)
-      until the next away and return (~7% of returns in the lupa port). BabyAnimalCatchUp rescues babies only;
-      a general fix would make up any animal with no zone that turns up in a zone already made up.
+- [ ] 42.22 pen catch-up gap without the Java add-on: an animal the worker puts back after its zone's `doMeta` stays
+      frozen (`fromMeta`) until the next away and return (~7% of returns in the lupa port). BabyAnimalCatchUp rescues
+      babies only; the Java `AnimalPenCatchUp` fixes it for every animal on servers that run the add-on.
 - [ ] Deferred: security hardening of unchecked vanilla client commands. Full list in CLAUDE.md ("Vanilla
       client-command handlers with no permission check"). Most serious: `player.onHealthCheatCurrentPlayer`
       lets any client bite / infect any player; `object.clearContainerExplore` re-rolls any container's loot;
@@ -25,19 +20,6 @@ game).
 
 ### Confirmed in 42.21, not fixed yet (found 2026-10-13)
 
-- [ ] An animal corpse hides other corpses in the loot window: `ISInventoryPage:refreshBackpacks` (~1721) `break`s
-      the static-object loop at the first animal corpse, so a human corpse after it on that square gets no button.
-      Fix: add the missing corpse buttons from `OnRefreshInventoryWindowContainers` ("beforeFloor"). Small.
-- [ ] The crafting window resets recipe groups the player opened or closed on every refresh: Java
-      `filterRecipeList` → `CraftRecipeListNodeCollection.setInitialExpandedStates` (~54) re-creates the nodes and sets
-      each group open if something in it can be crafted. Fix: remember toggles per group (the list's `onMouseDown`
-      ~428 / joypad ~486 call `setExpandedState` / `toggleExpandedState`) and reapply after `onUpdateRecipeList`.
-- [ ] Duplicate lines in "Add ingredient" menus (soups, stews, salads): `doEvorecipeMenu` (~4276) only dedupes
-      against the last use recorded for a type, and spices (Food `isSpice` and non-Food spice items) not at all, so
-      30 salt packets give 30 "Salt (Spice)" lines. Fix: wrap `addItemInEvoRecipe` (~2028) during `doEvorecipeMenu`
-      and skip a line whose text and greyed state are already in that submenu. Also shortens slow menus.
-- [ ] Vehicle Blood debug window, "all vehicles": `ISVehicleBloodUI` (~77) calls `:get()` on `getCell():getVehicles()`,
-      a Set in 42.21. Copy to an ArrayList first. Tiny.
 - [ ] Debug "Add vehicle" spawns a random vehicle in MP (`addVehicle` ignores its arguments on a client): send
       `/addvehicle Script x,y,z`. Debug entries that only act on the admin's own game in MP: Set Alarm, Randomized
       Building, Spawn Survivor Horde, vehicle Jump / Landmine. Each would also get an admin hotbar entry.

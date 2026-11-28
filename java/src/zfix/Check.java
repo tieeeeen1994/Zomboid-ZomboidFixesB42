@@ -15,9 +15,15 @@ import java.util.zip.ZipFile;
 public final class Check {
    public static void main(String[] args) throws Exception {
       boolean ok = true;
+      java.nio.file.Path gameDir = java.nio.file.Path.of(args[0]).toAbsolutePath().getParent();
       try (ZipFile jar = new ZipFile(args[0])) {
          for (Patch p : Agent.PATCHES) {
-            byte[] bytes = jar.getInputStream(jar.getEntry(p.className() + ".class")).readAllBytes();
+            byte[] bytes = read(jar, gameDir, p.className());
+            if (bytes == null) {
+               // a class of PZ Optimization (pzopt/...): checked only where it is installed in the game folder
+               System.out.println(p.option() + ": not checked, " + p.className() + " is not installed");
+               continue;
+            }
             ClassModel cm = ClassFile.of().parse(bytes);
             MethodModel m = cm.methods().stream().filter(p::matches).findFirst().orElse(null);
             if (m == null) {
@@ -45,12 +51,25 @@ public final class Check {
             if (e.getValue().size() < 2) {
                continue;
             }
-            byte[] bytes = jar.getInputStream(jar.getEntry(e.getKey() + ".class")).readAllBytes();
+            byte[] bytes = read(jar, gameDir, e.getKey());
+            if (bytes == null) {
+               continue;
+            }
             List<VerifyError> errors = ClassFile.of().verify(Patch.apply(e.getKey(), bytes, e.getValue()));
             System.out.println(e.getKey() + " with " + e.getValue().size() + " patches: " + (errors.isEmpty() ? "ok" : "FAIL, " + errors));
             ok &= errors.isEmpty();
          }
       }
       System.exit(ok ? 0 : 1);
+   }
+
+   /** The class from the game jar, else from the game folder (PZ Optimization's own classes), else null. */
+   private static byte[] read(ZipFile jar, java.nio.file.Path gameDir, String className) throws java.io.IOException {
+      var entry = jar.getEntry(className + ".class");
+      if (entry != null) {
+         return jar.getInputStream(entry).readAllBytes();
+      }
+      java.nio.file.Path file = gameDir.resolve(className + ".class");
+      return java.nio.file.Files.isRegularFile(file) ? java.nio.file.Files.readAllBytes(file) : null;
    }
 }

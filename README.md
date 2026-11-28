@@ -1,6 +1,5 @@
 Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, mostly for multiplayer. Install it on both the server and clients. Every fix is on by default and can be turned off in the sandbox options; the few that are off by default say so.
 
-- Fast Timed Actions makes item transfers and grabbing items off the ground quick in multiplayer, like in single player, and a quick transfer the server cannot make is done the normal way instead of not at all.
 - Changing an animal's gender in the animal info window also changes its model and type, and no longer reverts for other players.
 - The foraging debug menu can add, move and refresh icons, and added icons can be picked up.
 - Item editor changes save for items in crates, vehicles, on the floor and in other players' inventories.
@@ -49,7 +48,7 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 - Admins get an Endless Supplies admin power, in the Admin Powers window and on the admin hotbar: everything with charges they carry (batteries, lighters, propane torches, thread, duct tape, glue, paint) stays at full charges, and turning it on fills them all at once.
 - Vanilla's Refill Container (right-click a container's button, for admins and the LootZed power) refills the container on servers instead of often only emptying it, and the loot window gets a Reroll button next to Take All that does the same for the same people. The admin hotbar can reroll every container on a picked square.
 - The admin Server Options window no longer leaves an option's description stuck on screen, following the mouse around, after the mouse leaves the window or it is closed.
-- The User Panel remembers Show connection info and Show server info between games, and can also hide the game version and the coordinates and resolution line in the bottom right corner.
+- The User Panel can hide the game version and the coordinates and resolution line in the bottom right corner.
 - A closed chat window stays closed when you join again, and with -debug a closed Lua console stays closed at the next start, until you open them again.
 - Vehicle batteries no longer drain twice as fast as intended from headlights, the radio, the lightbar, the siren and the heater.
 - Welding a gas tank that is still on a vehicle finishes the repair instead of using up the materials for nothing.
@@ -63,6 +62,10 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 - Pipe bombs, Molotovs, aerosol bombs, smoke bombs, noise makers and firecrackers fly in an arc to the point under the mouse, the way Guns of Marz throws its grenades, up to the item's range in any direction, bouncing off walls, closed doors and windows; vanilla aimed at whatever tile was under the mouse when the swing began, threw further on diagonals, and added a random push that made short throws miss by half their length.
 - Less lag with hundreds or thousands of items in your inventory or nearby: the inventory windows no longer rebuild their lists for every little change, every step and every frame, right-clicking a big stack no longer freezes the game, and starting a transfer of hundreds of items no longer stalls.
 - Hovering a big pile on the floor in the loot window no longer drops the frame rate: a stack lights up only its top 8 items on each tile.
+- An animal corpse no longer hides the other corpses on its tile in the loot window.
+- The debug Vehicle Blood window's All Vehicles box works, and in multiplayer every vehicle's blood reaches the server.
+- Recipe groups in the crafting and build windows stay open or closed the way you left them, instead of snapping back on every refresh.
+- The Add ingredient menus of soups, stews, salads and other dishes list each ingredient once (30 salt packets no longer give 30 Salt lines).
 - The crafting and build windows no longer stutter with many items nearby: they refresh once things settle and once per batch of crafts instead of over and over.
 - Water dispenser bottles can no longer be duplicated by taking the bottle twice or putting one on from a bag.
 - Make-up in multiplayer: removing it deletes it on the server instead of leaving it hidden in your inventory, applying new make-up deletes the make-up it replaces, and applied make-up no longer comes off after two seconds with the clothing wear rework on.
@@ -81,8 +84,8 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 - Bags with a max item size check it per item, so a whole stack of magazines goes into ALICE webbing in one drag instead of 1 to 4 at a time.
 - Optional: no max item size at all, so only a bag's capacity limits what goes in (off by default).
 - Optional: the shoulder holster's pouch takes any item that fits, not only two pistol magazines (off by default).
-- Symbols and notes drawn on a paper map are kept in multiplayer after relogging, when the area reloads, and for anyone the map is given to.
-- Brochures, fliers and maps you read show on the world map in multiplayer right away and are remembered after relogging, and their locations follow your own auto-reveal option.
+- Paper maps marked before Build 42.22, when this mod kept their markings, get them back the first time they are opened; the game keeps markings by itself since then.
+- Brochures and fliers you read show on the world map in multiplayer right away, and their locations follow your own auto-reveal option.
 - Admins with Timed Action Instant and the Handy trait build instantly in multiplayer instead of waiting half an hour per build.
 - The world map's admin tools (right-click Teleport Here, grids, all map options) show for moderators and custom roles that may teleport, not only for the admin role.
 - Rooms you have seen in multiplayer stay lit after relogging instead of going dark again.
@@ -118,11 +121,19 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 
 ## Java add-on (optional, installed separately)
 
-A few lag fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix can be turned off by its line in `java.ini`; the pinned Discussions thread on the Workshop page names them, after the Lua fixes.
+A few fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix can be turned on or off from **ZOMBOID FIXES** in the game's main menu (added by the add-on itself, no mod to enable), or on a server by its line in `java.ini`; the pinned Discussions thread on the Workshop page names them, after the Lua fixes.
 
 - Finishing a craft no longer freezes the game with thousands of items nearby, and the crafting window refreshes faster: each recipe line checks only the items it can use, instead of comparing every nearby item against every type it accepts.
 - The crafting window's recipe list no longer grows by hundreds of dead entries every time the window refreshes.
-- Each craft of a queued batch (Craft x N) starts without the 100 to 600 ms freeze it had, when the game read every queued craft's ingredients again for every ingredient it checked.
+- Each craft of a queued batch (Craft x N) starts without the 100 to 600 ms freeze it had, when the game read every queued craft's ingredients again for every ingredient it checked, and it checks each ingredient it adds once instead of twice.
+- A game launched with `-debug` (admins keep it for the Lua console) no longer acts on the hidden Ctrl shortcuts on a server: Ctrl+A spawned a bull (and it is also the inventory's Select All), Ctrl+D killed your character, Ctrl+R / S / V / Z repaired a car, reset your network state, spawned a car or a zombie.
+- With PZ Optimization, the loading screen no longer freezes for up to half a minute while joining a server.
+- Coming back to an animal pen no longer makes fake eggs, feathers and dung on your screen, or eats food only for you: only the server replays the time the pen was away. The Lua fix "Animal Pens Resync" turns itself off on a computer with this on.
+- On the server or in single player, baby animals catch up the time their pen was away once instead of once per animal in the pen, and animals that come back after the catch-up no longer stay frozen. The Lua fix "Baby Animals Catch Up Once" turns itself off there.
+- Fast forward on the server, in the game's own code: actions that work on animation events (milking, reading, drinking, filling, chopping, reloading) keep pace with the game speed, food warms, cools and cooks and wet things dry at it, and item transfers take vanilla's time at it. With the Fast Timed Actions cheat, event-driven actions such as taking eggs from a hutch do all their work instead of stopping partway. The matching Lua parts of "Multiplayer Fast Forward" turn themselves off there.
+- On the server, what the server puts into or takes out of a bag lying in a car (a cooler in the trunk) or in a crate reaches the players nearby, also when the game's own code makes the change. The Lua fix "Bags In Cars And Furniture Show What The Server Changed" turns itself off there.
+- On the server, rain collectors, wells, drying racks and rain-catching items no longer lose their contents after a crash or a restored backup: the file holding their contents is written in one safe step, periodic backups take it at the same moment as the chunk files, and the server saves chunks it changed instead of only when they unload.
+- On the server, a timed action whose details can no longer be read (a forge or furnace that moved, a vehicle that is gone) is refused at once instead of leaving the bar stuck at 100%.
 
 **Requirements**
 
@@ -154,6 +165,6 @@ PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/38
 
 It copies the add-on into `<folder>/ZomboidFixesB42/` and adds it to `ProjectZomboid64.json`, which both the game and the server start from, right after PZ Optimization's agent. Linux needs no launch option. Uninstall with `uninstall` in place of `install`.
 
-**After a game update or Steam's Verify integrity**, run the installer again: they reset the launcher file. **Turn a fix off** in `ProjectZomboid\ZomboidFixesB42\java.ini` (set its line to `false`, restart). **Uninstall:** on Windows the same command with ` -Uninstall` at the end, then clear the launch option. Each start writes what it did to `ProjectZomboid\ZomboidFixesB42\agent.log`; a fix whose game code changed in an update switches itself off there instead of breaking anything.
+**After a game update or Steam's Verify integrity**, run the installer again: they reset the launcher file. **Turn a fix off** from ZOMBOID FIXES in the main menu (applies at the next start; the screen also shows a fix the last update skipped), or on a server in `ProjectZomboid\ZomboidFixesB42\java.ini` (set its line to `false`, restart). **Uninstall:** on Windows the same command with ` -Uninstall` at the end, then clear the launch option. Each start writes what it did to `ProjectZomboid\ZomboidFixesB42\agent.log`; a fix whose game code changed in an update switches itself off there instead of breaking anything.
 
 Steam Workshop ID 3800148259, mod ID ZomboidFixesB42. Licensed under the GNU GPL v3, see [LICENSE](LICENSE).

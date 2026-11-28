@@ -3,7 +3,7 @@ id=3800148259
 title=Zomboid Fixes B42.22.2
 description=A set of fixes for Build 42.22.2, mostly for multiplayer. Install it on both the server and clients. Every fix is on by default and can be turned off in the sandbox options; the few that are off by default say so. This was supposedly Unlisted, but I feel like people will find the mod useful. It is, however, needed to say that the mod is made by A.I., but under my strict supervision. I just want to play with my friends smoothly without all these bugs stopping us from enjoying the game...
 description=
-description=Java add-on (optional, installed separately): a few lag fixes Lua cannot make. The mod works without it, and a server and its players can each have it or not. Requires Build 42.22.2 and, on the game, [url=https://github.com/xD3I/PZ_Optimization]PZ Optimization[/url] installed first with its launch option (a dedicated server needs neither). Close the game, then in PowerShell:
+description=Java add-on (optional, installed separately): fixes Lua cannot make (crafting lag, fast forward on servers, saves and backups that keep rain collectors and drying racks, and more), switched on and off from ZOMBOID FIXES in the main menu. The mod works without it, and a server and its players can each have it or not. Requires Build 42.22.2 and, on the game, [url=https://github.com/xD3I/PZ_Optimization]PZ Optimization[/url] installed first with its launch option (a dedicated server needs neither). Close the game, then in PowerShell:
 description=powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.20\java\install.ps1"
 description=Linux, uninstalling and what each Java fix does: the end of the pinned thread.
 description=

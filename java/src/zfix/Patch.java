@@ -32,12 +32,14 @@ public record Patch(String option, String className, String method, String desc,
          MethodModel m = cm.methods().stream().filter(p::matches).findFirst().orElse(null);
          if (m == null) {
             Agent.log(p.option() + ": skipped, " + name + "." + p.method() + p.desc() + " does not exist in this game");
+            Agent.skipped(p.option());
             continue;
          }
          String fp = fingerprint(m);
          if (!p.fingerprints().contains(fp)) {
             Agent.log(p.option() + ": skipped, " + name + "." + p.method() + " is not the code this fix was written for"
                + " (a game update, or another mod changed it; fingerprint " + fp + ")");
+            Agent.skipped(p.option());
             continue;
          }
          ClassTransform t = ClassTransform.transformingMethodBodies(p::matches, p.edit());

@@ -444,7 +444,8 @@ local function onTick()
     end
     for _, key in ipairs(expired) do inFlight[key] = nil end
 
-    if not Resync.isEnabled() then
+    -- With the Java add-on's AnimalPenClientReplay this client never replays a pen, so there is nothing to repair.
+    if not Resync.isEnabled() or ZomboidFixesB42.javaFixOn("AnimalPenClientReplay") then
         pending = {}
         blocks = {}
         retries = {}

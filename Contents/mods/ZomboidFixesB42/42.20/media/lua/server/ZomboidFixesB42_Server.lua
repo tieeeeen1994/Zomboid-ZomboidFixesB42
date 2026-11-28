@@ -1,7 +1,11 @@
 --[[
-    Zomboid Fixes B42.20 -- server
+    Zomboid Fixes B42.20 -- server, item moves done by the server for a client
 
-    Performs the instant item transfers the client asks for, and replicates them.
+    Performs the timed transfer batches fast forward asks for (CMD_TRANSFER_TIMED, server/ZomboidFixesB42_
+    FastForwardTransfer.lua, through ZomboidFixesB42.moveTransferBatch), and replicates them. The instant transfers of
+    the Fast Timed Actions cheat (CMD_TRANSFER) used to come here too; since 42.22 Transaction.getDuration is 0 for a
+    player with the cheat (isTimedActionInstant), so vanilla's own transfers and grabs are instant on a server and that
+    path is gone.
 
     This path bypasses the vanilla transaction system, so it also has to repeat the
     checks TransactionManager.isConsistent() would have made: that the source really
@@ -20,31 +24,6 @@ ZomboidFixesB42 = ZomboidFixesB42 or {}
 -- A single transfer action never queues anywhere near this many items. It is only
 -- here so a tampered client cannot hand us an unbounded list to walk.
 local MAX_ITEMS_PER_COMMAND = 250
-
-local function isEnabled()
-    local vars = SandboxVars and SandboxVars.ZomboidFixesB42
-    return vars ~= nil and vars.FastTransfers == true
-end
-
---- Is this player actually allowed to cheat?
-local function isAllowed(player)
-    if not isEnabled() then return false end
-    if not player or player:isDead() then return false end
-
-    -- Matches the gate inside IsoPlayer.isTimedActionInstant().
-    if player:isAccessLevel("None") then return false end
-
-    if not player:isTimedActionInstantCheat() then return false end
-
-    -- The admin panel only offers the toggle to roles holding this capability, so
-    -- honour the same rule here.
-    local role = player:getRole()
-    if role and Capability and Capability.UseTimedActionInstantCheat then
-        if not role:hasCapability(Capability.UseTimedActionInstantCheat) then return false end
-    end
-
-    return true
-end
 
 --- Is the player near enough to use this container? (MAX_REACH flat, same floor.)
 local function isInReach(player, container)
@@ -200,19 +179,3 @@ end
 ZomboidFixesB42.moveTransferBatch = moveBatch
 ZomboidFixesB42.parseTransferItemIds = parseItemIds
 
-local function onInstantTransfer(player, args)
-    -- Answered rather than dropped: a client that took the fast path on a cheat
-    -- flag the server disagrees about would otherwise hang on every transfer.
-    if not isAllowed(player) then
-        return replyToClient(player, args.token, parseItemIds(args.items), "the server does not see the cheat on for this player")
-    end
-    moveBatch(player, args)
-end
-
-local function onClientCommand(module, command, player, args)
-    if module ~= ZomboidFixesB42.MODULE then return end
-    if command ~= ZomboidFixesB42.CMD_TRANSFER then return end
-    onInstantTransfer(player, args or {})
-end
-
-Events.OnClientCommand.Add(onClientCommand)

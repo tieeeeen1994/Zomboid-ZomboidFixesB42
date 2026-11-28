@@ -1,13 +1,5 @@
 VERSION = 1,
 
-option ZomboidFixesB42.FastTransfers
-{
-    type = boolean,
-    default = true,
-    page = ZomboidFixesB42,
-    translation = ZomboidFixesB42_FastTransfers,
-}
-
 option ZomboidFixesB42.AnimalGenderChange
 {
     type = boolean,
@@ -790,6 +782,38 @@ option ZomboidFixesB42.FloorHighlightLimit
     default = true,
     page = ZomboidFixesB42,
     translation = ZomboidFixesB42_FloorHighlightLimit,
+}
+
+option ZomboidFixesB42.AnimalCorpseLoot
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AnimalCorpseLoot,
+}
+
+option ZomboidFixesB42.CraftGroupStates
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftGroupStates,
+}
+
+option ZomboidFixesB42.EvoRecipeMenuDuplicates
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_EvoRecipeMenuDuplicates,
+}
+
+option ZomboidFixesB42.VehicleBloodDebugAll
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_VehicleBloodDebugAll,
 }
 
 option ZomboidFixesB42.RoomShelterFromCorpses

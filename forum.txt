@@ -18,10 +18,6 @@ The single player speed buttons and keys are back in multiplayer. Choosing a spe
 Options: [i]Auto Fast Forward Actions[/i], [i]Auto Fast Forward Delay[/i] (5 seconds by default), [i]Auto Fast Forward Ignored Actions[/i], [i]Auto Fast Forward Finish First Actions[/i]
 Right-click a fast forward button to turn it yellow. While it is yellow, once you have been busy with timed actions (reading, crafting, building...) for the delay, you vote for that speed by yourself, and finishing takes the vote back. The game still only speeds up while everyone is voting, so it runs fast while the whole group is busy. Fishing never votes. Item moves vote only as they start, so a transfer is never sped up half way through. Right-click again to turn auto off. The choice is kept on your computer.
 
-[b]Fast item transfers with Fast Timed Actions[/b]
-Option: [i]Fast Item Transfers With Fast Timed Actions[/i]
-The Fast Timed Actions cheat makes item transfers and grabbing items off the ground (right-click Grab, search mode icons) quick in multiplayer too, like in single player. A quick transfer the server cannot make is done the normal way instead of not at all.
-
 [b]Failed item transfers repair themselves[/b]
 Option: [i]Failed Item Transfers Repair Themselves[/i]
 Sometimes the server fails a transfer without telling you. Now the game checks with the server and fixes what you see: items only your game still shows on the floor or in a container are removed, items the server moved but you could not see (until relogging) appear, a transfer the server dropped is tried again, and one that did happen ends instead of hanging for up to 20 seconds.
@@ -205,7 +201,7 @@ The admin Server Options window no longer leaves an option's description stuck o
 
 [b]User Panel corner info[/b]
 Option: [i]User Panel Corner Info[/i]
-The User Panel's Show connection info and Show server info are remembered between games instead of resetting every restart. Two more tick boxes there, Show game version and Show coordinates and resolution, hide those lines in the bottom right corner; the rest moves down to fill the space. Each player's choices are saved on their own computer.
+Two more tick boxes in the User Panel, Show game version and Show coordinates and resolution, hide those lines in the bottom right corner; the rest moves down to fill the space. Each player's choices are saved on their own computer.
 
 [b]Closed chat and Lua console stay closed[/b]
 Option: [i]Closed Chat And Lua Console Stay Closed[/i]
@@ -264,6 +260,22 @@ With hundreds or thousands of items in your inventory or a nearby container, the
 [b]Hovering big floor piles without lag[/b]
 Option: [i]Hovering Big Floor Piles Without Lag[/i]
 Hovering a stack in the loot window lights up its items on the floor, and the game drew each lit item again together with everything lying above it on its tile, so a pile of a few thousand items on one tile held the game near 20 fps while the mouse was over it. Now a stack lights up only its top 8 items on each tile, the ones you see on top of the pile.
+
+[b]Animal corpses do not hide other corpses[/b]
+Option: [i]Animal Corpses Do Not Hide Other Corpses[/i]
+On a tile with an animal corpse, the loot window stopped listing the corpses after it on that tile, so a person's corpse next to a dead animal could not be looted until the animal was gone. Every corpse but the animal gets its button again; animal corpses are butchered, not looted, as before.
+
+[b]Debug Vehicle Blood: All Vehicles works[/b]
+Option: [i]Debug Vehicle Blood: All Vehicles Works[/i]
+The debug Vehicle Blood window threw an error every frame once All Vehicles was ticked, and in multiplayer only the selected vehicle's blood reached the server. The box now sets every vehicle around, and closing the window sends them all.
+
+[b]Recipe groups stay open or closed[/b]
+Option: [i]Recipe Groups Stay Open Or Closed[/i]
+The crafting and build windows set every recipe group back to open, partly open or closed by what you can craft each time they refreshed (an item nearby changing, each craft, typing in the search box), so a group you opened or closed snapped back a moment later. They now remember the groups you opened or closed for the session; groups you never touched work as before.
+
+[b]No duplicate lines in Add ingredient menus[/b]
+Option: [i]No Duplicate Lines In Add Ingredient Menus[/i]
+The menus for adding ingredients to soups, stews, salads and other dishes listed spices once per item, so 30 salt packets gave 30 identical Salt lines, and other ingredients were often listed twice, which also made those menus slow to open. Each submenu now lists a line once: one per ingredient name, type and reason it is greyed out.
 
 [b]Smoother crafting window[/b]
 Option: [i]Smoother Crafting Window[/i]
@@ -337,13 +349,13 @@ Removes the max item size of every bag that has one, mods' bags included, so onl
 Option: [i]Shoulder Holster Stores Any Item (Off By Default)[/i]
 The shoulder holster's pouch only took pistol magazines, two at most. With this on it takes any item that fits its capacity, like the other bags; the pistol still hangs on its hotbar slot. A balance change rather than a fix, so it is off unless the server turns it on.
 
-[b]Paper map markings are kept[/b]
-Option: [i]Paper Map Markings Are Kept[/i]
-In multiplayer, symbols and notes drawn on a paper map vanished after a relog, when the area reloaded, or when the map was given to someone else, because the server saved the map blank. They are now stored with the map when you close it and drawn back whenever it is opened.
+[b]Paper map markings from before 42.22 come back[/b]
+Option: [i]Paper Map Markings From Before 42.22 Come Back[/i]
+Before Build 42.22 the server saved paper maps blank, so this mod kept their symbols and notes with the map itself. 42.22 keeps them by itself now, so this only draws the old markings back once, the first time such a map is opened, after which the game keeps them.
 
-[b]Read brochures and maps show on the world map[/b]
-Option: [i]Read Brochures And Maps Show On The World Map[/i]
-In multiplayer, brochures and fliers you read only showed on the world map after a relog, their locations were revealed by the server's settings instead of your own, and paper maps you opened were forgotten after a relog. All three now work as in single player.
+[b]Read brochures show on the world map[/b]
+Option: [i]Read Brochures Show On The World Map[/i]
+In multiplayer, brochures and fliers you read only showed on the world map after a relog, and their locations were revealed by the server's settings instead of your own. Both now work as in single player.
 
 [b]Instant building with Handy[/b]
 Option: [i]Instant Building With Handy[/i]
@@ -512,7 +524,7 @@ Option: [i]Mod Items Without An Item Type (Requires Restart)[/i]
 Build 42 reads an item's kind only from [i]ItemType = base:normal[/i]. Mods ported from Build 41 that still write [i]Type = Normal[/i] leave their items with no item type: such an item can never be spawned (loot, /additem and the Item List all fail with an error), and the admin Item List stops with an error and does not open while one is loaded. Slocan Lake's five maps are like this. When the world loads, every such item becomes a plain item, and each one is named in the console log so its mod's author can correct it.
 
 [h2]Java add-on (optional, installed separately)[/h2]
-A few lag fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix below can be turned off in [i]ProjectZomboid/ZomboidFixesB42/java.ini[/i] by setting its line to false (then restart the game).
+A few fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix below can be turned on or off from ZOMBOID FIXES in the game's main menu, which the add-on adds by itself (it applies the next time you start the game), or on a server in [i]ProjectZomboid/ZomboidFixesB42/java.ini[/i] by setting its line to false.
 
 [b]Crafting checks look only at usable items[/b]
 java.ini: [i]CraftInputItems[/i]
@@ -526,6 +538,42 @@ The crafting window kept a copy of its whole recipe list that was never cleared,
 java.ini: [i]CraftQueuedAmount[/i]
 Each craft of a queued batch (Craft x N) froze the game for 100 to 600 ms as it started: for every ingredient it checked, the game read every queued craft's ingredients again. It now reads the queue once each time the queue changes, with the same result.
 
+[b]Queued crafts check each ingredient once[/b]
+java.ini: [i]CraftAddInputOnce[/i]
+As a queued craft starts, the game checks each ingredient it adds against all the ones before it, and did that whole check twice per ingredient. With a big batch that was a long run of half-second frames. The second check now reuses the first one's answer.
+
+[b]No hidden Ctrl shortcuts with -debug[/b]
+java.ini: [i]NoDebugShortcuts[/i]
+A game launched with -debug (admins keep it for the Lua console) had hidden shortcuts on a server while Ctrl is held: Ctrl+A spawned a bull in front of you, and Ctrl+A is also the inventory's Select All; Ctrl+D killed your character; Ctrl+R repaired the nearby car, Ctrl+S reset your network state, Ctrl+V spawned a sports car and Ctrl+Z a zombie. They do nothing now. The Lua console and the debug menu stay.
+
+[b]No loading screen freeze with PZ Optimization[/b]
+java.ini: [i]PzoptLoadingFreeze[/i]
+With PZ Optimization installed, the loading screen stopped drawing for up to half a minute while joining a server, waiting for the mods' load-time Lua. It keeps drawing now. Does nothing without PZ Optimization.
+
+[b]Animal pens: no replay on your screen[/b]
+java.ini: [i]AnimalPenClientReplay[/i]
+Coming back to an animal pen, your game replayed the hours it was away on its own copy, so you saw eggs, feathers and dung that only you had and could not pick up, and food and water vanished only for you. Now only the server does it. The Lua fix Animal Pens Resync, which repairs this afterwards, turns itself off on a computer with this on.
+
+[b]Animal pens: catch-up done right[/b]
+java.ini: [i]AnimalPenCatchUp[/i]
+On the server or in single player: baby animals caught up the time their pen was away once per animal in the pen (in a pen of 20, every chick aged 20 times over), and an animal that came back after the pen's catch-up stayed frozen and invisible until the next time. Babies now catch up once, and late animals carry on at once. The Lua fix Baby Animals Catch Up Once turns itself off where this is on.
+
+[b]Fast forward on the server[/b]
+java.ini: [i]FastForwardAnimEvents[/i], [i]FastForwardItems[/i], [i]FastForwardTransfers[/i]
+The server timed several things in real seconds whatever the game speed: actions that work on animation events (a litre of milk, a page of a book, a sip, a round loaded), items warming, cooling, cooking and drying, and moving items. Multiplayer Fast Forward made up for them in Lua; with these on, the game's own code follows the game speed, also when it changes in the middle of an action, and stays exactly as before at normal speed. The matching Lua parts turn themselves off on that server, and players' games use vanilla transfers once the server says so. With the Fast Timed Actions cheat, actions that shrink their events (taking eggs from a hutch) now do all their work instead of stopping partway.
+
+[b]Bags in cars and furniture[/b]
+java.ini: [i]BagContentsSync[/i]
+On the server: what the server put into or took out of a bag lying in a car (a cooler in the trunk, a backpack on a seat) or in a crate reached nobody, so the bag kept showing its old contents. It now reaches the players nearby, also when the game's own code makes the change. The Lua fix Bags In Cars And Furniture Show What The Server Changed turns itself off where this is on.
+
+[b]Consistent saves and backups[/b]
+java.ini: [i]ConsistentSaves[/i]
+On the server: rain collectors, wells, amphoras, drying racks and buckets or pots on the ground could lose their contents after a crash or after restoring a periodic backup, because the chunk files and the file holding those objects' contents no longer matched. That file is now written in one safe step, the periodic backup takes it at the same moment as the chunk files, and the server saves the chunks it changed while they are loaded, as single player does, instead of only when they unload. The Lua fix Rain Collectors And Drying Racks Survive Crashes still mends saves damaged before.
+
+[b]Reject unreadable timed actions[/b]
+java.ini: [i]TimedActionReject[/i]
+On the server: when the details of a timed action could not be read (a forge, kiln or furnace that moved, a vehicle that is gone), the server answered nothing and the player's bar sat at 100% with everything queued behind it. It now refuses the action at once. The Lua fix Unstick Timed Actions stays as a backstop for the other causes.
+
 [b]Requirements[/b]
 [list]
 [*]Project Zomboid Build 42.22.2. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
@@ -538,7 +586,7 @@ Each craft of a queued batch (Craft x N) froze the game for 100 to 600 ms as it 
 Close the game, subscribe and let Steam download the mod, then paste this into PowerShell (change the drive if your Steam library is elsewhere):
 [code]powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.20\java\install.ps1"[/code]
 On the game, one more step or it closes at start: put the line the installer prints (also copied to the clipboard) into Steam > Project Zomboid > Properties > General > Launch Options, keeping anything you had after %command%. With PZ Optimization installed that line is its own launch option, already in place, so there is nothing more to do. A dedicated server needs no launch option.
-After a game update or Steam's Verify integrity, run the installer again. Turn a fix off by setting its line to false in java.ini and restarting. Uninstall on Windows: the same command with -Uninstall at the end, then clear the launch option.
+After a game update or Steam's Verify integrity, run the installer again. Turn a fix off from ZOMBOID FIXES in the main menu, or on a server by setting its line to false in java.ini, then restart. Uninstall on Windows: the same command with -Uninstall at the end, then clear the launch option.
 
 [b]Install (Linux, the game or a dedicated server)[/b]
 Close the game or stop the server, let Steam download the mod, then run the installer with PZ_DIR set to the folder that holds ProjectZomboid64.json (on a dedicated server the game's jar sits one folder down, in java/). The game, from a default Steam library:

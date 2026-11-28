@@ -74,7 +74,8 @@ local lastMs = nil
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42
-    return vars ~= nil and vars.MultiplayerFastForward == true
+    -- The Java add-on's FastForwardItems scales the server's item updates itself: step aside there.
+    return vars ~= nil and vars.MultiplayerFastForward == true and not ZomboidFixesB42.javaFixOn("FastForwardItems")
 end
 
 --- Cooking steps vanilla owes for dt real seconds at this speed.

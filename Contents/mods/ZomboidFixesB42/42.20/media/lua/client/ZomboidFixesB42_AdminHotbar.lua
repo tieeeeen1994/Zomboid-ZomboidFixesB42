@@ -1906,8 +1906,11 @@ function SlotButton:new(x, y, width, height, bar, slot, index)
     return o
 end
 
+local circleTexture
 local function circle()
-    return getTexture("media/ui/circle.png")
+    -- looked up once it exists (getTexture is a name lookup every call)
+    circleTexture = circleTexture or getTexture("media/ui/circle.png")
+    return circleTexture
 end
 
 local function truncate(text, width, font)
@@ -1920,8 +1923,75 @@ local function truncate(text, width, font)
     return cut .. ".."
 end
 
+local DIM_BG = { r = 0.04, g = 0.04, b = 0.04, a = 0.8 }
+local DIM_BORDER = { r = 0.22, g = 0.22, b = 0.22, a = 1 }
+local PLAIN_BG = { r = 0.07, g = 0.07, b = 0.07, a = 0.85 }
+local PLAIN_BORDER = { r = 0.42, g = 0.42, b = 0.42, a = 1 }
+local AMBER_BORDER = { r = AMBER.r, g = AMBER.g, b = AMBER.b, a = 1 }
+local WHITE = { r = 1, g = 1, b = 1 }
+
+--[[ Everything a slot draws that only changes with its state (a new table every STATE_MS, or at once after
+    Hotbar.invalidate), its size, the labels setting or its key text: worked out once, not every frame. The bar is
+    drawn every frame (0.38 ms a frame for a full bar in the 2026-11-28 profile; the truncated label alone measured
+    the text letter by letter every frame), so a frame now only draws from this. --]]
+function SlotButton:look(admin)
+    local state = admin and Hotbar.slotState(self.slot, admin) or nil
+    local labels = Hotbar.state.labels and true or false
+    local cell = self.bar.cell
+    local l = self.zfixLook
+    if l and l.state == state and l.cell == cell and l.width == self.width and l.labels == labels and l.keyText == self.keyText then
+        return l
+    end
+    local s = state or { available = false }
+    local on = Hotbar.state.on
+    l = { state = state, cell = cell, width = self.width, labels = labels, keyText = self.keyText, s = s,
+        bg = PLAIN_BG, border = PLAIN_BORDER }
+    if not s.available then
+        l.bg, l.border = DIM_BG, DIM_BORDER
+    elseif s.pending then
+        l.pulse, l.border = true, AMBER_BORDER
+    elseif s.toggle and s.on == true then
+        l.bg = { r = on.r, g = on.g, b = on.b, a = 0.55 }
+        l.border = { r = math.min(1, on.r + 0.25), g = math.min(1, on.g + 0.25), b = math.min(1, on.b + 0.25), a = 1 }
+        l.inner = true
+    elseif s.toggle and s.on == nil then
+        l.border = AMBER_BORDER
+    end
+    l.alpha = s.available and 1 or 0.35
+    l.texture = Hotbar.iconTexture(self.slot)
+    l.tint = self.slot.tint or WHITE
+    l.dot = math.max(8, math.floor(cell / 4))
+    if s.available then
+        if s.pending then
+            l.dotKind = "pending"
+        elseif s.toggle and s.on == true then
+            l.dotKind, l.check = "on", Hotbar.Icons and Hotbar.Icons.texture("sym:Checkmark")
+        elseif s.toggle and s.on == false then
+            l.dotKind = "off"
+        elseif s.toggle then
+            l.dotKind = "unknown"
+        end
+    end
+    l.asks = s.asks and s.available
+    local tm = getTextManager()
+    local right = self.width - 3
+    local steps = self.slot.steps and #self.slot.steps or 0
+    if steps > 0 then
+        l.stepsText = "+" .. string.format("%d", steps)
+        right = right - tm:MeasureStringX(UIFont.Small, l.stepsText)
+        l.stepsX = right
+    end
+    if Hotbar.repeatModeOf(self.slot) then
+        l.repeatX = right - tm:MeasureStringX(UIFont.Small, "R") - 1
+    end
+    if labels then
+        l.label = truncate(Hotbar.slotTitle(self.slot), self.width - 4, UIFont.Small)
+    end
+    self.zfixLook = l
+    return l
+end
+
 function SlotButton:prerender()
-    local admin = getPlayer()
     local w, h = self.width, self.height
     if not self.slot then
         -- The "+" button.
@@ -1932,40 +2002,29 @@ function SlotButton:prerender()
         return
     end
 
-    local state = admin and Hotbar.slotState(self.slot, admin) or { available = false }
-    local on = Hotbar.state.on
-    local bg = { r = 0.07, g = 0.07, b = 0.07, a = 0.85 }
-    local border = { r = 0.42, g = 0.42, b = 0.42, a = 1 }
-    if not state.available then
-        bg = { r = 0.04, g = 0.04, b = 0.04, a = 0.8 }
-        border = { r = 0.22, g = 0.22, b = 0.22, a = 1 }
-    elseif state.pending then
-        local pulse = 0.3 + 0.2 * math.sin(getTimestampMs() / 150)
-        bg = { r = AMBER.r, g = AMBER.g, b = AMBER.b, a = pulse }
-        border = { r = AMBER.r, g = AMBER.g, b = AMBER.b, a = 1 }
-    elseif state.toggle and state.on == true then
-        bg = { r = on.r, g = on.g, b = on.b, a = 0.55 }
-        border = { r = math.min(1, on.r + 0.25), g = math.min(1, on.g + 0.25), b = math.min(1, on.b + 0.25), a = 1 }
-    elseif state.toggle and state.on == nil then
-        border = { r = AMBER.r, g = AMBER.g, b = AMBER.b, a = 1 }
-    end
-
     if self.bar.dragging == self then
         -- Its place while it is carried: an empty outline.
         self:drawRectBorder(0, 0, w, h, 0.6, 0.6, 0.6, 0.6)
         return
     end
-    self:drawRect(0, 0, w, h, bg.a, bg.r, bg.g, bg.b)
+    local l = self:look(getPlayer())
+    local border = l.border
+    if l.pulse then
+        self:drawRect(0, 0, w, h, 0.3 + 0.2 * math.sin(getTimestampMs() / 150), AMBER.r, AMBER.g, AMBER.b)
+    else
+        local bg = l.bg
+        self:drawRect(0, 0, w, h, bg.a, bg.r, bg.g, bg.b)
+    end
     self:drawRectBorder(0, 0, w, h, border.a, border.r, border.g, border.b)
-    if state.toggle and state.on == true and state.available and not state.pending then
+    if l.inner then
         self:drawRectBorder(1, 1, w - 2, h - 2, border.a * 0.6, border.r, border.g, border.b)
     end
     if self:isMouseOver() then
-        if state.available then
+        if l.s.available then
             self:drawRect(0, 0, w, h, 0.12, 1, 1, 1)
         end
         -- Only built while hovered: it names every setting.
-        self.tooltip = not self.bar.dragging and self.bar:tooltipFor(self.slot, state) or nil
+        self.tooltip = not self.bar.dragging and self.bar:tooltipFor(self.slot, l.s) or nil
     end
     self:updateTooltip()
 end
@@ -1973,67 +2032,59 @@ end
 function SlotButton:render()
     if self.bar.dragging == self then return end
     local cell = self.bar.cell
-    local pad = math.max(3, math.floor(cell / 10))
-    local iconSize = cell - pad * 2
 
     if not self.slot then
         self:drawTextCentre("+", self.width / 2, (cell - FONT_HGT_MEDIUM) / 2, 0.85, 0.85, 0.85, 1, UIFont.Medium)
         return
     end
 
-    local admin = getPlayer()
-    local state = admin and Hotbar.slotState(self.slot, admin) or { available = false }
-    local alpha = state.available and 1 or 0.35
-    local texture = Hotbar.iconTexture(self.slot)
-    if texture then
-        local tint = self.slot.tint or { r = 1, g = 1, b = 1 }
-        self:drawTextureScaledAspect(texture, pad, pad, iconSize, iconSize, alpha, tint.r, tint.g, tint.b)
+    local l = self:look(getPlayer())
+    local pad = math.max(3, math.floor(cell / 10))
+    local iconSize = cell - pad * 2
+    local alpha = l.alpha
+    if l.texture then
+        local tint = l.tint
+        self:drawTextureScaledAspect(l.texture, pad, pad, iconSize, iconSize, alpha, tint.r, tint.g, tint.b)
     end
 
-    local dot = math.max(8, math.floor(cell / 4))
+    local dot = l.dot
     local dx = self.width - dot - 2
     local tex = circle()
-    if state.available and tex then
-        if state.pending then
+    local kind = l.dotKind
+    if kind and tex then
+        if kind == "pending" then
             self:drawTextureScaled(tex, dx, 2, dot, dot, 1, AMBER.r, AMBER.g, AMBER.b)
-        elseif state.toggle and state.on == true then
+        elseif kind == "on" then
             local on = Hotbar.state.on
             self:drawTextureScaled(tex, dx, 2, dot, dot, 1, on.r, on.g, on.b)
-            local check = Hotbar.Icons and Hotbar.Icons.texture("sym:Checkmark")
-            if check then
-                self:drawTextureScaledAspect(check, dx + 1, 3, dot - 2, dot - 2, 1, 1, 1, 1)
+            if l.check then
+                self:drawTextureScaledAspect(l.check, dx + 1, 3, dot - 2, dot - 2, 1, 1, 1, 1)
             end
-        elseif state.toggle and state.on == false then
+        elseif kind == "off" then
             self:drawTextureScaled(tex, dx, 2, dot, dot, 0.9, 0.55, 0.55, 0.55)
             self:drawTextureScaled(tex, dx + 2, 4, dot - 4, dot - 4, 1, 0.07, 0.07, 0.07)
-        elseif state.toggle then
+        else
             self:drawTextureScaled(tex, dx, 2, dot, dot, 1, AMBER.r, AMBER.g, AMBER.b)
             self:drawTextCentre("?", dx + dot / 2, 2 + (dot - FONT_HGT_SMALL) / 2, 0.05, 0.05, 0.05, 1, UIFont.Small)
         end
     end
 
-    if state.asks and state.available then
-        self:drawText("?", 3, cell - FONT_HGT_SMALL - 1, 0.6, 0.85, 1, alpha, UIFont.Small)
+    local bottom = cell - FONT_HGT_SMALL - 1
+    if l.asks then
+        self:drawText("?", 3, bottom, 0.6, 0.85, 1, alpha, UIFont.Small)
     end
     -- "+N": the slot also runs N steps after its own action; "R": it repeats.
-    local right = self.width - 3
-    local steps = self.slot.steps and #self.slot.steps or 0
-    if steps > 0 then
-        local text = "+" .. string.format("%d", steps)
-        local textWidth = getTextManager():MeasureStringX(UIFont.Small, text)
-        right = right - textWidth
-        self:drawText(text, right, cell - FONT_HGT_SMALL - 1, 1, 0.85, 0.4, alpha, UIFont.Small)
+    if l.stepsText then
+        self:drawText(l.stepsText, l.stepsX, bottom, 1, 0.85, 0.4, alpha, UIFont.Small)
     end
-    if Hotbar.repeatModeOf(self.slot) then
-        local textWidth = getTextManager():MeasureStringX(UIFont.Small, "R")
-        self:drawText("R", right - textWidth - 1, cell - FONT_HGT_SMALL - 1, 0.55, 0.8, 1, alpha, UIFont.Small)
+    if l.repeatX then
+        self:drawText("R", l.repeatX, bottom, 0.55, 0.8, 1, alpha, UIFont.Small)
     end
     if self.keyText then
         self:drawText(self.keyText, 3, 1, 1, 1, 1, 0.8 * alpha, UIFont.Small)
     end
-    if Hotbar.state.labels then
-        local label = truncate(Hotbar.slotTitle(self.slot), self.width - 4, UIFont.Small)
-        self:drawTextCentre(label, self.width / 2, cell, 0.95, 0.95, 0.95, alpha, UIFont.Small)
+    if l.label then
+        self:drawTextCentre(l.label, self.width / 2, cell, 0.95, 0.95, 0.95, alpha, UIFont.Small)
     end
 end
 

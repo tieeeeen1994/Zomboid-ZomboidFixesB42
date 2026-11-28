@@ -1,18 +1,16 @@
 --[[
-    Zomboid Fixes B42.20 -- client, read brochures, fliers and maps show on the world map
+    Zomboid Fixes B42.20 -- client, read brochures and fliers show on the world map
 
     The client half of server/ZomboidFixesB42_PrintMedia.lua: adds the media IDs the
     server reports to this player's read print media (the world map's print media
-    icons), reveals their locations on the world map when this player's own "auto
+    icons), and reveals their locations on the world map when this player's own "auto
     reveal print media map locations" option is on (as ISReadABook
     :revealPrintMediaLocationsOnMap does in single player, and sending the same
-    map.setKnownInSquares the map window sends), and tells the server about each
-    paper map read.
+    map.setKnownInSquares the map window sends). Paper maps were told to the server
+    here too until 42.22, whose ISReadMapItem records them on the server itself.
 --]]
 
 if not isClient() then return end
-
-require "ISUI/ISInventoryPaneContextMenu"
 
 ZomboidFixesB42 = ZomboidFixesB42 or {}
 
@@ -46,17 +44,3 @@ local function onServerCommand(module, command, args)
 end
 
 Events.OnServerCommand.Add(onServerCommand)
-
-local vanillaOnCheckMap = ISInventoryPaneContextMenu.onCheckMap
-
-ISInventoryPaneContextMenu.onCheckMap = function(map, player, ...)
-    local result = vanillaOnCheckMap(map, player, ...)
-    local playerObj = getSpecificPlayer(player)
-    -- Only once the map was really opened (vanilla first queues a transfer when the
-    -- map is not in the inventory, and calls this again when it arrives).
-    if isEnabled() and playerObj and map and playerObj:hasReadMap(map)
-            and playerObj:getInventory():containsRecursive(map) then
-        sendClientCommand(playerObj, ZomboidFixesB42.MODULE, ZomboidFixesB42.CMD_MAP_READ, { id = map:getID() })
-    end
-    return result
-end
