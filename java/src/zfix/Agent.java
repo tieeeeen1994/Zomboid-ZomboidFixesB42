@@ -185,17 +185,25 @@ public final class Agent {
    }
 
    /** stdout of a premain reaches neither console.txt nor the launcher's output, so every line also goes to agent.log. */
+   /**
+    * Never throws: it runs inside class loading (the transformer), and an exception there makes the JVM load the class
+    * unpatched. The game replaces System.out with its own logger, which can throw while the class being loaded is still
+    * needed to set it up (InventoryItem loads inside IsoWorld's static init, which DebugLog's console format triggers:
+    * seen 2026-11-29, FastForwardItems' step patch silently missing on every start). So the file first, the console second.
+    */
    static synchronized void log(String s) {
-      System.out.println("[ZomboidFixesB42] " + s);
-      if (logFile == null) {
-         return;
+      if (logFile != null) {
+         try {
+            if (Files.isRegularFile(logFile) && Files.size(logFile) > 65536) {
+               Files.delete(logFile); // a few lines a launch: start over rather than grow without end
+            }
+            Files.writeString(logFile, LocalDateTime.now().withNano(0) + " " + s + System.lineSeparator(), StandardCharsets.UTF_8,
+               StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+         } catch (Throwable ignored) {
+         }
       }
       try {
-         if (Files.isRegularFile(logFile) && Files.size(logFile) > 65536) {
-            Files.delete(logFile); // a few lines a launch: start over rather than grow without end
-         }
-         Files.writeString(logFile, LocalDateTime.now().withNano(0) + " " + s + System.lineSeparator(), StandardCharsets.UTF_8,
-            StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+         System.out.println("[ZomboidFixesB42] " + s);
       } catch (Throwable ignored) {
       }
    }

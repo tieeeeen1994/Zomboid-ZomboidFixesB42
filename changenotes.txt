@@ -1,0 +1,3 @@
+4.0.1
+- Java add-on: the fast forward item fix now also speeds up food heating and drying; 4.0.0 only applied its cooking half, because the game's logging was not ready when the agent reported the patch.
+

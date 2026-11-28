@@ -14,6 +14,22 @@ import java.util.zip.ZipFile;
  */
 public final class Check {
    public static void main(String[] args) throws Exception {
+      if (args.length >= 2 && args[0].equals("--log")) {
+         System.exit(checkLog(java.nio.file.Path.of(args[1])) ? 0 : 1);
+      }
+      if (args.length >= 1 && args[0].equals("--load")) {
+         // Run from the game folder with the installed agent: java -javaagent:ZomboidFixesB42/zfix-agent.jar
+         // -cp ".;projectzomboid.jar" zfix.Check --load, then --log on agent.log. Loads (without initialising) every
+         // patched class, so ones the game only loads in play (AnimEventEmulator) go through the transformer too.
+         for (String c : new java.util.LinkedHashSet<>(java.util.Arrays.stream(Agent.PATCHES).map(Patch::className).toList())) {
+            try {
+               Class.forName(c.replace('/', '.'), false, ClassLoader.getSystemClassLoader());
+            } catch (Throwable t) {
+               System.out.println("not loaded: " + c + " (" + t + ")");
+            }
+         }
+         System.exit(0);
+      }
       boolean ok = true;
       java.nio.file.Path gameDir = java.nio.file.Path.of(args[0]).toAbsolutePath().getParent();
       try (ZipFile jar = new ZipFile(args[0])) {
@@ -61,6 +77,50 @@ public final class Check {
          }
       }
       System.exit(ok ? 0 : 1);
+   }
+
+   /**
+    * Release check on a real start: the last start in an agent.log (from its "active:" line on) against PATCHES. Every
+    * patch of a fix switched on must have logged "on (method)" or a skip naming its method; "not seen" means its class
+    * never came through the transformer, which is fine only for a class the game loads later in play (say so), and was
+    * how 4.0.0 shipped FastForwardItems half applied. Exit code 1 when anything is not seen.
+    */
+   private static boolean checkLog(java.nio.file.Path log) throws java.io.IOException {
+      List<String> lines = java.nio.file.Files.readAllLines(log);
+      int start = -1;
+      for (int i = 0; i < lines.size(); i++) {
+         if (lines.get(i).contains(" active: ")) {
+            start = i;
+         }
+      }
+      if (start < 0) {
+         System.out.println("no start in " + log);
+         return false;
+      }
+      String active = lines.get(start).substring(lines.get(start).indexOf(" active: ") + 9);
+      java.util.Set<String> on = new java.util.HashSet<>(java.util.Arrays.asList(active.split(",\\s*")));
+      List<String> rest = lines.subList(start, lines.size());
+      boolean ok = true;
+      for (Patch p : Agent.PATCHES) {
+         if (!on.contains(p.option())) {
+            System.out.println("off      " + p.option() + " (" + p.method() + ")");
+            continue;
+         }
+         String applied = p.option() + ": on (" + p.method() + ")";
+         String state = "NOT SEEN";
+         for (String l : rest) {
+            if (l.endsWith(applied)) {
+               state = "on";
+            } else if (l.contains(p.option() + ": skipped") && l.contains("." + p.method())) {
+               state = "SKIPPED";
+            }
+         }
+         if (state.equals("NOT SEEN")) {
+            ok = false;
+         }
+         System.out.println(String.format("%-8s %s (%s.%s)", state, p.option(), p.className(), p.method()));
+      }
+      return ok;
    }
 
    /** The class from the game jar, else from the game folder (PZ Optimization's own classes), else null. */

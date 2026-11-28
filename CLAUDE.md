@@ -9,6 +9,50 @@ Since 2026-11-10 the install is **42.22.2** (Steam build 26486631; 42.22 notes: 
 the forum blocks plain fetches, curl with a browser user agent works). Notes say "42.21" until re-traced; what 42.22
 changed for this mod is in "42.22 changes that touch this mod" below, and notes marked (42.22) were traced on it.
 
+## Working rules (the user's; kept here, not in Claude's per-computer memory, since the user switches computers)
+
+Gun-mod rules live in `GoMExtensionGunsOfTien/CLAUDE.md` ("Working rules"), map rules in `NagaCity/CLAUDE.md`
+("Phases and the road plan", "Decisions"), Skill Mastery's in its `docs/working-rules.md`. A new rule the user gives
+goes into the matching repo's CLAUDE.md at once (memory alone is lost on the other computer).
+- **Release check on a real start** (2026-11-29, after 4.0.0 shipped FastForwardItems half applied while every offline
+  check passed): before calling a release ready, start the dedicated server (~/bin scripts over SSH) and run
+  `zfix.Check --log <agent.log>` (`java -cp "zfix-agent.jar;projectzomboid.jar" zfix.Check --log ...`): every patch of a
+  switched-on fix must log "on" or a deliberate skip; NOT SEEN is only acceptable for a class that loads later in play
+  (then force-load it: from the game folder `jre64\bin\java -javaagent:ZomboidFixesB42/zfix-agent.jar -cp
+  ".;projectzomboid.jar" zfix.Check --load`, then `--log` again) or a side that does not load it (pzopt's class on a
+  server). Also the user's own game log after their next start. Scan server-console.txt for the mod's Lua errors.
+- **changenotes.txt** at the repo root (not uploaded), newest first, the Workshop change note wording; with the
+  mod.info version bump in every release, for every one of the user's mods.
+- **Limit Workshop uploads** (many subscribers): batch fixes into one release. workshop.txt = short summary; every
+  detail in forum.txt (the pinned thread). Never trim feature text to fit Steam's 8000 characters.
+- **MP tests**: the client runs this dev folder, the server the Workshop copy (ID 3800148259, fetched only at server
+  start). A server feature that "does nothing" = check the mirror's timestamp against the server's start first.
+- **Every fix gets a sandbox toggle**, admin-only ones too (exception: main-menu local file fixes such as
+  KeepModOptions). Every plan says how it works on a **dedicated server** (that is where the mods run; test there first).
+- **Java**: install into the user's game right after building (`install.ps1 -Dir "<game>"`, game closed: standing
+  approval for that step only). Any client / server mix works (section "Java part"); Lua fixes step aside through
+  `javaFixOn`. Fixes for pzopt go in our agent, never a pzopt fork (dropped 2026-11-29); the game runs upstream's
+  release. Machine tools in gitignored `local/`, never scattered on the disk.
+- **"How do I ..." = explain the steps, don't run them.** Never touch the game install unasked (beyond the Java install).
+- **Sweep every cause** of a symptom class (Java, vanilla Lua, other mods) and fix them all, not the first sure bug;
+  then confirm with pzopt profiler runs (`Zomboid/pzopt-*.out`), but don't lead with asking for a profile.
+- **Trace, don't guess**: settle engine questions by decompile; "check in game" only for feel, visuals and MP races.
+  Docs (ours and other mods') can be wrong: quote the code. Read a "only at fast forward / only in MP" report end to
+  end at normal speed before building sync workarounds (2026-09-27: a day of sync fixes for a counting bug).
+- **Findings** go in the header of the Lua file that relies on them plus a line in this file. TODO.md lists open work
+  only (built features and in-game check lists are removed; shelved data goes to docs/).
+- **No halo texts** (`HaloTextHelper`) as feature feedback (exception: a level-up that mirrors vanilla's).
+- **No timers that poll sandbox options**, in any mod (" (Requires Restart)" instead; see "Mod conventions").
+- Decided, don't re-propose: negative-weight cleanup only deletes (no spilling, no removal from a square's object list:
+  clients match those by index); no slowed-time "pause" in MP (the user wants a real pause or none); generator /
+  power features go in TienGeneratorManager, never here; gun / magazine fixes go in the gun mods (TienMagazineBag,
+  TienInspectWeapon, Guns of Tien), check Gunworks' hooks first; AnimalSyncFix (3678382823) already fixes hutch grabs.
+  The dedicated server (NuecaB42) runs `SaveWorldEveryMinutes=0`, which loses unloaded animals on an unclean restart
+  (`apop_*.bin` is written only by `ServerMap.QueuedSaveAll`).
+- **Clothing models**: keep vanilla shapes, tuck hidden parts under vanilla ones (~5% clipping fine); judge textured,
+  arms-down renders beside vanilla. Procedural clothing meshes never met the user's bar: say so before offering again.
+- The user's PC: an NVIDIA "Prefer layered on DXGI swapchain" setting fixed borderless Alt+Tab freezes (not a mod bug).
+
 ## 42.22 changes that touch this mod
 
 Reviewed 2026-11-10 by diffing a full Vineflower decompile of the 42.22.2 jar against the 42.21 one (486 changed
