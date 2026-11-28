@@ -8,6 +8,12 @@ game).
 
 ## Open
 
+- [ ] Next release: redesign the main menu's ZOMBOID FIXES screen (java/menu.lua; the user finds the 4.0.0 one ugly,
+      screenshot 2026-11-29). Seen in it: the main menu shows through the dim backdrop (its SCENARIOS button behind the
+      list), the rows are a wall of full-length text with no grouping, the list and BACK float with no frame. Ideas: an
+      opaque panel like the game's own Options / Load screens, groups (Client / Server / Fast forward / Crafting...),
+      one-line rows with the long text as a tooltip or a detail pane beside the list, status badges (on / off / skipped /
+      restart to apply), pzopt's own screen as the reference for look and spacing.
 - [ ] 42.22 pen catch-up gap without the Java add-on: an animal the worker puts back after its zone's `doMeta` stays
       frozen (`fromMeta`) until the next away and return (~7% of returns in the lupa port). BabyAnimalCatchUp rescues
       babies only; the Java `AnimalPenCatchUp` fixes it for every animal on servers that run the add-on.

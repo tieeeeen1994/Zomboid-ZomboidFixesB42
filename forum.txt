@@ -4,7 +4,7 @@ A set of fixes for Build 42.22.2, mostly for multiplayer. Install it on both the
 
 Every fix can be turned off on the [b]Zomboid Fixes[/b] page of the sandbox settings, and is on by default unless it says otherwise. Each one below names its option; the item and recipe fixes share two options. If you are updating from a version before 3.0.0, check [i]Admin Tag[/i], [i]Item Data Fixes (Requires Restart)[/i] and [i]Recipe And Repair Fixes (Requires Restart)[/i]: they replace older options and start at their default.
 
-An optional Java add-on with lag fixes Lua cannot make is at the end of this post, with how to install it.
+An optional Java add-on with fixes Lua cannot make (crafting lag, fast forward on servers, saves and backups, and more), switched on and off from ZOMBOID FIXES in the main menu, is at the end of this post, with how to install it.
 
 Found a problem? Post it in this thread and say which fix, whether it was single player or a server, and what you did.
 
