@@ -144,8 +144,10 @@ null -> the existing Reject). `FastForwardAnimEvents` (`AnimEventEmulator.update
 `InventoryItem.calculateTimeMultiplier`; `Food.update`'s cookingTime increases x the Lua fix's S*min(1,a)/min(1,S*a);
 S = the speed that held over the item's 5 s gap, from every `GameTime.setMultiplier` recorded by a third patch: 4.0.1
 used the speed at the gap's end, so starting fast forward paid up to 5 s at 1x as 40x and half burnt food at once;
-and `IsoCell.updateInternal`'s 5000 ms ProcessItems gate becomes 5000 / speed: with 5 s updates 40x paid 40 game
-minutes per update, half cooked to burnt in one; the cooking factor then works from each update's real gap),
+and at the start of `IsoCell.updateInternal` (every tick), while fast forward runs, food cooking in a hot container
+gets vanilla's own `update()` every 5000 / speed ms: with only the 5 s ProcessItems batch 40x paid 40 game minutes
+per update, half cooked to burnt in one; the rest stays on the batch, so the cost is one list scan per run; the cooking
+factor works from each update's real gap),
 `FastForwardTransfers` (`Transaction.getDuration` / speed on a server; the server's fast forward state carries
 `javaTransfers`, clients then skip the CMD_TRANSFER_TIMED path and stretch `getItemTransactionDuration` back by the
 speed; `ZomboidFixesB42.realTransactionDuration` is the unstretched one). Washers / dryers (ProcessIsoObject every

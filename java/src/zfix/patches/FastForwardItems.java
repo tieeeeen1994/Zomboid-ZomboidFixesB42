@@ -27,8 +27,9 @@ import zfix.Patch;
  * have made (ItemTime.cooking, exactly 1x at normal speed). Server only: clients and single player update items every
  * frame with the game's own multiplier. Mid-action speed changes are followed from the next item update.
  *
- * INTERVAL: at speed S the server runs ProcessItems every 5000 / S real ms instead of 5000, so each update spans about
- * the game time of a 1x one (4.0.2 kept 5 s: 40x paid 40 game minutes in one jump, half cooked to burnt in one update).
+ * COOKING_TICKS: while fast forward runs, food cooking in a hot container also gets its vanilla update every 5000 / S
+ * real ms (4.0.2 had only the 5 s batch: 40x paid 40 game minutes in one jump, half cooked to burnt in one update);
+ * everything else stays on the 5 s batch, so the cost is a scan of the list and a few stoves' food.
  * SPEED: every GameTime.setMultiplier is recorded, so a gap is paid at the speed that held over it.
  */
 public final class FastForwardItems {
@@ -96,7 +97,7 @@ public final class FastForwardItems {
          }
       });
 
-   public static final Patch INTERVAL = new Patch(
+   public static final Patch COOKING_TICKS = new Patch(
       "FastForwardItems",
       "zombie/iso/IsoCell",
       "updateInternal", "()V",
@@ -104,12 +105,12 @@ public final class FastForwardItems {
       Set.of("6d776e1224bcb958"),
       new CodeTransform() {
          @Override
+         public void atStart(CodeBuilder b) {
+            b.aload(0).invokestatic(RUNTIME, "cookingTicks", MethodTypeDesc.of(ConstantDescs.CD_void, ClassDesc.ofInternalName("zombie/iso/IsoCell")));
+         }
+
+         @Override
          public void accept(CodeBuilder b, CodeElement e) {
-            // the method's only long 5000: if (... || server && now - lastServerItemsUpdate > 5000L) ProcessItems
-            if (e instanceof java.lang.classfile.instruction.ConstantInstruction c && Long.valueOf(5000L).equals(c.constantValue())) {
-               b.invokestatic(RUNTIME, "serverItemsIntervalMs", MethodTypeDesc.of(ConstantDescs.CD_long));
-               return;
-            }
             b.with(e);
          }
       });

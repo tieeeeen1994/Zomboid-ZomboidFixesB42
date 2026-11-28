@@ -1,6 +1,11 @@
 package zfix.rt;
 
+import java.util.ArrayList;
 import zombie.GameTime;
+import zombie.inventory.InventoryItem;
+import zombie.inventory.ItemContainer;
+import zombie.inventory.types.Food;
+import zombie.iso.IsoCell;
 import zombie.network.GameServer;
 
 /** patches.FastForwardItems: what a server's item update does over time, at the game speed. */
@@ -82,14 +87,39 @@ public final class ItemTime {
       return gameTime.getMultiplierFromTimeDelta(timeDelta) * lastEffective;
    }
 
+   private static long lastCookingMs;
+
    /**
-    * patches.FastForwardItems.INTERVAL: IsoCell.updateInternal runs a server's ProcessItems once its real ms since the
-    * last run pass this (vanilla 5000). At speed S it is 5000 / S, so each update spans about the game time one spans at
-    * 1x and food heats and cooks in small steps (at 40x every 2nd 100 ms tick) instead of 40 game minutes at once.
+    * patches.FastForwardItems.COOKING_TICKS, the start of IsoCell.updateInternal (every server tick). ProcessItems runs
+    * every 5 s, which at 40x is 40 game minutes of cooking per update: half cooked to burnt in one. While fast forward
+    * runs, food cooking in a hot container also gets vanilla's own update every 5000 / speed ms, so each one spans about
+    * a game minute as at 1x. Only that food (a few items in stoves); everything else stays on the 5 s batch. The engine's
+    * batch later in the same tick sees no new minute, so no step is added twice.
     */
-   public static long serverItemsIntervalMs() {
+   public static void cookingTicks(IsoCell cell) {
+      if (!GameServer.server) {
+         return;
+      }
       float s = clampSpeed(GameTime.getInstance().getTrueMultiplier());
-      return s <= 1.0F ? 5000L : (long) (5000.0F / s);
+      long now = System.currentTimeMillis();
+      if (s <= 1.0F || now - lastCookingMs < (long) (5000.0F / s)) {
+         return;
+      }
+      lastCookingMs = now;
+      ArrayList<InventoryItem> items = cell.getProcessItems();
+      // vanilla's own loop shape: an update may append (a cooked replacement), removals wait in processItemsRemove
+      int size = items.size();
+      for (int n = 0; n < size && n < items.size(); n++) {
+         if (items.get(n) instanceof Food food && isCooking(food)) {
+            food.update();
+         }
+      }
+   }
+
+   private static boolean isCooking(Food food) {
+      ItemContainer outer = food.getOutermostContainer();
+      return outer != null && !food.isFrozen() && (food.getHeat() > 1.6F || outer.getTemperature() > 1.6F)
+         && (food.isCookable() || food.isTainted());
    }
 
    /**
