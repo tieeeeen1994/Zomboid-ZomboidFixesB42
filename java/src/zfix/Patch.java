@@ -42,7 +42,7 @@ public record Patch(String option, String className, String method, String desc,
          }
          ClassTransform t = ClassTransform.transformingMethodBodies(p::matches, p.edit());
          all = all == null ? t : all.andThen(t);
-         Agent.log(p.option() + ": on");
+         Agent.log(p.option() + ": on (" + p.method() + ")");
       }
       return all == null ? null : cf.transformClass(cm, all);
    }

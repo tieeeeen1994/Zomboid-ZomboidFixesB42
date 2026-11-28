@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import zfix.patches.CraftInputItems;
+import zfix.patches.CraftManualInputsScope;
+import zfix.patches.CraftQueuedAmount;
 import zfix.patches.HandcraftRecipeCacheLeak;
 
 /**
@@ -35,7 +37,7 @@ import zfix.patches.HandcraftRecipeCacheLeak;
  */
 public final class Agent {
    /** Every fix. A new one goes here and gets its line in java/java.ini. */
-   static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH };
+   static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH };
 
    private static Path logFile;
 
@@ -60,12 +62,17 @@ public final class Agent {
             ini.load(r);
          }
       }
+      if ("true".equalsIgnoreCase(ini.getProperty("Verify", "").trim())) {
+         System.setProperty("zfix.verify", "true"); // runtime self-checks (QueuedAmount) compare with the game's code
+      }
       Map<String, List<Patch>> byClass = new HashMap<>();
       List<String> on = new ArrayList<>();
       for (Patch p : PATCHES) {
          if ("true".equalsIgnoreCase(ini.getProperty(p.option(), "").trim())) {
             byClass.computeIfAbsent(p.className(), k -> new ArrayList<>()).add(p);
-            on.add(p.option());
+            if (!on.contains(p.option())) {
+               on.add(p.option()); // one java.ini line can carry several patches (CraftQueuedAmount)
+            }
          }
       }
       if (byClass.isEmpty()) {

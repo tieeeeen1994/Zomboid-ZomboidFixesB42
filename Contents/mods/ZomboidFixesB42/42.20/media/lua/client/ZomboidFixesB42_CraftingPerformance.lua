@@ -53,10 +53,18 @@
         same square, the title widget is updated at most every TITLE_MS and at once
         when the recipe changes.
 
+    Queued crafts in multiplayer: each queued craft's start (ISHandcraftAction:fixManualInputs, client only) looks
+    every manual ingredient up again with getInventory():getItemById(id), a depth-first search of the whole inventory
+    tree, to swap in the copy that arrived when the server moved it into the inventory. With a big inventory and a batch
+    queued that was ~10% of the game thread while crafting (pzopt profile 2026-11-28). An ingredient object already
+    in this inventory's tree is the one that search would return (an ID is unique in a container tree), so only the
+    others are looked up.
+
     Option CraftingPerformance.
 --]]
 
 require "Entity/ISEntityUI"
+require "Entity/TimedActions/ISHandcraftAction"
 require "Entity/ISUI/CraftRecipe/ISHandCraftPanel"
 require "Entity/ISUI/CraftRecipe/ISCraftRecipePanel"
 require "Entity/ISUI/CraftRecipe/ISCraftInventoryPanel"
@@ -275,4 +283,60 @@ function ISBuildPanel:update(...)
         ISBuildPanel.drawDirty = true
     end
     return vanillaBuildUpdate(self, ...)
+end
+
+-- Queued crafts: look up only the ingredients that are not already in the inventory tree (see the header), and when
+-- many are (BATCH_LOOKUP or more: ingredients the server moved in from a crate arrive as new objects), find them all in
+-- one walk of the tree instead of one search each.
+local BATCH_LOOKUP = 12
+
+-- getItemById's order: each item, then inside it when it is a non-empty container, depth first. First match per ID.
+local function collectById(container, wanted, found, left)
+    local list = container:getItems()
+    for i = 0, list:size() - 1 do
+        local item = list:get(i)
+        local id = item:getID()
+        if wanted[id] and found[id] == nil then
+            found[id] = item
+            left = left - 1
+            if left == 0 then return 0 end
+        end
+        if instanceof(item, "InventoryContainer") then
+            local inner = item:getItemContainer()
+            if inner and not inner:getItems():isEmpty() then
+                left = collectById(inner, wanted, found, left)
+                if left == 0 then return 0 end
+            end
+        end
+    end
+    return left
+end
+
+local vanillaFixMovedItems = ISHandcraftAction.fixMovedItems
+function ISHandcraftAction:fixMovedItems(items, ...)
+    if not isEnabled() then return vanillaFixMovedItems(self, items, ...) end
+    local inventory = self.character:getInventory()
+    local missing, wanted, count = {}, {}, 0
+    for i = 1, items:size() do
+        local item = items:get(i - 1)
+        if item:getOutermostContainer() ~= inventory then
+            missing[#missing + 1] = i - 1
+            local id = item:getID()
+            if not wanted[id] then wanted[id] = true; count = count + 1 end
+        end
+    end
+    if #missing == 0 then return end
+    if #missing < BATCH_LOOKUP then
+        for _, index in ipairs(missing) do
+            local item2 = inventory:getItemById(items:get(index):getID())
+            if item2 ~= nil then items:set(index, item2) end
+        end
+        return
+    end
+    local found = {}
+    collectById(inventory, wanted, found, count)
+    for _, index in ipairs(missing) do
+        local item2 = found[items:get(index):getID()]
+        if item2 ~= nil then items:set(index, item2) end
+    end
 end

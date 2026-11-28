@@ -61,7 +61,7 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 - A chest rig can be worn over ALICE belt and suspenders: each gets a slot of its own instead of sharing the webbing slot (off by default).
 - Spiked armor hurts the zombies that scratch or bite it: each spike takes what an ice pick hit would (0.6 to 0.9 health, two or three for a normal zombie), where the game only made the zombie bleed.
 - Pipe bombs, Molotovs, aerosol bombs, smoke bombs, noise makers and firecrackers fly in an arc to the point under the mouse, the way Guns of Marz throws its grenades, up to the item's range in any direction, bouncing off walls, closed doors and windows; vanilla aimed at whatever tile was under the mouse when the swing began, threw further on diagonals, and added a random push that made short throws miss by half their length.
-- Less lag with hundreds or thousands of items in your inventory or nearby: the inventory windows no longer rebuild their lists for every little change, every step and every frame, and right-clicking a big stack no longer freezes the game.
+- Less lag with hundreds or thousands of items in your inventory or nearby: the inventory windows no longer rebuild their lists for every little change, every step and every frame, right-clicking a big stack no longer freezes the game, and starting a transfer of hundreds of items no longer stalls.
 - Hovering a big pile on the floor in the loot window no longer drops the frame rate: a stack lights up only its top 8 items on each tile.
 - The crafting and build windows no longer stutter with many items nearby: they refresh once things settle and once per batch of crafts instead of over and over.
 - Water dispenser bottles can no longer be duplicated by taking the bottle twice or putting one on from a bag.
@@ -116,12 +116,13 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 - Boxing ammunition always saves weight: the .44, .357, .38 and shotgun shell boxes weigh 0.8 of their rounds, like the 9mm and .45 boxes, and their cartons ten boxes.
 - The Rangers baseball shirt covers the arms, the red baseball cap falls off like the others, the seafood cooler makes cooler sounds, and the metal, copper, gold, silver and tumbler hot drinks and the clay bowl fruit salad have names.
 
-## Java part (optional, beta)
+## Java add-on (optional, installed separately)
 
-A few lag fixes cannot be made in Lua, so they come as a small Java add-on that is installed separately. It is optional: the mod works without it, and nothing else changes if you skip it.
+A few lag fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix can be turned off by its line in `java.ini`; the pinned Discussions thread on the Workshop page names them, after the Lua fixes.
 
-- Finishing a craft no longer freezes the game with thousands of items nearby, and the crafting window refreshes faster: recipe checks look only at the items each recipe line can use instead of comparing every nearby item against every type it accepts.
-- The crafting window's recipe list no longer piles up hundreds of dead entries in memory every time it refreshes.
+- Finishing a craft no longer freezes the game with thousands of items nearby, and the crafting window refreshes faster: each recipe line checks only the items it can use, instead of comparing every nearby item against every type it accepts.
+- The crafting window's recipe list no longer grows by hundreds of dead entries every time the window refreshes.
+- Each craft of a queued batch (Craft x N) starts without the 100 to 600 ms freeze it had, when the game read every queued craft's ingredients again for every ingredient it checked.
 
 **Requirements**
 
@@ -138,7 +139,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps
 
 It copies the add-on into the game folder (`ProjectZomboid\ZomboidFixesB42\`) and adds it to the game's launcher and the server start files. **On the game, one more step**, or it closes at start: copy the line the installer prints (it is also on the clipboard) into Steam > Project Zomboid > Properties > General > Launch Options, keeping anything you had after `%command%`. With PZ Optimization installed that line is its own launch option, already in place, so there is nothing more to do. A dedicated server needs no launch option.
 
-**Install (Linux, the game or a dedicated server).** Close the game or stop the server, let Steam download the mod, then run the installer with `PZ_DIR` set to the folder that holds `projectzomboid.jar`. The game, from a default Steam library:
+**Install (Linux, the game or a dedicated server).** Close the game or stop the server, let Steam download the mod, then run the installer with `PZ_DIR` set to the folder that holds `ProjectZomboid64.json` (on a dedicated server the game's jar sits one folder down, in `java/`). The game, from a default Steam library:
 
 ```sh
 PZ_DIR="$HOME/.steam/steam/steamapps/common/ProjectZomboid" \

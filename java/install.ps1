@@ -63,7 +63,21 @@ if ($Uninstall) {
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
 Copy-Item -LiteralPath (Join-Path $here 'zfix-agent.jar') -Destination $dst -Force
 Copy-Item -LiteralPath (Join-Path $here 'launch.cmd') -Destination $dst -Force
-if (-not (Test-Path -LiteralPath (Join-Path $dst 'java.ini'))) { Copy-Item -LiteralPath (Join-Path $here 'java.ini') -Destination $dst }
+$ini = Join-Path $dst 'java.ini'
+if (-not (Test-Path -LiteralPath $ini)) { Copy-Item -LiteralPath (Join-Path $here 'java.ini') -Destination $dst }
+else {
+  # Keep the player's choices; add the lines of fixes that are new since their copy (a missing line means off).
+  $have = @{}
+  foreach ($l in [IO.File]::ReadAllLines($ini)) { if ($l -match '^\s*([A-Za-z0-9_]+)\s*=') { $have[$Matches[1]] = $true } }
+  $add = @()
+  $comment = @()
+  foreach ($l in [IO.File]::ReadAllLines((Join-Path $here 'java.ini'))) {
+    if ($l -match '^\s*#') { $comment += $l; continue }
+    if ($l -match '^\s*([A-Za-z0-9_]+)\s*=' -and -not $have[$Matches[1]]) { $add += ''; $add += $comment; $add += $l }
+    $comment = @()
+  }
+  if ($add.Count -gt 0) { [IO.File]::AppendAllLines($ini, [string[]]$add); Write-Host "java.ini: added $(@($add | Where-Object { $_ -match '=' -and $_ -notmatch '^\s*#' }).Count) new fix(es)" }
+}
 Write-Host "Installed into $dst"
 
 # Java's agent DLL needs the game's jre64\bin on PATH, which Steam's start of ProjectZomboid64.exe does not give it.

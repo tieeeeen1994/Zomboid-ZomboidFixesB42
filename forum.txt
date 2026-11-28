@@ -4,6 +4,8 @@ A set of fixes for Build 42.22.2, mostly for multiplayer. Install it on both the
 
 Every fix can be turned off on the [b]Zomboid Fixes[/b] page of the sandbox settings, and is on by default unless it says otherwise. Each one below names its option; the item and recipe fixes share two options. If you are updating from a version before 3.0.0, check [i]Admin Tag[/i], [i]Item Data Fixes (Requires Restart)[/i] and [i]Recipe And Repair Fixes (Requires Restart)[/i]: they replace older options and start at their default.
 
+An optional Java add-on with lag fixes Lua cannot make is at the end of this post, with how to install it.
+
 Found a problem? Post it in this thread and say which fix, whether it was single player or a server, and what you did.
 
 [h2]Multiplayer[/h2]
@@ -257,7 +259,7 @@ Pipe bombs, Molotovs, aerosol bombs, smoke bombs, noise makers, firecrackers and
 
 [b]Less lag with many items[/b]
 Option: [i]Less Lag With Many Items[/i]
-With hundreds or thousands of items in your inventory or a nearby container, the inventory windows rebuilt their lists item by item whenever almost anything nearby changed, on every step and turn, and aged every item of a food stack every frame, and right-clicking a big stack could freeze the game for seconds. Now rebuilds that take long wait for each other for a moment, and the right-click menu does its checks once per stack instead of once per item. The windows show the same things.
+With hundreds or thousands of items in your inventory or a nearby container, the inventory windows rebuilt their lists item by item whenever almost anything nearby changed, on every step and turn, and aged every item of a food stack every frame, and right-clicking a big stack could freeze the game for seconds. Now rebuilds that take long wait for each other for a moment, the right-click menu does its checks once per stack instead of once per item, and starting a transfer of hundreds of items no longer stalls while they are sorted into batches. The windows show the same things.
 
 [b]Hovering big floor piles without lag[/b]
 Option: [i]Hovering Big Floor Piles Without Lag[/i]
@@ -265,7 +267,7 @@ Hovering a stack in the loot window lights up its items on the floor, and the ga
 
 [b]Smoother crafting window[/b]
 Option: [i]Smoother Crafting Window[/i]
-The crafting window checks every recipe against every item nearby, and did it again for every change around you, every step with the window pinned and every item of a batch craft, so it stuttered with many items nearby. Now it refreshes once things have settled and once after a batch of crafts, and stops redoing some work every frame. The build window waits for the last change the same way.
+The crafting window checks every recipe against every item nearby, and did it again for every change around you, every step with the window pinned and every item of a batch craft, so it stuttered with many items nearby. Now it refreshes once things have settled and once after a batch of crafts, and stops redoing some work every frame. The build window waits for the last change the same way, and in multiplayer each queued craft no longer searches your whole inventory again for ingredients already in it.
 
 [b]Water dispenser bottle duplication fix[/b]
 Option: [i]Water Dispenser Bottle Duplication Fix[/i]
@@ -474,34 +476,6 @@ Boxing ammunition always saves weight: the .44 Magnum, .357 Magnum, .38 Special 
 Option: [i]Item Data Fixes (Requires Restart)[/i]
 The Rangers baseball shirt covers the arms, the red baseball cap falls off like the others, the seafood cooler makes cooler sounds, and the metal, copper, gold, silver and tumbler hot drinks and the clay bowl fruit salad have names.
 
-[h2]Java part (optional)[/h2]
-A few lag fixes cannot be made in Lua, so they come as a small Java add-on you install separately. It is optional: the mod works without it.
-
-[b]Crafting with many items nearby (beta)[/b]
-Turned off in: [i]ProjectZomboid\ZomboidFixesB42\java.ini[/i]
-Finishing a craft no longer freezes the game with thousands of items nearby, and the crafting window refreshes faster: recipe checks look only at the items each recipe line can use, instead of comparing every nearby item against every type it accepts. The window's recipe list also no longer piles up hundreds of dead entries in memory each time it refreshes.
-
-[b]Requirements[/b]
-[list]
-[*]Project Zomboid Build 42.22.2. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
-[*]The Zomboid Fixes mod, subscribed and downloaded (the add-on ships inside it).
-[*]On the game: [url=https://github.com/xD3I/PZ_Optimization]PZ Optimization[/url], installed first by its own guide, including its Steam launch option. The Java add-on loads right after it and uses that same launch option.
-[*]A dedicated server needs neither PZ Optimization nor a launch option (PZ Optimization is not for servers). Windows: PowerShell, built in. Linux: bash and Python 3.
-[/list]
-
-[b]Install (Windows, the game or a dedicated server)[/b]
-Close the game, subscribe and let Steam download the mod, then paste this into PowerShell (change the drive if your Steam library is elsewhere):
-[code]powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.20\java\install.ps1"[/code]
-On the game, one more step or it closes at start: put the line the installer prints (also copied to the clipboard) into Steam > Project Zomboid > Properties > General > Launch Options, keeping anything you had after %command%. With PZ Optimization installed that line is its own launch option, already in place, so there is nothing more to do. A dedicated server needs no launch option.
-After a game update or Steam's Verify integrity, run the installer again. Turn a fix off by setting its line to false in java.ini and restarting. Uninstall on Windows: the same command with -Uninstall at the end, then clear the launch option.
-
-[b]Install (Linux, the game or a dedicated server)[/b]
-Close the game or stop the server, let Steam download the mod, then run the installer with PZ_DIR set to the folder that holds projectzomboid.jar. The game, from a default Steam library:
-[code]PZ_DIR="$HOME/.steam/steam/steamapps/common/ProjectZomboid" bash "$HOME/.steam/steam/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash" install[/code]
-A dedicated server installed with SteamCMD keeps its Workshop downloads in its own folder:
-[code]PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash install[/code]
-It adds the add-on to ProjectZomboid64.json, which both the game and the server start from. No launch option is needed. Uninstall with uninstall in place of install.
-
 [h2]Fixes for other mods[/h2]
 These only do something when that mod is installed.
 
@@ -537,3 +511,38 @@ Turbo Game cartridges and batteries go in and come out on multiplayer servers, i
 Option: [i]Mod Items Without An Item Type (Requires Restart)[/i]
 Build 42 reads an item's kind only from [i]ItemType = base:normal[/i]. Mods ported from Build 41 that still write [i]Type = Normal[/i] leave their items with no item type: such an item can never be spawned (loot, /additem and the Item List all fail with an error), and the admin Item List stops with an error and does not open while one is loaded. Slocan Lake's five maps are like this. When the world loads, every such item becomes a plain item, and each one is named in the console log so its mod's author can correct it.
 
+[h2]Java add-on (optional, installed separately)[/h2]
+A few lag fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix below can be turned off in [i]ProjectZomboid/ZomboidFixesB42/java.ini[/i] by setting its line to false (then restart the game).
+
+[b]Crafting checks look only at usable items[/b]
+java.ini: [i]CraftInputItems[/i]
+Finishing a craft no longer freezes the game with thousands of items nearby, and the crafting window refreshes faster: each recipe line now checks only the items it can use, instead of comparing every nearby item against every type it accepts.
+
+[b]Crafting window recipe list no longer grows[/b]
+java.ini: [i]HandcraftRecipeCacheLeak[/i]
+The crafting window kept a copy of its whole recipe list that was never cleared, so it grew by hundreds of dead entries every time the window refreshed. It is cleared now.
+
+[b]Queued crafts start without a stall[/b]
+java.ini: [i]CraftQueuedAmount[/i]
+Each craft of a queued batch (Craft x N) froze the game for 100 to 600 ms as it started: for every ingredient it checked, the game read every queued craft's ingredients again. It now reads the queue once each time the queue changes, with the same result.
+
+[b]Requirements[/b]
+[list]
+[*]Project Zomboid Build 42.22.2. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
+[*]The Zomboid Fixes mod, subscribed and downloaded (the add-on ships inside it).
+[*]On the game: [url=https://github.com/xD3I/PZ_Optimization]PZ Optimization[/url], installed first by its own guide, including its Steam launch option. The Java add-on loads right after it and uses that same launch option.
+[*]A dedicated server needs neither PZ Optimization nor a launch option (PZ Optimization is not for servers). Windows: PowerShell, built in. Linux: bash and Python 3.
+[/list]
+
+[b]Install (Windows, the game or a dedicated server)[/b]
+Close the game, subscribe and let Steam download the mod, then paste this into PowerShell (change the drive if your Steam library is elsewhere):
+[code]powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.20\java\install.ps1"[/code]
+On the game, one more step or it closes at start: put the line the installer prints (also copied to the clipboard) into Steam > Project Zomboid > Properties > General > Launch Options, keeping anything you had after %command%. With PZ Optimization installed that line is its own launch option, already in place, so there is nothing more to do. A dedicated server needs no launch option.
+After a game update or Steam's Verify integrity, run the installer again. Turn a fix off by setting its line to false in java.ini and restarting. Uninstall on Windows: the same command with -Uninstall at the end, then clear the launch option.
+
+[b]Install (Linux, the game or a dedicated server)[/b]
+Close the game or stop the server, let Steam download the mod, then run the installer with PZ_DIR set to the folder that holds ProjectZomboid64.json (on a dedicated server the game's jar sits one folder down, in java/). The game, from a default Steam library:
+[code]PZ_DIR="$HOME/.steam/steam/steamapps/common/ProjectZomboid" bash "$HOME/.steam/steam/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash" install[/code]
+A dedicated server installed with SteamCMD keeps its Workshop downloads in its own folder:
+[code]PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash install[/code]
+It adds the add-on to ProjectZomboid64.json, which both the game and the server start from. No launch option is needed. Uninstall with uninstall in place of install.

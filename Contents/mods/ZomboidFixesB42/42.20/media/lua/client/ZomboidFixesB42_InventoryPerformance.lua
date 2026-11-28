@@ -75,6 +75,14 @@
        CraftRecipeManager.getUniqueRecipeItems over every nearby item) and the
        loops inside createMenu itself (eat, pills, joypad moves) are left alone.
 
+    4. Starting a big transfer. ISInventoryTransferAction:checkQueueList (start of the first action of a queue) merges
+       every following transfer with the same source and destination into its batches: for each one it walks the
+       batch list for an open batch of that type (light items, 20 a batch; anything else gets a batch of its own) and
+       then table.removes the action from the middle of the queue. Both are linear per action, so moving N items
+       costs about N x N / 2 steps in one frame (a 100+ ms hitch for a few hundred heavy items, pzopt profile
+       2026-11-28). Here the open batches are kept per type and the merged actions leave the queue in one shift: the
+       same batches in the same order.
+
     Option InventoryPerformance.
 --]]
 
@@ -82,6 +90,7 @@ require "ISUI/ISInventoryPage"
 require "ISUI/ISInventoryPane"
 require "ISUI/ISContextMenu"
 require "ISUI/ISInventoryPaneContextMenu"
+require "TimedActions/ISInventoryTransferAction"
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42
@@ -394,3 +403,54 @@ Events.OnTick.Add(function()
         ISInventoryPage.renderDirty = true
     end
 end)
+
+-- 4. Starting a big transfer: the same merge as vanilla's checkQueueList, linear instead of quadratic.
+local vanillaCheckQueueList = ISInventoryTransferAction.checkQueueList
+function ISInventoryTransferAction:checkQueueList(...)
+    if not isEnabled() then return vanillaCheckQueueList(self, ...) end
+    local actionQueue = ISTimedActionQueue.getTimedActionQueue(self.character)
+    local indexSelf = actionQueue:indexOf(self)
+    if indexSelf == -1 then return end
+    local queue = actionQueue.queue
+    -- The batches vanilla would add to: per type, every batch under 20 items, in list order (only the first is used,
+    -- and it is dropped from the front once full; new batches go to the back).
+    local open = {}
+    for _, batch in ipairs(self.queueList) do
+        if #batch.items < 20 then
+            local list = open[batch.type]
+            if not list then list = { first = 1 }; open[batch.type] = list end
+            list[#list + 1] = batch
+        end
+    end
+    local index = indexSelf + 1
+    local last = index - 1
+    while last + 1 <= #queue do
+        local action = queue[last + 1]
+        if not self:canMergeAction(action) then break end
+        local fullType = action.item:getFullType()
+        local joined = false
+        if round(action.item:getWeight(), 3) <= 0.1 then
+            local list = open[fullType]
+            local batch = list and list[list.first]
+            if batch then
+                table.insert(batch.items, action.item)
+                joined = true
+                if #batch.items >= 20 then list[list.first] = nil; list.first = list.first + 1 end
+            end
+        end
+        if not joined then
+            local batch = { items = { action.item }, time = action.maxTime, type = fullType }
+            table.insert(self.queueList, batch)
+            local list = open[fullType]
+            if not list then list = { first = 1 }; open[fullType] = list end
+            list[#list + 1] = batch
+        end
+        last = last + 1
+    end
+    local merged = last - index + 1
+    if merged <= 0 then return end
+    for i = index, last do table.wipe(queue[i]) end
+    local n = #queue
+    for i = index, n - merged do queue[i] = queue[i + merged] end
+    for i = n - merged + 1, n do queue[i] = nil end
+end

@@ -44,7 +44,7 @@ gone in 42.22 (63) against all the mods' Lua found no other call.
 ## Java part (java/, started 2026-11-28)
 
 Fixes Lua cannot reach, as a Java agent that edits single methods as their classes load (`java.lang.classfile`, in
-the game's JRE 25: no library). Optional: the Lua mod works without it. Rule (the user's, 2026-11-28): every Java fix must work on a client whose server has no Java part, and a server with the Java part must still serve clients without it: same results either way, no new packets or state the other side must understand; installing it on a dedicated server is never required. Player docs (README, forum, workshop.txt) list PZ Optimization as a prerequisite on the game (the user's call, 2026-11-28: the agent itself runs without it, but has only been played with it); servers need neither. Launch order `-javaagent:pzopt/...` (PZ
+the game's JRE 25: no library). Optional: the Lua mod works without it. Rule (the user's, 2026-11-28): every Java fix must work on a client whose server has no Java part, and a server with the Java part must still serve clients without it: same results either way, no new packets or state the other side must understand; installing it on a dedicated server is never required. Docs (the user's call, 2026-11-28) treat it as a mod of its own beside the Lua one: each Java fix is listed in README's "Java add-on" section (a bullet per fix, like the Lua list) and in forum.txt's last section, "Java add-on" (one `[b]` entry per fix with its java.ini line, like the Lua entries), both beside their requirements and install steps; mod.info lists none. Player docs (README, forum, workshop.txt) list PZ Optimization as a prerequisite on the game (the user's call, 2026-11-28: the agent itself runs without it, but has only been played with it); servers need neither. Launch order `-javaagent:pzopt/...` (PZ
 Optimization, optional) → `-javaagent:ZomboidFixesB42/zfix-agent.jar` → any other agent (ZombieBuddy): each agent gets
 the previous one's bytes, so a class pzopt replaces reaches us as pzopt's; pzopt's installers only prepend / remove
 their own argument. Each patch (`java/src/zfix/patches/`) names one method and the fingerprints of the code it was
@@ -61,7 +61,16 @@ build.sh; finds the game from the Workshop path's `steamapps`, edits the JSON an
 Patches: `HandcraftRecipeCacheLeak` (HandcraftLogic's shadowed recipe cache, see "What costs time with many items");
 `CraftInputItems` (`CraftRecipeData.consumeInputFromItems` compared every possible type of an input against every item
 by full name, so each recipe check cost types x items; the crafting window runs every recipe on each rebuild and each
-finished craft; `zfix.rt.CraftItemIndex` hands the loop only the matching items, same order). Runtime helpers live in
+finished craft; `zfix.rt.CraftItemIndex` hands the loop only the matching items, same order); `CraftQueuedAmount`
+(`CraftRecipeManager.itemGetQueuedAmount`, client only in vanilla: walks the whole Lua action queue and every queued
+craft's manualInputs per call, and `setManualInputsFor` tests each manual ingredient against the ones before it, so a
+queued craft's start cost M x M x Q x inputs Kahlua reads, 100-600 ms with a batch queued; `zfix.rt.QueuedAmount`
+indexes the queue once per state: table, size, first / last action, current action + `craftStarted`; a second patch
+under the same line wraps `CraftRecipeData.setManualInputsFor` in `QueuedAmount.enter/exit` (exit before each return and
+in a catch-all handler) so each item's answer is kept for that call). `zfix.Check` also verifies each class with all its
+patches applied together. `fixMovedItems` (Lua, CraftingPerformance) finds 12+ moved ingredients in one tree walk. java.ini
+`Verify=true` makes runtime helpers run the game's code beside theirs and print `CraftQueuedAmount mismatch` lines
+to console.txt. The installers append java.ini lines a player's copy lacks (missing = off), keeping the rest. Runtime helpers live in
 `zfix.rt` (compiled against the game jar, loaded by the game on first call; premain never touches them).
 Checked and left (2026-11-28): the item tooltip's recipe flags (`getUsedInRecipes` / `isFavouriteRecipeInput` /
 `getResearchableRecipes`, twice a frame) are map lookups per recipe, not item scans; `hasRecipeAtHand` (skill-gated
@@ -217,6 +226,9 @@ or methods exist.
 - `type = string` sandbox options work (text box in the sandbox screens, `CustomStringSandboxOption`, no length limit),
   but their `default` cannot contain a comma: `ScriptParser.readBlock` ends a value at every comma. Lists default to
   semicolons and the code accepts commas too (the value set in game is a quoted Lua string).
+- A client with a newer copy of the mod than its server (seen 2026-11-28): options the server does not know keep the
+  client's own default in `SandboxVars` (the new `BetterWalkieTalkiesScan`, default true, ran on a client whose server
+  had the older Zomboid Fixes). So a client-only fix can be tested before the server is updated; not traced in Java.
 - Sandbox vars do not exist yet when a mod file loads. `IsoWorld.init` calls `SandboxOptions.load` (server/SP; a client
   already has the server's) before `GlobalModData.init`, which fires `OnInitGlobalModData` — so load-time work that depends
   on an option (e.g. item script `DoParam`) goes there. There is no Lua event for sandbox options changing mid-game,

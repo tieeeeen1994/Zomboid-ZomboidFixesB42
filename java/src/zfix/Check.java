@@ -33,7 +33,21 @@ public final class Check {
             }
             byte[] out = Patch.apply(p.className(), bytes, List.of(p));
             List<VerifyError> errors = ClassFile.of().verify(out);
-            System.out.println(p.option() + ": " + (errors.isEmpty() ? "ok" : "FAIL, " + errors) + " (fingerprint " + fp + ")");
+            System.out.println(p.option() + " (" + p.method() + "): " + (errors.isEmpty() ? "ok" : "FAIL, " + errors) + " (fingerprint " + fp + ")");
+            ok &= errors.isEmpty();
+         }
+         // As the agent loads them: every patch of one class applied together.
+         java.util.Map<String, List<Patch>> byClass = new java.util.LinkedHashMap<>();
+         for (Patch p : Agent.PATCHES) {
+            byClass.computeIfAbsent(p.className(), k -> new java.util.ArrayList<>()).add(p);
+         }
+         for (var e : byClass.entrySet()) {
+            if (e.getValue().size() < 2) {
+               continue;
+            }
+            byte[] bytes = jar.getInputStream(jar.getEntry(e.getKey() + ".class")).readAllBytes();
+            List<VerifyError> errors = ClassFile.of().verify(Patch.apply(e.getKey(), bytes, e.getValue()));
+            System.out.println(e.getKey() + " with " + e.getValue().size() + " patches: " + (errors.isEmpty() ? "ok" : "FAIL, " + errors));
             ok &= errors.isEmpty();
          }
       }
