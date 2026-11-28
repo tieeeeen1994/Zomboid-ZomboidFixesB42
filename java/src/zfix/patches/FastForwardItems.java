@@ -69,6 +69,29 @@ public final class FastForwardItems {
          }
       });
 
+   /**
+    * SPEED: GameTime.setMultiplier (every change of the game speed: our fast forward, IsoPlayer's zombie-near reset,
+    * SpeedControls) records the change first (ItemTime.speedChanged), so STEP and COOKING use the speed that held over
+    * each item's 5 s gap instead of the speed at its end.
+    */
+   public static final Patch SPEED = new Patch(
+      "FastForwardItems",
+      "zombie/GameTime",
+      "setMultiplier", "(F)V",
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization's own GameTime (clients) has the same bytes
+      Set.of("b42a028dc3edc713"),
+      new CodeTransform() {
+         @Override
+         public void atStart(CodeBuilder b) {
+            b.fload(1).invokestatic(RUNTIME, "speedChanged", MethodTypeDesc.of(ConstantDescs.CD_void, ConstantDescs.CD_float));
+         }
+
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            b.with(e);
+         }
+      });
+
    private FastForwardItems() {
    }
 }

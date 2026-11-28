@@ -141,7 +141,9 @@ late arrivals no longer freeze), `TimedActionReject` (`NetTimedAction.parse`: a 
 null -> the existing Reject). `FastForwardAnimEvents` (`AnimEventEmulator.update` -> `zfix.rt.AnimEvents`: per-event game clock = real ms x
 `getTrueMultiplier`, exactly vanilla at 1x, catch-up above; tested against the real emulator: 1x identical, 40x
 141 vs 3 firings of an 800 ms event in 3 s), `FastForwardItems` (server item step x speed in
-`InventoryItem.calculateTimeMultiplier`; `Food.update`'s cookingTime increases x the Lua fix's S*min(1,a)/min(1,S*a)),
+`InventoryItem.calculateTimeMultiplier`; `Food.update`'s cookingTime increases x the Lua fix's S*min(1,a)/min(1,S*a);
+S = the speed that held over the item's 5 s gap, from every `GameTime.setMultiplier` recorded by a third patch: 4.0.1
+used the speed at the gap's end, so starting fast forward paid up to 5 s at 1x as 40x and half burnt food at once),
 `FastForwardTransfers` (`Transaction.getDuration` / speed on a server; the server's fast forward state carries
 `javaTransfers`, clients then skip the CMD_TRANSFER_TIMED path and stretch `getItemTransactionDuration` back by the
 speed; `ZomboidFixesB42.realTransactionDuration` is the unstretched one). Washers / dryers (ProcessIsoObject every
