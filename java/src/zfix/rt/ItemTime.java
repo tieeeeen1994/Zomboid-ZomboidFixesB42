@@ -16,8 +16,9 @@ public final class ItemTime {
    private static final float[] speedAfter = new float[HISTORY];
    private static int count;
    private static boolean tracked;
-   /** The speed that held over the item update running now (serverStep), for cooking in the same Food.update. */
+   /** The speed and real seconds of the item update running now (serverStep), for cooking in the same Food.update. */
    private static float lastEffective = 1.0F;
+   private static float lastSeconds = ENGINE_UPDATE_S;
 
    private ItemTime() {
    }
@@ -77,28 +78,43 @@ public final class ItemTime {
    /** InventoryItem.calculateTimeMultiplier (server): the real-time step times the game speed over that time. */
    public static float serverStep(GameTime gameTime, float timeDelta) {
       lastEffective = effectiveSpeed(gameTime, timeDelta);
+      lastSeconds = timeDelta;
       return gameTime.getMultiplierFromTimeDelta(timeDelta) * lastEffective;
    }
 
    /**
-    * Food.update: cooking adds one step per item update in which the clock's minute changed, and a server updates items
-    * every ENGINE_UPDATE_S real seconds. At normal speed one update spans a game minutes and adds min(1, a) steps; at
-    * speed S it should add S x min(1, a) (S updates' worth) but adds min(1, S x a). An increase of cookingTime is scaled
-    * by that ratio, S being the speed over this update's gap (serverStep ran first in Food.update): exactly 1 at normal
-    * speed. A decrease or reset is left alone.
+    * patches.FastForwardItems.INTERVAL: IsoCell.updateInternal runs a server's ProcessItems once its real ms since the
+    * last run pass this (vanilla 5000). At speed S it is 5000 / S, so each update spans about the game time one spans at
+    * 1x and food heats and cooks in small steps (at 40x every 2nd 100 ms tick) instead of 40 game minutes at once.
+    */
+   public static long serverItemsIntervalMs() {
+      float s = clampSpeed(GameTime.getInstance().getTrueMultiplier());
+      return s <= 1.0F ? 5000L : (long) (5000.0F / s);
+   }
+
+   /**
+    * Food.update: cooking adds one step per item update in which the clock's minute changed. At 1x a server update spans
+    * a game minutes (5.1 s of clock) and adds one step, so cooking makes min(1, a) / a steps per game minute. This
+    * update spans g game minutes (its real gap x the speed that held over it, from serverStep, which ran first in
+    * Food.update) and vanilla adds a step with chance min(1, g); an increase of cookingTime is scaled so the steps per
+    * game minute stay what 1x gives. Exactly vanilla at 1x. A decrease or reset is left alone.
     */
    public static float cooking(float newValue, float oldValue) {
       // single player and clients update food every frame, so their cooking already keeps up
       if (!GameServer.server || newValue <= oldValue) {
          return newValue;
       }
-      GameTime gameTime = GameTime.getInstance();
       float s = lastEffective;
       if (s <= 1.0F) {
          return newValue;
       }
-      float a = 1440.0F / (gameTime.getMinutesPerDay() * 60.0F) * ENGINE_UPDATE_S;
-      float factor = s * Math.min(1.0F, a) / Math.min(1.0F, s * a);
+      float perSecond = 1440.0F / (GameTime.getInstance().getMinutesPerDay() * 60.0F);
+      float a = perSecond * ENGINE_UPDATE_S;
+      float g = perSecond * lastSeconds * s;
+      if (g <= 0.0F) {
+         return newValue;
+      }
+      float factor = g * Math.min(1.0F, a) / a / Math.min(1.0F, g);
       return oldValue + (newValue - oldValue) * factor;
    }
 }

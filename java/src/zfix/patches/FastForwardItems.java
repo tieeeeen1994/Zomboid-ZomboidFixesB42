@@ -13,7 +13,7 @@ import java.util.Set;
 import zfix.Patch;
 
 /**
- * Items on a server ignore fast forward (42.22.2, traced 2026-10 / 2026-11-29). Two patches, one java.ini line
+ * Items on a server ignore fast forward (42.22.2, traced 2026-10 / 2026-11-29). Four patches, one java.ini line
  * (FastForwardItems):
  *
  * A server updates items (IsoCell ProcessItems: heat, cooking, wet items drying...) only every 5 real seconds, and
@@ -26,6 +26,10 @@ import zfix.Patch;
  * Food.cookingTime in Food.update (the cooking and the tainted-water branches) is scaled to the steps the speed should
  * have made (ItemTime.cooking, exactly 1x at normal speed). Server only: clients and single player update items every
  * frame with the game's own multiplier. Mid-action speed changes are followed from the next item update.
+ *
+ * INTERVAL: at speed S the server runs ProcessItems every 5000 / S real ms instead of 5000, so each update spans about
+ * the game time of a 1x one (4.0.2 kept 5 s: 40x paid 40 game minutes in one jump, half cooked to burnt in one update).
+ * SPEED: every GameTime.setMultiplier is recorded, so a gap is paid at the speed that held over it.
  */
 public final class FastForwardItems {
    private static final ClassDesc GAME_TIME = ClassDesc.ofInternalName("zombie/GameTime");
@@ -88,6 +92,24 @@ public final class FastForwardItems {
 
          @Override
          public void accept(CodeBuilder b, CodeElement e) {
+            b.with(e);
+         }
+      });
+
+   public static final Patch INTERVAL = new Patch(
+      "FastForwardItems",
+      "zombie/iso/IsoCell",
+      "updateInternal", "()V",
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace IsoCell
+      Set.of("6d776e1224bcb958"),
+      new CodeTransform() {
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            // the method's only long 5000: if (... || server && now - lastServerItemsUpdate > 5000L) ProcessItems
+            if (e instanceof java.lang.classfile.instruction.ConstantInstruction c && Long.valueOf(5000L).equals(c.constantValue())) {
+               b.invokestatic(RUNTIME, "serverItemsIntervalMs", MethodTypeDesc.of(ConstantDescs.CD_long));
+               return;
+            }
             b.with(e);
          }
       });
