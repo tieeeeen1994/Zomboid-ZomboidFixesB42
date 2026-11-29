@@ -245,6 +245,12 @@ A map house shelters you from the Bad Smell moodle because the game counts the c
 Option: [i]Chest Rig Over ALICE Suspenders (Requires Restart)[/i]
 The Chest Rig, the Tarp Chest Rig and the ALICE Belt and Suspenders all went in the same webbing slot, so putting on one took the other off. Now the rigs and the ALICE belts each have a slot of their own, so a rig can be worn over the suspenders, and the belt keeps its knife and walkie slots. What could not be worn with webbing (shoulder holsters, fanny packs, bulky jackets, full suits) still cannot be worn with either. The models are vanilla's, so the two can overlap a little. A rig or belt you were already wearing moves to its new slot once you take it off and put it on again.
 
+[b]Race car tuning (off by default) (beta)[/b]
+Options: [i][BETA] Race Car Tuning (Requires Restart)[/i], [i]Race Car Tuning: Numbers (Requires Restart)[/i]
+The game's three race cars are one car with three paint jobs: the same engine, top speed, weight and handling. With this on, each gets its own numbers, and race cars that already exist get the matching engine the next time they load. The defaults: RaceCar34 is built for top speed and is the one meant to reach 200 km/h, the most any car can do (top speed setting 200, engine 9000, mass 1150), RaceCar12 is the all-rounder (180, engine 8500, mass 1050), RaceCar58 is the sprinter (165, engine 10500, mass 1150, the most pull for its weight). They pull about as hard for their weight as stock, so the last stretch to their top speed is a long climb, as in the stock cars; each has less body roll, calmer steering at speed and three times the brakes. Stock is 120, engine 7000, mass 800.
+The numbers are a text option: one entry per car separated by semicolons, each the car's script name followed by pairs of a setting and its value, such as [i]RaceCar12 maxSpeed 150 engineForce 8500[/i]. Any other car can be listed the same way, a mod's as Module.Name. Settings: maxSpeed, engineForce, mass, steeringClamp, rollInfluence, stoppingMovementForce, offRoadEfficiency, the suspension settings, engineLoudness, engineQuality, and brakes (a multiplier on the brake force the car's brake parts give, 1 to 10; more than about 3 only locks the wheels sooner).
+On its own this only changes acceleration and handling, because the game holds every car to about 122 km/h and a server's SpeedLimit option cuts the engine. To go faster the driver needs the Java add-on's [i]VehicleSpeedLimit[/i] fix and the server a SpeedLimit above 122 (up to 200 with the add-on on the server too); no car pulls past 200 km/h whatever its numbers. Both options are read when the world loads, so a change takes effect after a restart; a lower engine number also slows cars an earlier text had made faster, and switching it off leaves cars as they are.
+
 [b]Spiked armor hurts zombies[/b]
 Option: [i]Spiked Armor Hurts Zombies[/i]
 When a zombie scratched or bit a part of you covered by spiked armor (with no hole there), the game made it spike itself, with blood and the sound of a hit, but took no health from it; only a bite that got through killed it. Now each spike takes what an ice pick hit would, 0.6 to 0.9 health, so two or three spikes kill a zombie of normal toughness. In multiplayer the game running the zombie applies it, so everyone sees it fall.
@@ -376,6 +382,10 @@ Running into a stair railing no longer vaults you over it.
 [b]Rescue animals lost in hutch nest boxes[/b]
 Option: [i]Rescue Animals Lost In Hutch Nest Boxes[/i]
 Chickens the game deletes after laying in a full hutch are put back.
+
+[b]Animal pens remember time away over restarts (beta)[/b]
+Option: [i][BETA] Animal Pens Remember Time Away Over Restarts[/i]
+Coming back to an animal pen, the game makes up the time you were away: ageing, hunger and thirst, eggs, dung, feathers, wool and milk. It saves when each pen went out of range, but at every server restart (or single player reload) it overwrites that time with the restart's, so on a server that restarts often a farm left for months was only made up for the time since the last restart: no eggs, no dung, nothing grown. This remembers when each pen left, in the world's own save, and makes up the lost time a few seconds after the game's catch-up. Hens roosting inside a hutch are made up by nobody, as in the game; a pen whose record was lost in a crash before the world was saved is left to the game. Turns itself off on a server running the Java add-on's pen fix, which keeps the pen's time itself.
 
 [b]Baby animals catch up once[/b]
 Option: [i]Baby Animals Catch Up Once[/i]
@@ -556,7 +566,7 @@ Coming back to an animal pen, your game replayed the hours it was away on its ow
 
 [b]Animal pens: catch-up done right[/b]
 java.ini: [i]AnimalPenCatchUp[/i]
-On the server or in single player: baby animals caught up the time their pen was away once per animal in the pen (in a pen of 20, every chick aged 20 times over), and an animal that came back after the pen's catch-up stayed frozen and invisible until the next time. Animals and hutches where zones overlap (a pen drawn as several zones) caught up once per zone, aging, eating and getting dirty that many times over. Now every animal and hutch catches up once, and late animals carry on at once. The Lua fix Baby Animals Catch Up Once turns itself off where this is on.
+On the server or in single player: baby animals caught up the time their pen was away once per animal in the pen (in a pen of 20, every chick aged 20 times over), and an animal that came back after the pen's catch-up stayed frozen and invisible until the next time. Animals and hutches where zones overlap (a pen drawn as several zones) caught up once per zone, aging, eating and getting dirty that many times over. Now every animal and hutch catches up once, and late animals carry on at once. Every server restart also reset a pen's clock for the time it was out of range (the game overwrote the saved time at its first check), so a farm left for months was only made up for the hours since the last restart; the time is now kept. The Lua fixes Baby Animals Catch Up Once and Animal Pens Remember Time Away Over Restarts turn themselves off where this is on.
 
 [b]Fast forward on the server[/b]
 java.ini: [i]FastForwardAnimEvents[/i], [i]FastForwardItems[/i], [i]FastForwardTransfers[/i]
@@ -573,6 +583,34 @@ On the server: rain collectors, wells, amphoras, drying racks and buckets or pot
 [b]Reject unreadable timed actions[/b]
 java.ini: [i]TimedActionReject[/i]
 On the server: when the details of a timed action could not be read (a forge, kiln or furnace that moved, a vehicle that is gone), the server answered nothing and the player's bar sat at 100% with everything queued behind it. It now refuses the action at once. The Lua fix Unstick Timed Actions stays as a backstop for the other causes.
+
+[b]Car top speed follows the server's SpeedLimit[/b]
+java.ini: [i]VehicleSpeedLimit[/i]
+No car passes about 122 km/h in the stock game, whatever the car, its engine or the server's SpeedLimit option: the game scales every wheeled vehicle back to 34 metres a second. With this on, the cap of a car you drive is the server's SpeedLimit (servers at 122 or below see no change), and single player has no cap beyond what the car's engine can do. On a server that also has it on, the SpeedLimit server option goes up to 200 instead of 150, the speed where every car's engine stops pulling; players without the add-on are sent 150 (the most their game accepts) and drive as before. Stock cars top out near 120 to 140 by their engines, so this matters for a higher SpeedLimit, faster modded cars and Race Car Tuning. Driving through bushes and fences slows you as before, and the server's speed anti-cheat is far from being tripped. The driver's game needs it for the speed; the server needs it only for a SpeedLimit above 150.
+
+[b]Floor items removed by ID[/b]
+java.ini: [i]GhostFloorItems[/i]
+When an item leaves the floor (picked up, used by a craft, rotted away), the server told every player which one by its position in the server's own list of that tile, and each game removed whatever it had at that position. A game whose list was in another order removed a different item: the picked-up one stayed on its floor as a ghost that could never be picked up, and a real item vanished from its screen until the area reloaded. A server with this on also sends the item's ID in the same message, and a game with this on removes the item with that ID wherever it is (and nothing, if it does not have it). Needs both the server and the player's game to have it on; with only one side, everything works as before.
+
+[b]Item changes only within reach[/b]
+java.ini: [i]ItemSyncReach[/i]
+On the server: a player's game can tell the server to change an item's condition, name, read and written pages, liquid contents, clothing holes and patches, and its whole mod data, and the server did so for any item in any container on the loaded map, with no check of who asked. A modified game could break the tools, empty the bottles or wipe the mod data in someone else's base from the other side of the map. The server now accepts such a change only for an item the player carries or one in a container within 10 tiles of the player. Roles with the Edit Item permission are not limited (the admin item editor uses this). Ordinary play never changes an item out of reach, so nothing else changes.
+
+[b]Full Bright with the game's own no-lighting mode[/b]
+java.ini: [i]FullBright[/i]
+The Full Bright admin power lights rooms with a grid of invisible lamps, which leaves steps between tiles and has to follow the admin around. With this on it switches the renderer's own no-lighting mode instead: everything on every level is drawn at full brightness, on that admin's screen only. The Lua power uses it by itself while this is on, and its Light Spacing and Light Radius options are then unused. Does nothing unless Full Bright is used.
+
+[b]Zombie pop-in log (testing only, off by default)[/b]
+java.ini: [i]ZombiePopInLog[/i]
+On a server, writes a line starting with [ZomboidFixesB42] pop-in to console.txt for every zombie your game first hears of while it stands within 25 tiles on a tile you can see: how far, whose game was simulating it, and whether your game had it before. It changes nothing in the game; it is for finding out why zombies appear next to players.
+
+[b]Server profile (testing only, off by default)[/b]
+java.ini: [i]ServerProfile[/i]
+For server admins and hosts (a dedicated server, or the server of a game you host): writes a profile of the server's update loop to Zomboid/zfix-server-profile.out. Every 10 seconds one line: how many updates ran and how long they took (100 ms apart when healthy), packets handled, the time spent loading chunks, updating the world, vehicles, sending chunks to players, backups and player syncs, the time in Lua, the number of players, zombies, vehicles and heating items, and memory. Every minute the Lua handlers (by mod and file) and packet types that cost the most. Any update or packet over 200 ms gets a SPIKE entry with samples of what the server was doing. It changes nothing in the game and costs a little time per Lua call and packet. It does nothing in single player or on a game joined to someone else's server.
+
+[b]Hosted games run the add-on too[/b]
+java.ini: [i]HostedServer[/i]
+Host on the main menu starts the game's server as a separate program, and the game never passed the Java add-on on to it, so none of the add-on's server-side fixes (fast forward, consistent saves, stuck actions, the server profile...) ran in a hosted game. With this on, the hosted server runs the add-on with the same switches as the ZOMBOID FIXES screen.
 
 [b]Requirements[/b]
 [list]

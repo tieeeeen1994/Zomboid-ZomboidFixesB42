@@ -66,6 +66,17 @@
     wrapped) and the hotbar greys its toggle out (option.zfixEnabled).
     ZomboidFixesB42_AdminHotbarActions.lua makes a hotbar toggle of every Admin
     Powers option, added before or after it.
+
+    With the Java add-on's FullBright fix on (ZomboidFixesB42.javaFixOn, this
+    computer's status file) no lamps are placed: getDebugOptions():setBoolean(
+    "ZomboidFixesB42.FullBright", on) flips a switch in the add-on that makes the
+    game's own FBORenderChunk.NoLighting option read true, so everything is drawn at
+    full brightness by the renderer itself, on every level. That name is no debug
+    option, so without the add-on the call does nothing. Always Day, the saved state
+    and the corner list work as above; the spacing and radius options are unused.
+    The switch only changes how the world is drawn: the game's light level stays
+    dark, so reading and other light checks get no help (the user's choice,
+    2026-11-30: no light power with the Java version).
 --]]
 
 require "ISUI/AdminPanel/ISAdminPowerUI"
@@ -208,6 +219,15 @@ local function addBelow(cell, px, py, pz, step, wanted)
     belowBlocks = keep
 end
 
+-- The Java add-on's FullBright fix lights everything in the renderer; then no lamps.
+local function javaLights()
+    return ZomboidFixesB42 ~= nil and ZomboidFixesB42.javaFixOn ~= nil and ZomboidFixesB42.javaFixOn("FullBright")
+end
+
+local function setEngineFullBright(on)
+    if javaLights() then getDebugOptions():setBoolean("ZomboidFixesB42.FullBright", on) end
+end
+
 local function clearLights()
     local cell = getCell()
     if cell and cell == lightsCell then
@@ -296,7 +316,9 @@ local function setActive(player, on)
         ownAlwaysDay = player:isAlwaysDayCheat()
         player:setAlwaysDayCheat(true)
         lastX = nil
+        setEngineFullBright(true)
     else
+        setEngineFullBright(false)
         clearLights()
         if player then
             player:setAlwaysDayCheat(ownAlwaysDay)
@@ -456,6 +478,7 @@ local function onTick()
     end
     -- A respawn, or the server's copy of the flags, can turn it off underneath.
     if not player:isAlwaysDayCheat() then player:setAlwaysDayCheat(true) end
+    if javaLights() then return end
     local x, y, z = player:getX(), player:getY(), math.floor(player:getZ())
     if lastX == nil or z ~= lastZ or math.abs(x - lastX) >= MOVE_TILES or math.abs(y - lastY) >= MOVE_TILES
             or getTimestampMs() - lastRefresh >= REFRESH_MS then
@@ -467,6 +490,7 @@ Events.OnTick.Add(onTick)
 
 -- Leaving a game and loading another (single player) keeps this file's state.
 Events.OnInitWorld.Add(function()
+    setEngineFullBright(false)
     active = false
     restored = false
     lights = {}

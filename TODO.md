@@ -14,6 +14,14 @@ game).
       opaque panel like the game's own Options / Load screens, groups (Client / Server / Fast forward / Crafting...),
       one-line rows with the long text as a tooltip or a detail pane beside the list, status badges (on / off / skipped /
       restart to apply), pzopt's own screen as the reference for look and spacing.
+- [ ] Before the release: the server profile's `cell` column (`IsoWorld.update`, ServerProfile.CELL) never fires on the
+      server ("phase cell seen" never logged, even with a player online), though its patch applies and verifies
+      offline and IngameState.updateInternal calls it. Trace why (log class names in Patch.apply's "on" line first).
+- [ ] Zombies appearing next to players on the server (reported 2026-11-28, cause not settled; the code paths are in
+      java/src/zfix/patches/ZombiePopInLog.java). Next step: the user plays a session with the Java add-on's
+      `ZombiePopInLog` on (ZOMBOID FIXES menu), then `grep "pop-in" console.txt`: `owner=mine first` = the server only
+      just made it real or handed it over, `owner=other` = the owner's updates came late, `again after Ns` = dropped
+      as stale and back. Fix the path the lines point at.
 - [ ] 42.22 pen catch-up gap without the Java add-on: an animal the worker puts back after its zone's `doMeta` stays
       frozen (`fromMeta`) until the next away and return (~7% of returns in the lupa port). BabyAnimalCatchUp rescues
       babies only; the Java `AnimalPenCatchUp` fixes it for every animal on servers that run the add-on.
@@ -74,8 +82,8 @@ So they are not investigated again (details in CLAUDE.md):
 
 - Houses that cannot be claimed as safehouses ("non-residential"; forum 96629, 100611): Java room-name whitelist
   in `SafeHouse.canBeSafehouse`, re-run by the server. Author's call; workaround `SafehouseAllowNonResidential`.
-- Floor pickups straight into a bag still stop at its max item size (Java `TransactionManager.isConsistent`
-  sums pending transactions); RemoveMaxItemSize lifts it.
+- Floor pickups straight into a size-limited bag: not a Java bug in 42.22.2 (re-traced 2026-11-29: the size check in
+  `TransactionManager.isConsistent` runs on clients only, per item; floor entries are never summed).
 - Barricade preview drawing a second plank on top of the first (visual only).
 - Colour picker `mouseUp` typo: no callback reads it.
 - FirearmRadialNoBlanks keeps no blanks for joypads either (blanks only make the menu more confusing).
@@ -84,5 +92,5 @@ So they are not investigated again (details in CLAUDE.md):
 - `AimingMod` / `IsAimedHandWeapon` do nothing in 42.21; JS-3T recoil pad / choke tubes need model attachments.
 - Cooler_Seafood holes (`CanHaveHoles` is clothing only); crafted face shemaghs (maybe deliberate).
 - TransferResync answering for any container within 8 tiles: not a leak (chunk data already carries contents).
-- A ghost floor item the client lost to a wrong-index removal, and one player's cancelled transfer dropping
-  another's with the same id: Java (see TransferResync in CLAUDE.md).
+- A ghost floor item from a wrong-index removal: the Java add-on's `GhostFloorItems` (both sides needed); nothing
+  can be done for a client without it. One player's cancelled transfer dropping another's: fixed by vanilla 42.22.

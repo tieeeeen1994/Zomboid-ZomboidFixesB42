@@ -27,7 +27,8 @@ public record Patch(String option, String className, String method, String desc,
    static byte[] apply(String name, byte[] bytes, List<Patch> patches) {
       ClassFile cf = ClassFile.of();
       ClassModel cm = cf.parse(bytes);
-      ClassTransform all = null;
+      byte[] out = bytes;
+      boolean changed = false;
       for (Patch p : patches) {
          MethodModel m = cm.methods().stream().filter(p::matches).findFirst().orElse(null);
          if (m == null) {
@@ -42,11 +43,24 @@ public record Patch(String option, String className, String method, String desc,
             Agent.skipped(p.option());
             continue;
          }
-         ClassTransform t = ClassTransform.transformingMethodBodies(p::matches, p.edit());
-         all = all == null ? t : all.andThen(t);
-         Agent.log(p.option() + ": on (" + p.method() + ")");
+         // One pass per patch, each on the previous pass's bytes. Up to 4.0.2 the passes were one chained transform
+         // (ClassTransform.andThen), and with two or more patches on a class the JDK wrote every method back
+         // unchanged: no error, the verifier happy, "on" in the log, nothing patched. So each pass is also checked
+         // to have changed its method before it is called on.
+         ClassModel before = cf.parse(out);
+         String was = fingerprint(before.methods().stream().filter(p::matches).findFirst().orElseThrow());
+         byte[] next = cf.transformClass(before, ClassTransform.transformingMethodBodies(p::matches, p.edit()));
+         String now = fingerprint(cf.parse(next).methods().stream().filter(p::matches).findFirst().orElseThrow());
+         if (was.equals(now)) {
+            Agent.log(p.option() + ": skipped, the edit of " + name + "." + p.method() + " changed nothing (a fault in this add-on, please report it)");
+            Agent.skipped(p.option());
+            continue;
+         }
+         out = next;
+         changed = true;
+         Agent.log(p.option() + ": on (" + name + "." + p.method() + ")");
       }
-      return all == null ? null : cf.transformClass(cm, all);
+      return changed ? out : null;
    }
 
    boolean matches(MethodModel m) {

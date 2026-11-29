@@ -29,10 +29,14 @@
     held back separately, as one item at a time is. The total weight check stays
     vanilla's. With RemoveMaxItemSize on there is no limit left to check.
 
-    Not reachable from Lua: picking items up from the floor straight into such a
-    bag. TransactionManager.isConsistent (Java, client and server) checks
-    hasRoomFor(item weight + every pending transaction into the same bag), so a
-    batch of floor pickups into it still stops at the size limit.
+    Java's own check (re-traced on 42.22.2, 2026-11-29; an earlier note here was wrong):
+    TransactionManager.isConsistent calls hasRoomFor(item weight + pending weight) only
+    on a client (createItemTransaction and isItemTransactionConsistent pass the item;
+    the server passes none and checks no size at all). The pending weight is the items
+    of this client's other listed transactions into the same bag that have not left
+    their source yet, and floor entries (item ID -1) are never counted. Actions open
+    one transaction at a time, so each item is checked by its own weight there, floor
+    pickups included.
 --]]
 
 require "ISUI/ISInventoryPane"

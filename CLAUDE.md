@@ -17,7 +17,8 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 - **Release check on a real start** (2026-11-29, after 4.0.0 shipped FastForwardItems half applied while every offline
   check passed): before calling a release ready, start the dedicated server (~/bin scripts over SSH) and run
   `zfix.Check --log <agent.log>` (`java -cp "zfix-agent.jar;projectzomboid.jar" zfix.Check --log ...`): every patch of a
-  switched-on fix must log "on" or a deliberate skip; NOT SEEN is only acceptable for a class that loads later in play
+  switched-on fix must log "on" or a deliberate skip ("on" is logged only once the method's code really changed,
+  since 2026-11-29; before that a class with two patches logged "on" unpatched, see "Java part"); NOT SEEN is only acceptable for a class that loads later in play
   (then force-load it: from the game folder `jre64\bin\java -javaagent:ZomboidFixesB42/zfix-agent.jar -cp
   ".;projectzomboid.jar" zfix.Check --load`, then `--log` again) or a side that does not load it (pzopt's class on a
   server). Also the user's own game log after their next start. Scan server-console.txt for the mod's Lua errors.
@@ -32,12 +33,32 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   `~/Zomboid/Workshop/ZomboidFixesB42` (staged folders load before Workshop downloads, `ZomboidFileSystem.getAllModFolders`
   / `SteamWorkshop.getStageFolders`) and installs its Java part; `remove` goes back to the Workshop copy; restart after
   either. While staged, `zomboid-update-mods` installs the staged Java part, and players with only the Workshop copy
-  fail the Lua check. Don't edit `zomboid-start` for this. After an upload, don't call the server fine until its
+  fail the Lua check. Don't edit `zomboid-start` for this. Any of the user's mods can be staged the same way (its
+  folder in the server's `~/Zomboid/Workshop/<mod>`). **When preparing a release, delete the server's staged copy of
+  every mod in that release** (user, 2026-11-29; Zomboid Fixes: `dev-server.sh remove`; others: remove the folder),
+  so the server goes back to the Workshop copy; staged copies of mods not in the release stay.
+  **Never force-stop the server** (user, 2026-11-29): stop it only with `zomboid-exit`; if the process does not quit,
+  stop and ask the user, never `kill`. A mod with AnimSets / actiongroups cannot be staged in `~/Zomboid/Workshop`
+  on the server, because `~/Zomboid` is a symlink (to `/media/jenek/storage/Zomboid`): `AdvancedAnimator.loadModMedia`
+  (42.22.2) makes the base URI with Java's `getCanonicalFile()` (follows the symlink, lowercased) but finds the files
+  through `ZomboidFileSystem.getCanonicalFile(parent, child)` (case only), so `getRelativeFile`'s `relativize` fails, the
+  full lowercased `/home/jenek/zomboid/...` path is kept, `buildChecksum` throws `couldn't find`, `doMinimumInit`
+  aborts before any Lua loads and world gen dies on a nil `worldgen`; `GameServer.main` then returns without
+  `System.exit`, so the process hangs after "Server Terminated" and the watchdog never restarts it (seen 2026-11-29
+  with Animals Attack Zombies). Such mods are tested through a Workshop upload (or a server started with the real
+  `-cachedir`, which means editing `zomboid-start`: the user's call). After an upload, don't call the server fine until its
   mirror's `mod.info` shows the new version and it has restarted.
 - **MP tests**: the client runs this dev folder, the server the Workshop copy (ID 3800148259, fetched only at server
   start). A server feature that "does nothing" = check the mirror's timestamp against the server's start first.
 - **Every fix gets a sandbox toggle**, admin-only ones too (exception: main-menu local file fixes such as
   KeepModOptions). Every plan says how it works on a **dedicated server** (that is where the mods run; test there first).
+- **A Java fix still gets a Lua workaround** (user, 2026-11-29): when the cause is only reachable in Java, also build
+  the best Lua workaround (its own sandbox option, default on) for games and servers without the add-on, and have it
+  step aside through `javaFixOn` where the Java fix runs; the Java fix is the complete one. Say what the Lua version
+  cannot do. Only skip the Lua side when Lua truly cannot touch the problem.
+- **The Java add-on serves Zomboid Fixes only** (user, 2026-11-29): the other mods (Skill Mastery, the hotbar and bag
+  mods, Guns of Tien, Dual Wield...) must never depend on it, so no Java patch exists to unlock another mod's feature;
+  those stay Lua-only or shelved.
 - **Java**: install into the user's game right after building (`install.ps1 -Dir "<game>"`, game closed: standing
   approval for that step only). Any client / server mix works (section "Java part"); Lua fixes step aside through
   `javaFixOn`. Fixes for pzopt go in our agent, never a pzopt fork (dropped 2026-11-29); the game runs upstream's
@@ -166,6 +187,56 @@ whenever that pass had it, changed or not (`lambda$writeBackupArchive$2`: top-le
 so `entity_data.bin` never matched the chunk files; the locked pass now waits up to 5 s for `GameEntityManager.needSave`;
 and `ServerMap.ServerCell.update` skipped hot saves on a dedicated server (`!GameServer.server &&`), so a loaded chunk's
 file kept MetaTags the next `entity_data.bin` no longer had (hot saves now run, via `saveChunk` -> the saver thread).
+**Nothing may load a class inside a transform** (found 2026-11-30): a class the JVM loads while a transformer runs on that thread is never handed to any transformer (tested: `Bar` loaded from inside `Foo`'s transform never reached it). Up to 4.0.2 `Agent.log` printed to System.out inside the transform; on a server that is the game's logger, whose console format runs IsoWorld's static init (InventoryItem, GameTime, IsoAnimal...), so on the dedicated server `FastForwardItems`' step and speed patches, `AnimalPenCatchUp`'s `updateStatsAway` and `ServerProfile`'s `IsoWorld.update` never applied (NOT SEEN, or the "cell" column at 0). Console lines now go through a queue printed by the `zfix-console` daemon thread; transforms only write agent.log. The "on" line names the class (`Option: on (pkg/Class.method)`), and `Check --log` matches it with the class.
+**Several patches on one class** (found 2026-11-29): up to 4.0.2 `Patch.apply` chained them with
+`ClassTransform.andThen`, and `transformingMethodBodies(a).andThen(transformingMethodBodies(b))` writes **every method
+back unchanged** on the game's JDK 25.0.5 (reproduced alone: one transform, or one + a plain pass-through, works). No
+error, the verifier passes, the log said "on". So in 4.0.0 - 4.0.2 these did nothing: `CraftInputItems` and
+`CraftQueuedAmount`'s `setManualInputsFor` scope (CraftRecipeData), `AnimalPenClientReplay` and `AnimalPenCatchUp`'s
+baby loop (DesignationZoneAnimal.doMeta), `BagContentsSync`'s five GameServer sends, `ConsistentSaves`' two ZipBackup
+patches, while the Lua fixes they replace (AnimalZoneResync, BabyAnimalCatchUp, BagContentsSync) stepped aside. Now
+each patch is its own `transformClass` pass on the previous pass's bytes, and a pass that leaves its method's
+fingerprint unchanged is logged and counted as skipped, so "on" means the method really changed. Those six had
+never run before 2026-11-29: play them before a release.
+Added 2026-11-29 (built and verified by `zfix.Check`, not yet played): `VehicleSpeedLimit` (driver's client / SP: the
+constant 34 in `BaseVehicle.updateVelocityMultiplier` -> `zfix.rt.VehicleSpeed.cap`: the server's `SpeedLimit` / 3.6 on
+a client, never under 34; no cap in SP; still 34 while `breakingSlowFactor` > 0, see "Vehicle top speed"; plus
+`SpeedLimit` max 150 -> 200 (where the engine force reaches 0) in the `ServerOptions` constructor, and while it is above 150 the server's two option
+writers (`ConnectionDetails.writeServerOptions`, `ReloadOptionsPacket.write`) send `SpeedLimit` = 150 and an extra
+`ZomboidFixesB42.SpeedLimit` entry last, which only a client's patched `putOption` applies: a vanilla client's
+`DoubleConfigOption.setValue` refuses > max and keeps its old value, 70 on first join).
+`GhostFloorItems` (`RemoveItemFromSquarePacket`: the server's `set` / `write` add a marker byte 0x5A + the floor item's
+ID behind the vanilla fields, the client's `parse` reads them when exactly 5 bytes remain and `processClient` starts
+with `index = FloorRemoval.index(...)` = where that client has the item, or -1; a received packet's buffer limit is
+the packet's end (`ZomboidNetData.read` flips it) and nothing checks for unread bytes, so a game without the add-on
+ignores them: needs both sides to help, vanilla with one). `ItemSyncReach` (server: `SyncItemFieldsPacket.parse`
+right after `ContainerID.parse`: `zfix.rt.ItemSyncGuard.check` empties the ContainerID (`copy(new ContainerID())`)
+unless the role has Edit Item, the container is in one of the sender's own characters' inventories, or a world
+container's `getSquare()` is within 10 tiles of one; the game then drops the packet as not consistent, a log warning
+only). `FullBright` (client: `DebugOptions.setBoolean` hands its arguments to `zfix.rt.FullBright.set`, and
+`BooleanDebugOption.getValue` answers true for `FBORenderChunk.NoLighting` while the switch
+"ZomboidFixesB42.FullBright" is on; flipping it redraws every chunk (`getRenderLevels(p).invalidateAll(DIRTY_REDRAW)`);
+`*_AdminFullBright.lua` calls `getDebugOptions():setBoolean` instead of placing lamps when `javaFixOn("FullBright")` (drawing only: the game's light level stays dark, no help for reading; the user's choice, 2026-11-30);
+pzopt's replaced render classes still read the option). `ZombiePopInLog` (testing, shipped off: the `setCurrent` in
+`NetworkZombieSimulator.parseZombie`'s build branch goes through `zfix.rt.PopIn.created`, one console line per zombie
+built within 25 tiles on a visible square; see "Zombie sync").
+`HostedServer` (2026-11-29): Host on the main menu starts the server as a child JVM (`CoopMaster.launchServer`:
+java.home's java, memory, library / class path, user.dir, a few -D, the GC flag, `zombie.network.GameServer -coop ...
+-cachedir=<client's>`) with **no -javaagent**, so before this no Java fix (and no pzopt) ran in a hosted game's server.
+The patch hands the command to `zfix.rt.HostAgent.withAgent` before `new ProcessBuilder`, adding our own -javaagent
+(absolute path) only; the child reads the same java.ini and, through the same -cachedir, the menu's
+`Lua/ZomboidFixesB42_java.ini`, and writes no status file (a server never does, so the menu keeps the client's).
+pzopt replaces CoopMaster on clients (same command building, own fingerprint); the hosted server loads no pzopt, so
+its classes are the game's.
+`ServerProfile` (testing, shipped off; in the menu for hosts, nothing in single player or on a joined game; added 2026-11-29): the dedicated server's counterpart of
+pzopt's profiler (pzopt is not installed on the server). Entry / exit timers on `GameServer.mainLoopDealWithNetData`
+(per packet type), `ServerMap.preupdate` (frame start), `IngameState.update`, `IsoWorld.update`,
+`VehicleManager.serverUpdate`, `ServerMap.postupdate`, `PlayerDownloadServer.update`, `ZipBackup.onPeriod`,
+`NetworkPlayerManager.update`, `WorldMapVisitedServer.update` (frame end, last call of the frame, `GameServer.main`
+~1233), and `Event.trigger`'s `protectedCallVoid` per Lua handler (event, mod, file, first line); a watchdog thread
+samples the main thread's stack in a frame or packet past 200 ms. Writes `<Zomboid>/zfix-server-profile.out` (a line /
+10 s, Lua and packet tops / minute, SPIKE blocks; `zfix.rt.ServerProfile`). To use: `ServerProfile=true` in the
+server's `<game>/ZomboidFixesB42/java.ini`, restart, read the file over SSH.
 A Lua fix a Java fix replaces steps aside through `ZomboidFixesB42.javaFixOn(option)`
 (shared, reads the status file once) and its sandbox tooltip says so (the user's rule, 2026-11-29; the menu's text
 names the Lua fix): AnimalZoneResync (client), BabyAnimalCatchUp; StuckActions stays as a backstop, CraftingPerformance
@@ -367,7 +438,10 @@ or methods exist.
   no Lua path reaches it; `AntiCheat.isEnabled` reads the option live (`getServerOptions():getOptionByName(...)`
   `:setValue(4)`). So Sewers Under Every Town's climb up a ladder (client `setZ` one level up) is bounced back into
   the sewer unless `AntiCheatNoClip` is disabled; a fix holding the option off per climb was dropped (2026-10-05) in
-  favour of disabling it. Speed is skipped for teleport-capable roles.
+  favour of disabling it. Speed is skipped for teleport-capable roles. `AntiCheatSpeed` (42.22) compares
+  `NetworkCharacterAI.SpeedChecker` speed, which is **tiles per second** (distance x 1000 / ms, sampled at most once a
+  second), with 20 on foot and with the `SpeedLimit` number in a vehicle, so a vehicle's real limit is 3.6 x
+  SpeedLimit km/h.
 - `INetworkPacket.send(IsoPlayer, type, ...)` on the server goes to that player's own connection only;
   `INetworkPacket.send(type, ...)` on a client goes to the server.
 - `GameServer.sendAddItemToContainer` / `sendAddItemsToContainer` / `sendRemoveItem(s)FromContainer` /
@@ -533,8 +607,11 @@ office, emptyoutside, empty, or it has no bedroom/livingroom; many B42 houses fa
 Bag max item size (42.21): `Item.maxItemSize` (script `MaxItemSize`, `DoParam`-able, read live by
 `InventoryContainer.getMaxItemSize`) is checked only in `ItemContainer.hasRoomFor(chr, weight, floor)` against the
 weight passed; `hasRoomFor(chr, item)` passes the item's. Lua's drag (`ISInventoryPaneDraggedItems:update` ~1439) and
-`TransferSameTypeMultiContainer:consumeItems` pass running totals, and Java `TransactionManager.isConsistent` passes
-item + pending transactions into the same bag for floor pickups (`*_MaxItemSize.lua`, `*_RemoveMaxItemSize.lua`).
+`TransferSameTypeMultiContainer:consumeItems` pass running totals (`*_MaxItemSize.lua`, `*_RemoveMaxItemSize.lua`).
+Java `TransactionManager.isConsistent` (42.22.2, re-traced 2026-11-29; an earlier note said it summed floor pickups,
+wrong) calls `hasRoomFor(item + pending)` only on a client (the server's `ItemTransactionPacket.processServer` passes
+no item, so it checks no size); pending = non-floor entries (item ID not -1) of that client's other listed
+transactions into the same container whose items are still at their source, 0 in normal play.
 Container filters (42.22): `ItemContainer.isItemAllowed` runs the script's `AcceptItemFunction` (a Lua function name,
 looked up with `LuaManager.getFunctionObject`, cached on first use) for every check on both sides; vanilla's live in
 `server/Items/AcceptItemFunction.lua`. The shoulder holster's (`HolsterShoulder`) allows pistol magazines only, two at
@@ -817,13 +894,22 @@ formula, seen in the disassembly), so **no car passes ~122 km/h on the flat** wh
 `maxSpeed` / `engineForce` only reaches it sooner. `CarController.control_ForwardNew`: engine force =
 power × (0.3 + rpm / 30000) × (1 - km/h / 200) (zero at 200 whatever the script says), fading to zero from the
 car's `maxSpeed` to `maxSpeed + 20` (Speed Demon from × 1.15; Sunday Driver × 0.75, fading from 60%); gears spread
-over `maxSpeed`; an MP client cuts the engine at server option `SpeedLimit` (default 70). Vanilla tops: race cars
+over `maxSpeed`; an MP client cuts the engine at server option `SpeedLimit` (default 70, 10-150; below 120 it also
+scales the speed the engine sees, `getFakeSpeedModifier`). The 34 becomes 34 - `breakingSlowFactor` while the car
+breaks through bushes / fences. The Java add-on's `VehicleSpeedLimit` lifts the 34. Vanilla tops: race cars
 and Cossette 120, Mercia Lang 105, police interceptors 100. `BaseVehicle.maxSpeed` is copied from the script in
 `createPhysics`; engine power is set per car at spawn (`Vehicles.Create.Engine`), saved, and reaches clients with
 the engine state (`transmitEngine`, server only, VehicleUpdatePacket flag 4); `setEngineFeature(q, loudness, p)`
 stores loudness × 0.37, so follow it with `updatePartStats()` (recomputes loudness from the muffler). `VehicleScript:Load(name,
 "vehicle X { key = v, }")` on a loaded script sets only those keys (`Loaded()`, which scales sizes and appends the
-`mechanicType` digit to part items, is not re-run). `mechanicType` 3 = the `…3` performance-grade part items
+`mechanicType` digit to part items, is not re-run). Nor is `toBullet()` (called only from `Loaded()`, never on a
+dedicated server), the native physics' copy of the script (`Bullet.defineVehicleScript`: scale, mass, rollInfluence,
+suspension stiffness / compression / damping / travel / rest length, wheelFriction, stoppingMovementForce, wheels,
+chassis shape): call `script:toBullet()` after `Load` on clients / SP. Mass alone also reaches the engine per car
+(`setInitialMass` from the script → `Bullet.setVehicleMass` when its physics are built), so a tuned mass without
+`toBullet` ran on stock roll and springs (race cars scraped the road in turns, 2026-11-29). Per-wheel damping and
+compression come every update from the installed suspension parts (by condition, `updateBulletStatsWheel`).
+`mechanicType` 3 = the `…3` performance-grade part items
 (race cars, Cossette, Mercia Lang, Dash Elite, Primani, police Dash Elites, their wrecks).
 
 ### Where a vehicle wears down (42.21)
@@ -1169,6 +1255,29 @@ forces god mode / invisible / noclip / admin tag / hear all from the flags byte 
   player chunk map `ProcessChunkPos` → `IsoWorld.update` (cell objects, whose `IsoMovingObject.postupdate` re-adds
   each object to its square with `setMovingSquare`, then `CollisionManager.ResolveContacts` = animals from the
   worker, then `DesignationZone.update`) → `OnTick`.
+
+### Zombie sync (42.22)
+
+Traced 2026-11-28 / 29 for zombies appearing next to players on the server (cause not settled; `ZombiePopInLog`).
+- Range: `receivePlayerConnect` clamps the client's chunk grid width to 12..20 (`range`); `relevantRange` = range / 2
+  + 2 chunks. The population manager makes zombies real inside each player's range x range chunks (`LoadedAreas`).
+- Owner (`NetworkZombieManager.updateAuth`, every server tick, at most one change per zombie per 2 s unless it has
+  none): the grappler's client, else the target's, else the nearest player within (relevantRange - 2) x 8 tiles, kept
+  unless another is 1.618 x closer; none when out of (relevantRange - 2) x 10 tiles. A new owner gets `ZombieList`
+  (its IDs) and the zombies' data (`zombiesRequest`, 300 a tick).
+- Everyone else hears of a zombie only through its owner: the owner's client sends all its zombies in turn, 300 per
+  send (`NetworkZombieSimulator.send`), every 200 ms while the server says another player is within 120 tiles
+  (`hasNeighborPlayer`, recomputed every 2 s, carried by each `ZombieSynchronization` packet) and every 4 s otherwise;
+  the server relays each update it received that tick to the connections within (relevantRange - 2) x 10 tiles
+  (`NetworkZombiePacker.getZombieData`), mostly as unreliable packets. No update, no relay: a stalled owner freezes
+  its zombies for everyone, and the server never re-assigns for that.
+- A client builds a zombie on the first packet naming it (`parseZombie`: needs the square loaded; full alpha at once
+  when the square is in view), and removes a remote one after 5 s without an update ("Zombie: removing stale zombie
+  5000" in console.txt, the only sync message printed without debug; 538 lines in eight sessions of 2026-11).
+- `ZombieCountOptimiser` (sandbox `ZombieConfig.ZombiesCountBeforeDelete`, default 300): above that many zombies sent
+  to one connection, deletes target-less outdoor zombies farther than (relevantRange - 2) x 10 tiles from every
+  player. Indoor zombies are added when a server cell (8 x 8 chunks) loads (`ServerMap.ServerCell`), not when a room
+  is seen.
 
 ### Animal AI, animal sync and animals vs zombies (42.21)
 
@@ -2369,7 +2478,8 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   own inventory). `clearGhostsOf` drops a floor copy of an item that has arrived in the inventory. Fast transfers
   send floor hints (`encodeFloorHints`, `findItemOnGroundNear`), log why they decline, and fall back to a vanilla
   transaction for declined items still at the source. Not fixable from Lua: a real floor item the client lost to a
-  wrong-index removal (no way to send one world item to one client), and the cross-player Reject of vanilla cancels.
+  wrong-index removal (no way to send one world item to one client; the Java add-on's `GhostFloorItems` removes by ID
+  where both sides have it). The cross-player Reject of vanilla cancels was fixed by vanilla 42.22.
 - `server/ZomboidFixesB42_BagContentsSync.lua` (option `BagContentsSync`): wraps `sendAdd/RemoveItem(s)…`
   and `sendReplaceItemInContainer`; for a bag lying directly in a vehicle part the bag's container is parented to
   the vehicle for the call (client keeps the same object, so a fast transfer waiting for arrival sees it); a bag
@@ -2400,6 +2510,15 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   ArrayList, `check()` clears and refills it) for one update; still there = no check ran. Checked in lupa against a
   Lua port of the 42.22 Java (2026-11-10): babies 1 call instead of N; a baby arriving, or a
   far corner loading in single player, in the very update of the check keeps vanilla's N (~4-7%), never N + 1.
+- `server/*_PenAwayAfterRestart.lua` (option `PenAwayAfterRestart`, beta, 2026-11-29; steps aside for Java
+  `AnimalPenCatchUp`): `DesignationZone.streamed` is not saved and starts true, so the first `checkStreamed` after a
+  load overwrites the saved `hourLastSeen` of a pen out of range with the load hour, and every restart drops the away
+  time before it (a farm left for months: no eggs, no dung). Lua keeps `ModData` `ZomboidFixesB42_PenAway`
+  [zone id] = hour it went away (cleared when back), samples once a second, and for a pen away at session start pays
+  the lost `first sample hour - recorded hour` 4 s after it is back: `updateStatsAway` once per animal in
+  `getAnimalsInZone()`, `hutch:doMeta`, `forceWanderNow`. The Java `AnimalPenCatchUp` SAVE / RESTART patches write the
+  current hour for a live pen in `DesignationZone.save`, keep each saved value in `<save>/zomboidfixes_pens.txt`, and
+  on a pen's first check after a load keep a saved hour that file confirms (`zfix.rt.PenAway`).
 - `*_AnimalZoneResync.lua` (client/server/shared, option `AnimalZoneResync`): the client mirrors `checkStreamed`
   per animal zone every second; a zone back after an hour boundary is checked 5 s later with its connected zones,
   in 10x10 blocks (`animalZoneCheck`: world items `x,y,id,fingerprint`, troughs' water and items). The server
@@ -2427,6 +2546,23 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   `ZomboidFixesB42_Storm`, and in `OnClimateTick` replaces the storm stage's clouds (count, radius, strength,
   ratio, centred on a player) and retargets the wind overrides; it is "ours" while the running period's first stage
   start equals the saved `startHour`.
+- `shared/*_RaceCarTuning.lua` (options `RaceCarTuning`, off by default, beta, and the text `RaceCarTuningStats`;
+  drafted 2026-11-29, checked in lupa, not played): at OnLoadMapZones through ScriptFixes each listed vehicle script
+  gets `VehicleScript:Load(name, "vehicle X { key = v, }")` for whitelisted numeric keys (maxSpeed, engineForce, mass,
+  steeringClamp, rollInfluence, suspension...; text = `Name key value key value; ...`, module Base when none). On the
+  server / SP `OnSpawnVehicleEnd` sets a tuned car's saved engine power to vanilla's spawn formula for the new
+  force, up or down (until 2026-11-29 only up) + `transmitEngine`; the script goes to the physics with
+  `toBullet()` on clients / SP. `brakes N` (not a script key) multiplies the brake parts' sum on the driver's game
+  (`OnPlayerUpdate`: a `getBrakingForce()` other than the one set last = `updatePartStats` recomputed it); the script's
+  `brakingForce` is read by no braking code, parts are `…Brake1` 17/20/25 and `…Brake3` 20/23/27, x13 while braking.
+  Defaults (2026-11-29, "reaches top speed in seconds", understeer, no brakes): RaceCar12 180 / 8500 / 1050,
+  RaceCar34 200 / 9000 / 1150, RaceCar58 165 / 10500 / 1150, rollInfluence 0.4, steeringClamp 0.15 / 0.12 / 0.18,
+  brakes 3: force per kg 7.8-9.1 (stock 120 / 7000 / 800 / 0.3 / roll 0.7 = 8.75), so the climb near the top is slow
+  (pull x (1 - km/h / 200), and fades from maxSpeed to +20). Understeer on the first build was mostly the stock roll
+  (no `toBullet`); steering lock at a given speed is already above stock's. Script
+  `wheelFriction` is overwritten every update by the tire items (`updateBulletStats`) and `steeringIncrement` is
+  read by nothing, so neither is offered; steering clamp and rate scale on speed / maxSpeed. Only shows above
+  122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`
   (`DoParam` BodyLocation + CanBeEquipped at OnLoadMapZones), placed after webbing in that order; each copies every
@@ -2455,7 +2591,8 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   inventory). Known gaps: the wound and the wear are separate rolls (same odds, same average); a fake local hole a
   client sync pushes before the server's copy arrives becomes real (vanilla does that too); a condition raise within
   5 s of a swing (repair) is taken back; fake-dead and vehicle attacks are not rolled.
-- `client/ZomboidFixesB42_AdminFullBright.lua` (option `AdminFullBright`): an Admin Powers option (`ISAdminPowerUI.AddOption`,
+- `client/ZomboidFixesB42_AdminFullBright.lua` (option `AdminFullBright`; with the Java add-on's `FullBright` on it
+  flips the engine's no-lighting switch instead of placing the lamps described here): an Admin Powers option (`ISAdminPowerUI.AddOption`,
   `*_AdminHotbarActions.lua` turns every option into a hotbar toggle, also ones added after it loads). Always Day
   (ClimateManager day/ambient values while `isAlwaysDayCheat`) lights only the outdoors; the native lighting lights
   interiors only from windows, room lights and light sources. `FBORenderChunk.NoLighting` / `ForceSkyLightLevel` are

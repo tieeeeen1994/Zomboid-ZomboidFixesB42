@@ -30,6 +30,13 @@ import zfix.patches.MainMenu;
 import zfix.patches.NoDebugShortcuts;
 import zfix.patches.PzoptLoadingFreeze;
 import zfix.patches.TimedActionReject;
+import zfix.patches.VehicleSpeedLimit;
+import zfix.patches.ZombiePopInLog;
+import zfix.patches.FullBright;
+import zfix.patches.ItemSyncReach;
+import zfix.patches.GhostFloorItems;
+import zfix.patches.ServerProfile;
+import zfix.patches.HostedServer;
 
 /**
  * Zomboid Fixes B42, Java part: a Java agent that edits single game methods as their classes load.
@@ -56,12 +63,20 @@ public final class Agent {
    /** Every fix. A new one goes here and gets its line in java/java.ini. */
    static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH,
       CraftAddInputOnce.PATCH, NoDebugShortcuts.PATCH, PzoptLoadingFreeze.PATCH, MainMenu.PATCH,
-      AnimalPenClientReplay.PATCH, AnimalPenCatchUp.BABIES, AnimalPenCatchUp.FROZEN, AnimalPenCatchUp.OVERLAP, AnimalPenCatchUp.HUTCH, TimedActionReject.PATCH,
+      AnimalPenClientReplay.PATCH, AnimalPenCatchUp.BABIES, AnimalPenCatchUp.FROZEN, AnimalPenCatchUp.OVERLAP, AnimalPenCatchUp.HUTCH, AnimalPenCatchUp.SAVE, AnimalPenCatchUp.RESTART, TimedActionReject.PATCH,
       FastForwardAnimEvents.PATCH, FastForwardItems.STEP, FastForwardItems.COOKING, FastForwardItems.SPEED, FastForwardItems.COOKING_TICKS,
       FastForwardTransfers.PATCH,
       BagContentsSync.ADD, BagContentsSync.ADD_ALL, BagContentsSync.REPLACE, BagContentsSync.REMOVE, BagContentsSync.REMOVE_ALL,
       BagContentsSync.FLUSH,
-      ConsistentSaves.ENTITY_SAVE, ConsistentSaves.BACKUP_TOPLEVEL, ConsistentSaves.BACKUP_QUIET, ConsistentSaves.HOT_SAVES };
+      ConsistentSaves.ENTITY_SAVE, ConsistentSaves.BACKUP_TOPLEVEL, ConsistentSaves.BACKUP_QUIET, ConsistentSaves.HOT_SAVES,
+      VehicleSpeedLimit.PATCH, VehicleSpeedLimit.MAX, VehicleSpeedLimit.SEND_JOIN, VehicleSpeedLimit.SEND_RELOAD, VehicleSpeedLimit.RECEIVE,
+      GhostFloorItems.SET, GhostFloorItems.WRITE, GhostFloorItems.PARSE, GhostFloorItems.PROCESS,
+      ItemSyncReach.PATCH,
+      FullBright.SWITCH, FullBright.VALUE,
+      ZombiePopInLog.PATCH,
+      ServerProfile.PACKETS, ServerProfile.MAP_IN, ServerProfile.WORLD, ServerProfile.CELL, ServerProfile.VEHICLES,
+      ServerProfile.MAP_OUT, ServerProfile.DOWNLOADS, ServerProfile.BACKUP, ServerProfile.PLAYER_SYNC, ServerProfile.FRAME_END,
+      ServerProfile.LUA, HostedServer.PATCH };
 
    private static Path logFile;
    private static Path statusFile;
@@ -72,6 +87,7 @@ public final class Agent {
 
    public static void premain(String args, Instrumentation inst) {
       try {
+         startConsole();
          install(inst);
       } catch (Throwable t) {
          log("not active, the game runs without the Java fixes: " + t);
@@ -89,6 +105,7 @@ public final class Agent {
          }
       }
       System.setProperty("zfix.dir", dir.toString()); // zfix.rt.MenuLua finds menu.lua beside the jar
+      System.setProperty("zfix.zomboid", zomboidDir().toString()); // zfix.rt.ServerProfile writes its .out there
       Path luaDir = zomboidDir().resolve("Lua");
       Path userIni = luaDir.resolve("ZomboidFixesB42_java.ini");
       if (Files.isRegularFile(userIni)) {
@@ -99,7 +116,10 @@ public final class Agent {
          ini.putAll(user);
          log("player's switches read from " + userIni);
       }
-      if (Files.isDirectory(luaDir)) {
+      // A server never writes it: a hosted game's server shares the client's Lua folder, and its status (no PZ
+      // Optimization classes there) would replace what the main menu shows for the client.
+      boolean server = System.getProperty("sun.java.command", "").startsWith("zombie.network.GameServer");
+      if (!server && Files.isDirectory(luaDir)) {
          statusFile = luaDir.resolve("ZomboidFixesB42_java_status.txt");
       }
       for (Patch p : PATCHES) {
@@ -202,9 +222,32 @@ public final class Agent {
          } catch (Throwable ignored) {
          }
       }
-      try {
-         System.out.println("[ZomboidFixesB42] " + s);
-      } catch (Throwable ignored) {
-      }
+      CONSOLE.add("[ZomboidFixesB42] " + s);
+   }
+
+   /**
+    * Console lines are printed by a thread of their own, never from inside a transform: a class the JVM loads while a
+    * transformer runs on that thread is not handed to any transformer (tested 2026-11-30: a class loaded from inside
+    * another class's transform never reached it). The game replaces System.out with its logger, whose console format
+    * runs IsoWorld's static init, which loads InventoryItem, GameTime, IsoAnimal and more; printing from the transform
+    * left all of them unpatched on the dedicated server (FastForwardItems' step and speed patches, AnimalPenCatchUp's
+    * updateStatsAway, ServerProfile's IsoWorld.update: NOT SEEN or a silent 0 up to 4.0.2).
+    */
+   private static final java.util.concurrent.ConcurrentLinkedQueue<String> CONSOLE = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+   private static void startConsole() {
+      Thread t = new Thread(() -> {
+         while (true) {
+            try {
+               for (String line = CONSOLE.poll(); line != null; line = CONSOLE.poll()) {
+                  System.out.println(line);
+               }
+               Thread.sleep(200);
+            } catch (Throwable ignored) {
+            }
+         }
+      }, "zfix-console");
+      t.setDaemon(true);
+      t.start();
    }
 }

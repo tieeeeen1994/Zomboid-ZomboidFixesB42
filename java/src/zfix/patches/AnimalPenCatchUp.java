@@ -34,6 +34,13 @@ import zfix.Patch;
  * the last catch-up that object got (zfix.rt.AnimalArrival.hoursToPay): a repeat is 0 hours, which still clears
  * fromMeta. This also covers the baby loop's repeats.
  *
+ * SAVE, RESTART: a pen's away time was lost at every restart or reload. DesignationZone.streamed is not saved and starts
+ * true, so the first checkStreamed after a load writes the current hour over the saved hourLastSeen of a pen that is
+ * out of range: a farm left for months on a server that restarts daily was made up for the hours since the last
+ * restart only (no eggs, dung, growth, hunger). DesignationZone.save now writes the current hour for a pen that is live
+ * and records each saved value in <save>/zomboidfixes_pens.txt; the first check after a load keeps a saved hour that
+ * file confirms (zfix.rt.PenAway). The Lua fix PenAwayAfterRestart pays the lost hours afterwards instead.
+ *
  * Server and single player (a client's doMeta is AnimalPenClientReplay's). A client without the Java add-on gets the
  * same packets, only about the right animals.
  */
@@ -101,6 +108,46 @@ public final class AnimalPenCatchUp {
             }
          });
    }
+
+   private static final ClassDesc ZONE = ClassDesc.ofInternalName("zombie/iso/areas/DesignationZone");
+   private static final ClassDesc PEN_AWAY = ClassDesc.ofInternalName("zfix/rt/PenAway");
+
+   public static final Patch SAVE = new Patch(
+      "AnimalPenCatchUp",
+      "zombie/iso/areas/DesignationZone",
+      "save", "(Ljava/nio/ByteBuffer;)V",
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace DesignationZone
+      Set.of("9f5515dbca0db6f9"),
+      new CodeTransform() {
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            if (e instanceof FieldInstruction f && f.opcode() == Opcode.GETFIELD && f.name().equalsString("hourLastSeen")) {
+               // stack: this -> the hour to save
+               b.invokestatic(PEN_AWAY, "savedHour", MethodTypeDesc.of(ConstantDescs.CD_int, ZONE));
+               return;
+            }
+            b.with(e);
+         }
+      });
+
+   public static final Patch RESTART = new Patch(
+      "AnimalPenCatchUp",
+      "zombie/iso/areas/DesignationZone",
+      "checkStreamed", "()V",
+      Set.of("57944e5cc1dbcf08"),
+      new CodeTransform() {
+         @Override
+         public void atStart(CodeBuilder b) {
+            java.lang.classfile.Label game = b.newLabel();
+            b.aload(0).invokestatic(PEN_AWAY, "firstCheck", MethodTypeDesc.of(ConstantDescs.CD_boolean, ZONE))
+               .ifeq(game).return_().labelBinding(game);
+         }
+
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            b.with(e);
+         }
+      });
 
    private AnimalPenCatchUp() {
    }

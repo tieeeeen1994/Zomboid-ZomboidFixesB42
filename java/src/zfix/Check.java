@@ -106,7 +106,7 @@ public final class Check {
             System.out.println("off      " + p.option() + " (" + p.method() + ")");
             continue;
          }
-         String applied = p.option() + ": on (" + p.method() + ")";
+         String applied = p.option() + ": on (" + p.className() + "." + p.method() + ")";
          String state = "NOT SEEN";
          for (String l : rest) {
             if (l.endsWith(applied)) {
