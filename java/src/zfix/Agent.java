@@ -56,7 +56,7 @@ public final class Agent {
    /** Every fix. A new one goes here and gets its line in java/java.ini. */
    static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH,
       CraftAddInputOnce.PATCH, NoDebugShortcuts.PATCH, PzoptLoadingFreeze.PATCH, MainMenu.PATCH,
-      AnimalPenClientReplay.PATCH, AnimalPenCatchUp.BABIES, AnimalPenCatchUp.FROZEN, TimedActionReject.PATCH,
+      AnimalPenClientReplay.PATCH, AnimalPenCatchUp.BABIES, AnimalPenCatchUp.FROZEN, AnimalPenCatchUp.OVERLAP, AnimalPenCatchUp.HUTCH, TimedActionReject.PATCH,
       FastForwardAnimEvents.PATCH, FastForwardItems.STEP, FastForwardItems.COOKING, FastForwardItems.SPEED, FastForwardItems.COOKING_TICKS,
       FastForwardTransfers.PATCH,
       BagContentsSync.ADD, BagContentsSync.ADD_ALL, BagContentsSync.REPLACE, BagContentsSync.REMOVE, BagContentsSync.REMOVE_ALL,

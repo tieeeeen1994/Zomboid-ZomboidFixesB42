@@ -1,3 +1,4 @@
 Next release (not uploaded yet)
+- Java add-on: animals and hutches where animal zones overlap (a pen drawn as several zones) catch up the time they were out of range once, instead of once per zone: they aged, ate, grew and got dirty that many times over.
 - Baby Animals Catch Up Once: baby animals no longer turn invisible. Coming back to a pen within the same in-game hour left every baby that had been out of range frozen and invisible to all players; they now carry on like the rest. Babies it already hid come back the next time you leave the pen and return.
 

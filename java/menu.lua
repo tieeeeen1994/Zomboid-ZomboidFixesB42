@@ -42,7 +42,7 @@ local FIXES = {
     AnimalPenClientReplay = { "Animal pens: no replay on your screen",
         "Coming back to an animal pen, your game replayed the hours it was away on its own copy: eggs, feathers and dung that only you saw and could not pick up, food and water that vanished only for you. Now only the server does it. The Lua fix \"Animal Pens Resync\" (sandbox option) repairs that afterwards and turns itself off on this computer while this is on." },
     AnimalPenCatchUp = { "Animal pens: catch-up done right (server)",
-        "On the server or in single player: baby animals catch up the hours a pen was away once instead of once per animal in the pen, and animals that come back after the pen's catch-up no longer stay frozen and invisible. The Lua fix \"Baby Animals Catch Up Once\" turns itself off where this is on." },
+        "On the server or in single player: baby animals catch up the hours a pen was away once instead of once per animal in the pen, animals that come back after the pen's catch-up no longer stay frozen and invisible, and animals and hutches where animal zones overlap catch up once instead of once per zone. The Lua fix \"Baby Animals Catch Up Once\" turns itself off where this is on." },
     TimedActionReject = { "Reject unreadable timed actions (server)",
         "On the server: an action whose arguments cannot be read (a forge or furnace that moved, a vehicle that is gone) is refused at once instead of leaving the player's bar stuck at 100%. The Lua fix \"Unstick Timed Actions\" stays as a backstop for the other causes." },
     FastForwardAnimEvents = { "Fast forward: animation events (server)",

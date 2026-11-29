@@ -556,7 +556,7 @@ Coming back to an animal pen, your game replayed the hours it was away on its ow
 
 [b]Animal pens: catch-up done right[/b]
 java.ini: [i]AnimalPenCatchUp[/i]
-On the server or in single player: baby animals caught up the time their pen was away once per animal in the pen (in a pen of 20, every chick aged 20 times over), and an animal that came back after the pen's catch-up stayed frozen and invisible until the next time. Babies now catch up once, and late animals carry on at once. The Lua fix Baby Animals Catch Up Once turns itself off where this is on.
+On the server or in single player: baby animals caught up the time their pen was away once per animal in the pen (in a pen of 20, every chick aged 20 times over), and an animal that came back after the pen's catch-up stayed frozen and invisible until the next time. Animals and hutches where zones overlap (a pen drawn as several zones) caught up once per zone, aging, eating and getting dirty that many times over. Now every animal and hutch catches up once, and late animals carry on at once. The Lua fix Baby Animals Catch Up Once turns itself off where this is on.
 
 [b]Fast forward on the server[/b]
 java.ini: [i]FastForwardAnimEvents[/i], [i]FastForwardItems[/i], [i]FastForwardTransfers[/i]

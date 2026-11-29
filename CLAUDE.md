@@ -137,7 +137,9 @@ the loader thread holds while it fires Lua events, so the loading screen froze ~
 this Java add-on (the fork's `noDebugShortcuts` override was reverted there and moved here).
 `AnimalPenClientReplay` (client `DesignationZoneAnimal.doMeta` = `check()` only), `AnimalPenCatchUp` (server/SP: the
 baby loop's `Set.size()` -> 1; `AnimalManagerMain.fromWorker` sets `fromMeta` only while the zone is not `streamed`, so
-late arrivals no longer freeze), `TimedActionReject` (`NetTimedAction.parse`: a throwing `actionArgs.load` -> action
+late arrivals no longer freeze; `IsoAnimal.updateStatsAway` / `IsoHutch.doMeta` start with `AnimalArrival.hoursToPay`, the hours
+after the object's last catch-up, because each zone's `doMeta` runs its own `check()` and makes up everything on its
+squares, so overlapping zones paid an animal or hutch once per zone; a repeat pays 0, which still clears `fromMeta`), `TimedActionReject` (`NetTimedAction.parse`: a throwing `actionArgs.load` -> action
 null -> the existing Reject). `FastForwardAnimEvents` (`AnimEventEmulator.update` -> `zfix.rt.AnimEvents`: per-event game clock = real ms x
 `getTrueMultiplier`, exactly vanilla at 1x, catch-up above; tested against the real emulator: 1x identical, 40x
 141 vs 3 firings of an 800 ms event in 3 s), `FastForwardItems` (server item step x speed in

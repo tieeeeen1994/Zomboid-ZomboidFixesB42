@@ -13,7 +13,7 @@ import java.util.Set;
 import zfix.Patch;
 
 /**
- * An animal pen's catch-up after it was out of range (42.22.2, traced 2026-11-10 / 2026-11-29). Two patches, one
+ * An animal pen's catch-up after it was out of range (42.22.2, traced 2026-11-10 / 2026-11-29). Four patches, one
  * java.ini line (AnimalPenCatchUp):
  *
  * BABIES: DesignationZoneAnimal.doMeta makes up the away hours of every baby once per animal in the pen, its baby loop
@@ -27,6 +27,12 @@ import zfix.Patch;
  * clears it. An animal that arrives after its pen's doMeta already ran stays frozen, and invisible to every client,
  * until the pen goes away and comes back. Here fromMeta is set only while the pen's catch-up is still to come (its
  * zone not marked streamed yet); an animal arriving later lives on at once, without making up the hours it was away.
+ *
+ * OVERLAP, HUTCH: each zone's doMeta starts with its own check(), which takes every animal and hutch on its squares,
+ * so one where zones overlap (pens drawn as several overlapping zones) was made up once per zone: aged, fed, grown
+ * and dirtied N times over. IsoAnimal.updateStatsAway(hours) and IsoHutch.doMeta(hours) now pay only the hours after
+ * the last catch-up that object got (zfix.rt.AnimalArrival.hoursToPay): a repeat is 0 hours, which still clears
+ * fromMeta. This also covers the baby loop's repeats.
  *
  * Server and single player (a client's doMeta is AnimalPenClientReplay's). A client without the Java add-on gets the
  * same packets, only about the right animals.
@@ -69,6 +75,32 @@ public final class AnimalPenCatchUp {
             b.with(e);
          }
       });
+
+   public static final Patch OVERLAP = hoursPatch("zombie/characters/animals/IsoAnimal", "updateStatsAway", "36698e8e94a57d31", "68f56f830ab10339");
+   public static final Patch HUTCH = hoursPatch("zombie/iso/objects/IsoHutch", "doMeta", "d2fdb444f8d8c55f");
+
+   /** At the start of an (I)V catch-up method: hours = AnimalArrival.hoursToPay(this, hours). */
+   private static Patch hoursPatch(String owner, String method, String... fingerprints) {
+      return new Patch(
+         "AnimalPenCatchUp",
+         owner,
+         method, "(I)V",
+         // 42.22.2 (3d39148846), the game's code (IsoAnimal also PZ Optimization's own copy, clients)
+         Set.of(fingerprints),
+         new CodeTransform() {
+            @Override
+            public void atStart(CodeBuilder b) {
+               b.aload(0).iload(1)
+                  .invokestatic(RUNTIME, "hoursToPay", MethodTypeDesc.of(ConstantDescs.CD_int, ConstantDescs.CD_Object, ConstantDescs.CD_int))
+                  .istore(1);
+            }
+
+            @Override
+            public void accept(CodeBuilder b, CodeElement e) {
+               b.with(e);
+            }
+         });
+   }
 
    private AnimalPenCatchUp() {
    }
