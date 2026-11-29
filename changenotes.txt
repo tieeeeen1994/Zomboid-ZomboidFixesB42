@@ -1,3 +1,0 @@
-4.0.2
-- Java add-on: food cooking under fast forward goes in small steps, like at normal speed. The server only updated food every 5 seconds, so at 40x each update added 40 minutes of cooking at once and a half cooked meal could burn in one update. Only food that is cooking gets the extra updates, so the server does no extra work for anything else.
-- Java add-on: starting fast forward no longer counts the seconds before it as fast forward time.
