@@ -25,12 +25,15 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   mod.info version bump in every release, for every one of the user's mods.
 - **Limit Workshop uploads** (many subscribers): batch fixes into one release. workshop.txt = short summary; every
   detail in forum.txt (the pinned thread). Never trim feature text to fit Steam's 8000 characters.
-- **The server always runs the Workshop copy**, Java add-on included (user, 2026-11-29). `~/bin/zomboid-update-mods`
-  (run by hand, then restart) asks Steam's GetPublishedFileDetails for each `WorkshopItems=` item's manifest, downloads
-  with steamcmd only those whose manifest differs from `appworkshop_108600.acf` (or missing on disk), and runs Zomboid
-  Fixes' own `java/install.bash` only when its Workshop jar / menu.lua differ from the installed ones. Don't edit `zomboid-start` or the other scripts for this, and never scp a jar or
-  mod files onto the server. After an upload, don't call the server fine until its mirror's `mod.info` shows the new
-  version and it has restarted.
+- **The server runs the Workshop copy, or a dev copy staged on purpose** (user, 2026-11-29). Releases:
+  `~/bin/zomboid-update-mods` (by hand, then restart) downloads only the `WorkshopItems=` items whose manifest changed
+  (Steam's GetPublishedFileDetails vs `appworkshop_108600.acf`) and installs Zomboid Fixes' Java part. Testing without
+  an upload: `scripts/dev-server.sh install` (after `java/build.sh`) copies this working copy to the server's
+  `~/Zomboid/Workshop/ZomboidFixesB42` (staged folders load before Workshop downloads, `ZomboidFileSystem.getAllModFolders`
+  / `SteamWorkshop.getStageFolders`) and installs its Java part; `remove` goes back to the Workshop copy; restart after
+  either. While staged, `zomboid-update-mods` installs the staged Java part, and players with only the Workshop copy
+  fail the Lua check. Don't edit `zomboid-start` for this. After an upload, don't call the server fine until its
+  mirror's `mod.info` shows the new version and it has restarted.
 - **MP tests**: the client runs this dev folder, the server the Workshop copy (ID 3800148259, fetched only at server
   start). A server feature that "does nothing" = check the mirror's timestamp against the server's start first.
 - **Every fix gets a sandbox toggle**, admin-only ones too (exception: main-menu local file fixes such as
