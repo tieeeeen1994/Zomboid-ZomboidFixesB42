@@ -2388,7 +2388,9 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   that no `check()` has counted (no zone yet, or all of them when it came back in the server's preupdate or, in
   single player, when probes say no check ran) get `setOnHook(true)` + `setDZone(zone)` in `OnTickEvenPaused` and
   the flag off in `OnTick`; a flagged baby whose zone is gone by then means `check()` (and so the zone's first
-  `doMeta`) ran without it, so each is given `updateStatsAway(hours)` + `forceWanderNow` once. Single player
+  `doMeta`) ran without it, so each is given `updateStatsAway(hours)` + `forceWanderNow` once, also for 0 hours
+  (vanilla's doMeta runs at 0 too; up to 4.0.2 this skipped 0, leaving every baby back from the worker frozen with
+  `fromMeta` and invisible to all players). Single player
   probes: while a zone is away, up to 3 animals still on it get the zone appended to `getConnectedDZone()` (live
   ArrayList, `check()` clears and refills it) for one update; still there = no check ran. Checked in lupa against a
   Lua port of the 42.22 Java (2026-11-10): babies 1 call instead of N; a baby arriving, or a

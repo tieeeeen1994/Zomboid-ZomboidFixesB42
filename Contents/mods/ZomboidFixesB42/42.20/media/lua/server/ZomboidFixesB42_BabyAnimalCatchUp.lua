@@ -71,6 +71,12 @@
     protection), and they are left to vanilla. A probe still there is taken out
     again; the extra entry is the zone it already lists, for one update.
 
+    Babies are made up even for 0 hours away (a return within the same game hour,
+    every few real minutes on a server with short days), as vanilla's doMeta is: up
+    to 4.0.2 this file skipped 0 hours, which left every baby that came back from the
+    animal worker frozen with fromMeta and invisible to all players. Such a baby is
+    healed the next time its pen goes away and comes back.
+
     When vanilla ran. The flagged babies are also given the zone with setDZone, which
     puts them in the zone's set; check() empties the set with setDZone(null) on
     every member before refilling it from the squares (without the flagged babies),
@@ -167,7 +173,10 @@ local function unflag()
                 stats = { count = 0, hours = math.max(0, hourNow() - rec.lastSeen) }
                 done[rec] = stats
             end
-            if stats.hours > 0 and animal:isExistInTheWorld() and not animal:isDead() then
+            -- Also for 0 hours, as vanilla's doMeta does: updateStatsAway is the only thing that clears fromMeta,
+            -- and a baby back from the animal worker that keeps it never updates and is never sent to any client
+            -- (invisible to every player) until the pen goes away and comes back. 0 hours changes no stats.
+            if animal:isExistInTheWorld() and not animal:isDead() then
                 animal:updateStatsAway(stats.hours)
                 animal:forceWanderNow()
                 stats.count = stats.count + 1
