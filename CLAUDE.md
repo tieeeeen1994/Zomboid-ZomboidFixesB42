@@ -23,7 +23,8 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   ".;projectzomboid.jar" zfix.Check --load`, then `--log` again) or a side that does not load it (pzopt's class on a
   server). Also the user's own game log after their next start. Scan server-console.txt for the mod's Lua errors.
 - **changenotes.txt** at the repo root (not uploaded), newest first, the Workshop change note wording; with the
-  mod.info version bump in every release, for every one of the user's mods.
+  mod.info version bump in every release, for every one of the user's mods. The user pastes it into Steam as is:
+  the heading is the bare version ("4.2.0"), never "(not uploaded yet)" or other notes for us (user, 2026-11-30).
 - **Limit Workshop uploads** (many subscribers): batch fixes into one release. workshop.txt = short summary; every
   detail in forum.txt (the pinned thread). Never trim feature text to fit Steam's 8000 characters.
 - **The server runs the Workshop copy, or a dev copy staged on purpose** (user, 2026-11-29). Releases:
