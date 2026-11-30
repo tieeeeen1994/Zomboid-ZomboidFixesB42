@@ -87,8 +87,8 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 
 Reviewed 2026-11-10 by diffing a full Vineflower decompile of the 42.22.2 jar against the 42.21 one (486 changed
 classes) and reading every changed vanilla Lua file a fix wraps. Now vanilla (cleaned up 2026-11-29: MapSymbols is a
-one-time restore, UserPanel keeps only its own two tick boxes, PrintMedia lost its paper map half, the FastTransfers
-cheat path is gone):
+one-time restore, UserPanel keeps only its own two tick boxes, PrintMedia lost its paper map half; the FastTransfers
+cheat path went too, and came back off by default on 2026-11-30, see "Time speed and timed actions"):
 - Map item markings sync: `ISWorldMapSymbolTool:syncMapItem` → `syncItemFields` after every edit, and
   `SyncItemFieldsPacket` carries a `MapItem`'s symbols (`MapItem.saveData/loadData`, `clearUserAnnotations` before
   loading). Maps whose markings only live in `*_MapSymbols.lua`'s modData still need one restore.
@@ -220,6 +220,15 @@ only). `FullBright` (client: `DebugOptions.setBoolean` hands its arguments to `z
 pzopt's replaced render classes still read the option). `ZombiePopInLog` (testing, shipped off: the `setCurrent` in
 `NetworkZombieSimulator.parseZombie`'s build branch goes through `zfix.rt.PopIn.created`, one console line per zombie
 built within 25 tiles on a visible square; see "Zombie sync").
+`ZombieOwnerChecks` (2026-11-30): `NetworkZombiePacker.updateAuth` (every server update, from `postupdate`) calls
+`NetworkZombieManager.updateAuth(z)` for every loaded zombie; an owned one returns unless 2 s passed
+(`lastChangeOwner`), an ownerless one (`getOwner() == null`, the far ones) always runs the full search over every
+connection's players (`getRelevantAndDistance`) and `moveZombie(z, null)`. With ~6,000 loaded that was up to 8.4 s of
+every 10 s (profile, `mapOut`). `zfix.rt.ZombieAuth.update` skips an ownerless, targetless, ungrappled, live zombie
+unless `(frameCount + onlineId) % 5 == 0` (a check every 0.5 s). No Lua side: Lua cannot reach it.
+`InstantTransfers` (2026-11-30, server): `ItemTransactionPacket.processServer` ends with `TransactionManager.update()`,
+so a Fast Timed Actions (0-length) transfer or grab moves as its Request arrives instead of at the next server frame;
+Lua side `FastTransfers` (off by default), see "Time speed and timed actions in multiplayer".
 `HostedServer` (2026-11-29): Host on the main menu starts the server as a child JVM (`CoopMaster.launchServer`:
 java.home's java, memory, library / class path, user.dir, a few -D, the GC flag, `zombie.network.GameServer -coop ...
 -cachedir=<client's>`) with **no -javaagent**, so before this no Java fix (and no pzopt) ran in a hosted game's server.
@@ -822,7 +831,15 @@ Lua: `player:getStats():get(CharacterStat.X)` / `:set(CharacterStat.X, v)` (`set
   as soon as the world item leaves the square, which stops the action (and the queue behind it) when a server move
   lands first. Callers: world Grab menu, `ISBuildingObject` picking up materials, search mode icons. Java's
   `Transaction.getDuration` read no cheat in 42.21; since 42.22 it is 0 for `isTimedActionInstant()`, so the old
-  `FastTransfers` cheat path (`CMD_TRANSFER`) was removed 2026-11-29; the Java `FastForwardAnimEvents` also gives a
+  `FastTransfers` cheat path (`CMD_TRANSFER`) was removed 2026-11-29. It came back 2026-11-30 (off by default, the
+  user's call: still faster): a 0-length transaction is accepted as its packet arrives but moved only by
+  `TransactionManager.update` (`IngameState.updateManagers`, once per server frame, 10 a second), and the client opens
+  the next batch only after the Done, so every batch paid a round trip + 0-100 ms; `OnClientCommand` runs during packet
+  handling, so `CMD_TRANSFER` costs only the round trip. A grab with duration 0 never sets `maxTime` (vanilla only sets
+  it for > 0), so it waits for the Done too. The Java `InstantTransfers` ends `ItemTransactionPacket.processServer`
+  with `TransactionManager.update()` (Accept and Done on the same ordered channel), announced as fast forward state
+  `javaInstantTransfers` (sent only with MultiplayerFastForward on; a client that never hears keeps the Lua path,
+  which such a server still answers). The Java `FastForwardAnimEvents` also gives a
   cheating player's emulated events the catch-up (shrunk periods such as `ISHutchGrabEgg`'s 20 ms).
 - The fast transfer path (`*_Transfer.lua` / `*_Server.lua`, Fast Timed Actions cheat and fast forward's timed
   batches) used to decline floor items outside the 3x3 around the **server's** position of the player (trails the

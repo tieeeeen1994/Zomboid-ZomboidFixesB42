@@ -37,6 +37,8 @@ import zfix.patches.ItemSyncReach;
 import zfix.patches.GhostFloorItems;
 import zfix.patches.ServerProfile;
 import zfix.patches.HostedServer;
+import zfix.patches.ZombieOwnerChecks;
+import zfix.patches.InstantTransfers;
 
 /**
  * Zomboid Fixes B42, Java part: a Java agent that edits single game methods as their classes load.
@@ -76,7 +78,7 @@ public final class Agent {
       ZombiePopInLog.PATCH,
       ServerProfile.PACKETS, ServerProfile.MAP_IN, ServerProfile.WORLD, ServerProfile.CELL, ServerProfile.VEHICLES,
       ServerProfile.MAP_OUT, ServerProfile.DOWNLOADS, ServerProfile.BACKUP, ServerProfile.PLAYER_SYNC, ServerProfile.FRAME_END,
-      ServerProfile.LUA, HostedServer.PATCH };
+      ServerProfile.LUA, HostedServer.PATCH, ZombieOwnerChecks.PATCH, InstantTransfers.PATCH };
 
    private static Path logFile;
    private static Path statusFile;

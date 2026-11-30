@@ -107,6 +107,9 @@ local function tally()
     -- The Java add-on's FastForwardTransfers on this server times vanilla transactions at the game speed itself:
     -- clients then use them instead of the timed-batch command (ZomboidFixesB42_Transfer.lua).
     state.javaTransfers = ZomboidFixesB42.javaFixOn("FastForwardTransfers") or nil
+    -- The Java add-on's InstantTransfers moves a 0-length (Fast Timed Actions) transaction as it arrives: clients
+    -- then leave the Lua FastTransfers path (ZomboidFixesB42_Transfer.lua).
+    state.javaInstantTransfers = ZomboidFixesB42.javaFixOn("InstantTransfers") or nil
     return speed, state
 end
 

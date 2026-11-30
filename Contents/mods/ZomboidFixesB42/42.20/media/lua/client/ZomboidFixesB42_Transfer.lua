@@ -17,12 +17,19 @@
     so completing the transfer early cancels the meal. So the item arriving at the destination (batchMoved), not the
     server's reply, ends a timed batch; what the server declines is located (TransferResync) and moved the vanilla way.
 
-    The Fast Timed Actions cheat used to take transfers and grabs off the transaction path here too (CMD_TRANSFER, the
-    FastTransfers option). Since 42.22 Transaction.getDuration is 0 for a player with the cheat, so vanilla's own
-    transfers and grabs are instant on a server, and that path was removed (2026-11-29).
+    Fast Timed Actions (option FastTransfers, off by default; removed 2026-11-29, back 2026-11-30). Since 42.22
+    Transaction.getDuration is 0 for a player with the cheat, but the server still moves a transaction only in
+    TransactionManager.update, once per server frame (10 a second), and the client opens the next batch only after
+    the Done: every batch pays a round trip plus 0-100 ms. With this option each batch (and each grab batch, at the
+    end of this file) goes to the server as CMD_TRANSFER instead, which moves it in OnClientCommand as the packet
+    arrives and answers at once, and the action waits for the items to arrive, as above. A server with the Java
+    add-on's InstantTransfers moves vanilla transactions as they arrive and says so in the fast forward state
+    (javaInstantTransfers): new transfers then go the vanilla way. Either side works without the other's Java: a
+    server without it keeps answering CMD_TRANSFER, and one with it still serves a client that never heard.
 --]]
 
 require "TimedActions/ISInventoryTransferAction"
+require "TimedActions/ISGrabItemAction"
 
 ZomboidFixesB42 = ZomboidFixesB42 or {}
 
@@ -42,10 +49,30 @@ local waitingByToken = {}
 local nextToken = 0
 
 local vanilla = {
+    new     = ISInventoryTransferAction.new,
     start   = ISInventoryTransferAction.start,
     update  = ISInventoryTransferAction.update,
     perform = ISInventoryTransferAction.perform,
 }
+
+--- Can this transfer be done the fast way?
+-- Deliberately isTimedActionInstantCheat() and not isTimedActionInstant(): the
+-- latter also returns true for Core.debug plus the instant timed-action debug
+-- option, which is a purely local state the server knows nothing about. Taking the
+-- fast path on that basis means the server refuses the move and the action waits
+-- for something that is never coming. This is the same flag the server checks, and
+-- it is the one the admin panel toggles.
+local function isEnabled()
+    local vars = SandboxVars and SandboxVars.ZomboidFixesB42
+    return vars ~= nil and vars.FastTransfers == true
+end
+
+local function wantsFastTransfer(character)
+    if not isClient() or character == nil or not isEnabled() then return false end
+    -- the server's Java InstantTransfers already moves vanilla batches as they arrive
+    if ZomboidFixesB42.serverInstantTransfers then return false end
+    return character:isTimedActionInstantCheat() and not character:isAccessLevel("None")
+end
 
 --- Stop waiting on a batch, releasing its slot in the token registry.
 local function forgetBatch(self)
@@ -59,7 +86,8 @@ local function forgetBatch(self)
     self.zfixAcked = false
 end
 
---- Ask the server to move one batch of items (command: CMD_TRANSFER_TIMED), and start waiting for it.
+--- Ask the server to move one batch of items, and start waiting for it. command is
+-- CMD_TRANSFER (move now, the cheat) unless given (CMD_TRANSFER_TIMED, fast forward).
 local function sendBatch(self, queuedItem, command)
     local items = (queuedItem and queuedItem.items) or { self.item }
 
@@ -87,7 +115,7 @@ local function sendBatch(self, queuedItem, command)
         return
     end
 
-    sendClientCommand(self.character, ZomboidFixesB42.MODULE, command, {
+    sendClientCommand(self.character, ZomboidFixesB42.MODULE, command or ZomboidFixesB42.CMD_TRANSFER, {
         token = self.zfixToken,
         src = self.zfixSrc,
         dst = self.zfixDst,
@@ -345,6 +373,7 @@ local function fallBackToVanilla(self)
     local items = self.zfixFallback
     self.zfixFallback = nil
     forgetBatch(self)
+    self.zfixFast = false
     self.zfixTimed = false
     self.useProgressBar = true
     self.action:setUseProgressBar(true)
@@ -356,8 +385,66 @@ local function fallBackToVanilla(self)
     print(string.format("[ZomboidFixesB42] The server declined %d item(s) of a quick transfer; moving them the normal way", #items))
 end
 
+function ISInventoryTransferAction:new(character, item, srcContainer, destContainer, time)
+    local o = vanilla.new(self, character, item, srcContainer, destContainer, time)
+
+    if wantsFastTransfer(character) then
+        local src = ZomboidFixesB42.encodeContainer(srcContainer, character)
+        local dst = ZomboidFixesB42.encodeContainer(destContainer, character)
+        if src and dst then
+            o.zfixFast = true
+            o.zfixSrc = src
+            o.zfixDst = dst
+            o.useProgressBar = false
+            -- Vanilla set this to -1 so the action would wait for a duration the
+            -- server would send back.
+            o.maxTime = ZomboidFixesB42.TRANSFER_MAX_TIME
+            for _, queued in ipairs(o.queueList or {}) do
+                queued.time = o.maxTime
+            end
+        end
+    end
+
+    return o
+end
+
 function ISInventoryTransferAction:start()
-    return openingBatch(self, vanilla.start)
+    if not self.zfixFast then return openingBatch(self, vanilla.start) end
+
+    -- Vanilla handles the sounds, the animation, the microwave, and it calls
+    -- checkQueueList() so queueList[1] is already the full first batch. It also
+    -- sets setWaitForFinished(true), which is left alone: update() below decides
+    -- when this action is done.
+    --
+    -- Its transaction is not wanted, and is not even opened: the server would move
+    -- the items itself (and before 42.22 a cancel's Reject could drop another
+    -- player's transaction with the same one-byte id).
+    suppressTransaction = true
+    local ok, err = pcall(vanilla.start, self)
+    suppressTransaction = false
+    if not ok then error(err) end
+
+    -- Vanilla returns early, with the time at 0 and nothing started, when the item
+    -- has already moved or is no longer in the source. Nothing to send then.
+    if not self.started then return end
+
+    self.action:setUseProgressBar(false)
+
+    -- Nothing should be open (suppressTransaction above); only in case another
+    -- mod's start() opened one of its own.
+    if self.transactionId and self.transactionId ~= 0 then
+        removeItemTransaction(self.transactionId, true)
+        self.transactionId = 0
+    end
+
+    -- Set last, on purpose. create() has already put maxTime through adjustMaxTime
+    -- (moodles, hand pain, body temperature) and vanilla start() adds another 1.5x
+    -- while walking. A cheat should be the same speed whatever state the admin is
+    -- in, so pin it back.
+    self.maxTime = ZomboidFixesB42.TRANSFER_MAX_TIME
+    self.action:setTime(self.maxTime)
+
+    sendBatch(self, self.queueList and self.queueList[1])
 end
 
 --- Mirrors the vanilla 42.20 update() with the transaction polling replaced by a
@@ -365,7 +452,7 @@ end
 function ISInventoryTransferAction:update()
     -- A deferred batch has no transaction yet (id 0), which vanilla's polling would
     -- read as done.
-    if not self.zfixTimed and not self.zfixDeferred then return vanilla.update(self) end
+    if not self.zfixFast and not self.zfixTimed and not self.zfixDeferred then return vanilla.update(self) end
 
     if self.character and (not self.character:hasTrait(CharacterTrait.DESENSITIZED)) and self.srcContainer and self.srcContainer:getType()
             and (self.srcContainer:getType() == "inventoryfemale" or self.srcContainer:getType() == "inventorymale") then
@@ -418,9 +505,66 @@ function ISInventoryTransferAction:update()
 end
 
 function ISInventoryTransferAction:perform()
-    -- The finished batch, if it was a timed one, has landed; vanilla then opens the next.
-    if self.zfixTimed then forgetBatch(self) end
-    return openingBatch(self, vanilla.perform)
+    if not self.zfixFast then
+        -- The finished batch, if it was a timed one, has landed; vanilla then opens
+        -- the next.
+        if self.zfixTimed then forgetBatch(self) end
+        return openingBatch(self, vanilla.perform)
+    end
+
+    self.item:setJobDelta(0.0)
+
+    -- This batch was handed to the server in start(), or when the previous perform
+    -- advanced the queue, and update() has confirmed it landed.
+    local queuedItem = table.remove(self.queueList, 1)
+
+    if self.selectedContainer then
+        getPlayerLoot(self.character:getPlayerNum()):selectButtonForContainer(self.selectedContainer)
+    end
+
+    if queuedItem ~= nil then
+        for _, item in ipairs(queuedItem.items) do
+            self.item = item
+            self:playTransferCompleteSound(item)
+        end
+    end
+
+    forgetBatch(self)
+
+    self:checkQueueList()
+
+    if #self.queueList > 0 then
+        local nextItem = self.queueList[1]
+        self.item = nextItem.items[1]
+        self.action:reset() -- clears forceComplete
+        self.maxTime = ZomboidFixesB42.TRANSFER_MAX_TIME
+        self.action:setTime(self.maxTime)
+        self:resetJobDelta()
+        self:startActionAnim()
+        sendBatch(self, nextItem)
+    else
+        self:playSourceContainerCloseSound()
+        self:playDestContainerCloseSound()
+        self:stopLoopingSound()
+
+        self.action:stopTimedActionAnim()
+        self.action:setLoopedAction(false)
+        self.action:setWaitForFinished(false)
+
+        if self.onCompleteFunc then
+            local args = self.onCompleteArgs
+            self.onCompleteFunc(args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8])
+        end
+
+        ISBaseTimedAction.perform(self)
+        self.started = false
+    end
+
+    if instanceof(self.item, "Radio") then
+        self.character:updateEquippedRadioFreq()
+    end
+
+    ISInventoryPage.renderDirty = true
 end
 
 --- Release the token registry slot if the action is abandoned rather than finished.
@@ -432,8 +576,180 @@ function ISInventoryTransferAction:stop()
             token = self.zfixToken,
         })
     end
-    if self.zfixTimed then forgetBatch(self) end
+    if self.zfixFast or self.zfixTimed then forgetBatch(self) end
     self.zfixTimed = false
     self.zfixDeferred = nil
     return vanillaStop(self)
+end
+
+--[[ Grabbing from the ground -------------------------------------------------
+
+    ISGrabItemAction (42.21) queues world items in batches like a transfer
+    (checkQueueList: same full type, up to 20, and later grabs join the last queued
+    grab action), opens createItemTransaction(nil items, an "object" container whose
+    parent is the batch's first world item) in start and waits for its Done. Under
+    the cheat each batch goes to the server as CMD_TRANSFER from the floor instead
+    (moveFromGround: every item of the batch, by ID and floor hint), and the action
+    waits for the items to arrive in the inventory, as above. vanilla's grab never
+    waits on its own (no setWaitForFinished), so that is set here, and isValid is
+    skipped once started: the server removes each world item before the inventory
+    copy arrives, and vanilla's "is it still on the square" check would stop the
+    action, and the queue behind it, at that moment. Items the server declines that
+    are still on the ground go the vanilla way, one world item per transaction as
+    vanilla does.
+--]]
+
+local vanillaGrab = {
+    new     = ISGrabItemAction.new,
+    isValid = ISGrabItemAction.isValid,
+    start   = ISGrabItemAction.start,
+    update  = ISGrabItemAction.update,
+    perform = ISGrabItemAction.perform,
+    stop    = ISGrabItemAction.stop,
+}
+
+--- Send the world items of one grab batch that are still on the ground.
+local function sendGrabBatch(self, queuedItem)
+    local items = {}
+    self.zfixSentIds = {}
+    for _, worldItem in ipairs((queuedItem and queuedItem.items) or {}) do
+        local item = worldItem:getItem()
+        if item and worldItem:getSquare() then
+            table.insert(items, item)
+            self.zfixSentIds[item:getID()] = true
+        end
+    end
+    sendBatch(self, { items = items })
+end
+
+--- Hand a declined batch to vanilla: a transaction for the first declined item
+-- still on the ground, the rest of the batch after it the vanilla way.
+local function fallBackToVanillaGrab(self)
+    local worldItems = {}
+    for _, item in ipairs(self.zfixFallback) do
+        local worldItem = item:getWorldItem()
+        if worldItem and worldItem:getSquare() then table.insert(worldItems, worldItem) end
+    end
+    self.zfixFallback = nil
+    local queuedItem = self.queueList and self.queueList[1]
+    -- Nothing left on the ground: the rest of the batch is waited for as usual.
+    if #worldItems == 0 or not queuedItem then return end
+    forgetBatch(self)
+    self.zfixFast = false
+    self.useProgressBar = true
+    self.action:setUseProgressBar(true)
+    self.action:setWaitForFinished(false)
+    queuedItem.items = worldItems
+    for _, queued in ipairs(self.queueList) do queued.time = -1 end
+    self.item = worldItems[1]
+    self.sourceContainer = ItemContainer.new("object", self.item:getSquare(), self.item)
+    self.maxTime = -1
+    self.action:setTime(-1)
+    self.transactionId = vanillaCreateItemTransaction(self.character, nil, self.sourceContainer, self.destContainer)
+    print(string.format("[ZomboidFixesB42] The server declined %d item(s) of a quick grab; picking them up the normal way", #worldItems))
+end
+
+function ISGrabItemAction:new(character, item, time)
+    local o = vanillaGrab.new(self, character, item, time)
+    -- A grab that joined an earlier grab action (ignoreAction) is never run itself.
+    if not o.ignoreAction and wantsFastTransfer(character) then
+        local dst = ZomboidFixesB42.encodeContainer(o.destContainer, character)
+        if dst then
+            o.zfixFast = true
+            o.zfixSrc = ZomboidFixesB42.FLOOR
+            o.zfixDst = dst
+            -- Only for TransferResync, if the server declines an item.
+            o.srcContainer = ItemContainer.new("floor", nil, nil)
+            o.useProgressBar = false
+            o.maxTime = ZomboidFixesB42.TRANSFER_MAX_TIME
+            for _, queued in ipairs(o.queueList or {}) do queued.time = o.maxTime end
+        end
+    end
+    return o
+end
+
+function ISGrabItemAction:isValid()
+    if self.zfixFast and self.started then return true end
+    return vanillaGrab.isValid(self)
+end
+
+function ISGrabItemAction:start()
+    if not self.zfixFast then return vanillaGrab.start(self) end
+    -- Vanilla's animation and job text, without its transaction (see
+    -- ISInventoryTransferAction:start for why one must not even be opened).
+    suppressTransaction = true
+    local ok, err = pcall(vanillaGrab.start, self)
+    suppressTransaction = false
+    if not ok then error(err) end
+    self.transactionId = 0
+    self.action:setUseProgressBar(false)
+    self.action:setWaitForFinished(true)
+    self.maxTime = ZomboidFixesB42.TRANSFER_MAX_TIME
+    self.action:setTime(self.maxTime)
+    sendGrabBatch(self, self.queueList and self.queueList[1])
+end
+
+function ISGrabItemAction:update()
+    if not self.zfixFast then return vanillaGrab.update(self) end
+    local item = self.item and self.item:getItem()
+    if item then item:setJobDelta(self.action:getJobDelta()) end
+
+    if self.zfixFallback and not self.zfixCompleted then return fallBackToVanillaGrab(self) end
+
+    if not self.zfixCompleted then
+        local moved = batchMoved(self)
+        if moved or waitedTooLong(self) then
+            if moved and ZomboidFixesB42.clearGhostsOf then
+                ZomboidFixesB42.clearGhostsOf(self.character, self.zfixPending)
+            elseif not moved and ZomboidFixesB42.resyncTransfer then
+                ZomboidFixesB42.resyncTransfer(self.character, self.zfixPending, self.srcContainer, self.destContainer, "lost")
+            end
+            self.zfixCompleted = true
+            self:forceComplete()
+        end
+    end
+end
+
+function ISGrabItemAction:perform()
+    if not self.zfixFast then return vanillaGrab.perform(self) end
+
+    local queuedItem = table.remove(self.queueList, 1)
+    -- Grabs queued after the batch was sent join it (checkQueueList): send them next.
+    if queuedItem then
+        local left = {}
+        for _, worldItem in ipairs(queuedItem.items) do
+            local item = worldItem:getItem()
+            if item and not (self.zfixSentIds and self.zfixSentIds[item:getID()]) then
+                table.insert(left, worldItem)
+            end
+        end
+        if #left > 0 then
+            table.insert(self.queueList, 1, { items = left, time = self.maxTime, type = queuedItem.type })
+        end
+    end
+    forgetBatch(self)
+    self.zfixSentIds = nil
+    self.zfixCompleted = false
+
+    if #self.queueList > 0 then
+        local nextItem = self.queueList[1]
+        self.item = nextItem.items[1]
+        self.action:reset() -- clears forceComplete
+        self.maxTime = ZomboidFixesB42.TRANSFER_MAX_TIME
+        self.action:setTime(self.maxTime)
+        self:resetJobDelta()
+        sendGrabBatch(self, nextItem)
+    else
+        self.action:stopTimedActionAnim()
+        self.action:setLoopedAction(false)
+        self.action:setWaitForFinished(false)
+        ISBaseTimedAction.perform(self)
+        self.started = false
+    end
+    ISInventoryPage.renderDirty = true
+end
+
+function ISGrabItemAction:stop()
+    if self.zfixFast then forgetBatch(self) end
+    return vanillaGrab.stop(self)
 end

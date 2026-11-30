@@ -18,6 +18,10 @@ The single player speed buttons and keys are back in multiplayer. Choosing a spe
 Options: [i]Auto Fast Forward Actions[/i], [i]Auto Fast Forward Delay[/i] (5 seconds by default), [i]Auto Fast Forward Ignored Actions[/i], [i]Auto Fast Forward Finish First Actions[/i]
 Right-click a fast forward button to turn it yellow. While it is yellow, once you have been busy with timed actions (reading, crafting, building...) for the delay, you vote for that speed by yourself, and finishing takes the vote back. The game still only speeds up while everyone is voting, so it runs fast while the whole group is busy. Fishing never votes. Item moves vote only as they start, so a transfer is never sped up half way through. Right-click again to turn auto off. The choice is kept on your computer.
 
+[b]Fast item transfers with Fast Timed Actions (off by default)[/b]
+Option: [i]Fast Item Transfers With Fast Timed Actions[/i]
+Since 42.22 the Fast Timed Actions cheat makes moving items and grabbing them off the ground instant on a server, but each batch (one item, or up to 20 light items of one type) still waits for the server's next update, up to a tenth of a second, before the next one starts, so looting a full crate takes seconds. With this on, the server moves each batch as soon as it hears of it, for anyone with Fast Timed Actions on who is allowed to use it. Transfers still wait for the items to really arrive, so actions queued behind them, like eating out of a bag, keep working, and anything the server cannot move quickly is moved the normal way. On a server running the Java add-on's instant transfers (below), players' games leave this off by themselves, since vanilla's transfers are then just as quick.
+
 [b]Failed item transfers repair themselves[/b]
 Option: [i]Failed Item Transfers Repair Themselves[/i]
 Sometimes the server fails a transfer without telling you. Now the game checks with the server and fixes what you see: items only your game still shows on the floor or in a container are removed, items the server moved but you could not see (until relogging) appear, a transfer the server dropped is tried again, and one that did happen ends instead of hanging for up to 20 seconds.
@@ -572,6 +576,10 @@ On the server or in single player: baby animals caught up the time their pen was
 java.ini: [i]FastForwardAnimEvents[/i], [i]FastForwardItems[/i], [i]FastForwardTransfers[/i]
 The server timed several things in real seconds whatever the game speed: actions that work on animation events (a litre of milk, a page of a book, a sip, a round loaded), items warming, cooling, cooking and drying, and moving items. Multiplayer Fast Forward made up for them in Lua; with these on, the game's own code follows the game speed, also when it changes in the middle of an action, and stays exactly as before at normal speed; food cooking in a stove is updated in small steps, so it never jumps from half cooked to burnt. The matching Lua parts turn themselves off on that server, and players' games use vanilla transfers once the server says so. With the Fast Timed Actions cheat, actions that shrink their events (taking eggs from a hutch) now do all their work instead of stopping partway.
 
+[b]Instant transfers finish at once[/b]
+java.ini: [i]InstantTransfers[/i]
+On the server: with the Fast Timed Actions cheat, transfers and grabs are instant since 42.22, but the server moved each batch only at its next update (ten a second), and the player's game starts the next batch only after hearing back, so every item cost up to a tenth of a second on top of the trip to the server. Each batch now moves as soon as the server hears of it. Players need nothing on their side and get the game's own packets; with Multiplayer Fast Forward on, their games are told and leave the Lua fix Fast Item Transfers With Fast Timed Actions off.
+
 [b]Bags in cars and furniture[/b]
 java.ini: [i]BagContentsSync[/i]
 On the server: what the server put into or took out of a bag lying in a car (a cooler in the trunk, a backpack on a seat) or in a crate reached nobody, so the bag kept showing its old contents. It now reaches the players nearby, also when the game's own code makes the change. The Lua fix Bags In Cars And Furniture Show What The Server Changed turns itself off where this is on.
@@ -607,6 +615,10 @@ On a server, writes a line starting with [ZomboidFixesB42] pop-in to console.txt
 [b]Server profile (testing only, off by default)[/b]
 java.ini: [i]ServerProfile[/i]
 For server admins and hosts (a dedicated server, or the server of a game you host): writes a profile of the server's update loop to Zomboid/zfix-server-profile.out. Every 10 seconds one line: how many updates ran and how long they took (100 ms apart when healthy), packets handled, the time spent loading chunks, updating the world, vehicles, sending chunks to players, backups and player syncs, the time in Lua, the number of players, zombies, vehicles and heating items, and memory. Every minute the Lua handlers (by mod and file) and packet types that cost the most. Any update or packet over 200 ms gets a SPIKE entry with samples of what the server was doing. It changes nothing in the game and costs a little time per Lua call and packet. It does nothing in single player or on a game joined to someone else's server.
+
+[b]Fewer zombie owner checks (server)[/b]
+java.ini: [i]ZombieOwnerChecks[/i]
+Ten times a second the server checks every loaded zombie that no player's game is simulating (the far ones at the edge of the loaded area, usually most of them) for a player close enough to take it over. With thousands of zombies loaded, a horde, that took most of the server's time and slowed everything else down, chunk loading included. Each such zombie is now checked twice a second; zombies near players, chasing someone or being grabbed are checked as before. A far zombie coming into range gets its owner up to half a second later, which cannot be seen at that distance.
 
 [b]Hosted games run the add-on too[/b]
 java.ini: [i]HostedServer[/i]

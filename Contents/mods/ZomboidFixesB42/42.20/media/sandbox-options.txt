@@ -1,5 +1,13 @@
 VERSION = 1,
 
+option ZomboidFixesB42.FastTransfers
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_FastTransfers,
+}
+
 option ZomboidFixesB42.AnimalGenderChange
 {
     type = boolean,

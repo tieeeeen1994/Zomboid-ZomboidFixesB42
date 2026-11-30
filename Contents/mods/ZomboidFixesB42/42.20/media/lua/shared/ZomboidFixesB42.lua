@@ -93,6 +93,7 @@ ZomboidFixesB42 = ZomboidFixesB42 or {}
 ZomboidFixesB42.MODULE = "ZomboidFixesB42"
 
 -- client -> server
+ZomboidFixesB42.CMD_TRANSFER = "instantTransfer"
 ZomboidFixesB42.CMD_ANIMAL_GENDER = "setAnimalGender"
 ZomboidFixesB42.CMD_FORAGE_DEBUG_ICON = "createForageIcon"
 ZomboidFixesB42.CMD_FORAGE_REFRESH_ZONE = "refreshForageZone"
@@ -253,6 +254,12 @@ function ZomboidFixesB42.isZombieNear(player)
     end
     return false
 end
+
+-- How long a Fast Timed Actions transfer (FastTransfers) takes, in the same units as the vanilla
+-- ISInventoryTransferAction maxTime. 1 is what ISInventoryTransferAction:new gives single player under the cheat
+-- (isTimedActionInstant), so no progress bar is seen. In multiplayer it still lasts until the server's move has
+-- arrived; see client/ZomboidFixesB42_Transfer.lua.
+ZomboidFixesB42.TRANSFER_MAX_TIME = 1
 
 --- How long moving one item takes at normal speed, in timed action units (20 ms of
 -- real time on a server). The server's own length, zombie.core.Transaction.getDuration

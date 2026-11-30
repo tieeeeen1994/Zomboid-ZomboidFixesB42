@@ -1,5 +1,7 @@
 {
     "Sandbox_ZomboidFixesB42": "Zomboid Fixes B42.20",
+    "Sandbox_ZomboidFixesB42_FastTransfers": "Fast Item Transfers With Fast Timed Actions",
+    "Sandbox_ZomboidFixesB42_FastTransfers_tooltip": "With the Fast Timed Actions cheat, moving items and grabbing them off the ground is instant on a server since 42.22, but each batch (one item, or up to 20 light items of one type) still waits for the server's next update, up to a tenth of a second, before the next one starts, so looting a crate takes seconds. Tick this so the server moves each batch as soon as it hears of it, for anyone who has Fast Timed Actions switched on and is allowed to use it. Transfers still wait for the item to really arrive, so actions queued behind them, like eating out of a bag, keep working. If the server cannot make a quick transfer, the items are moved the normal way instead.\\nTurns itself off where the server runs the Java add-on's 'Instant transfers finish at once', which does the same for vanilla's own transfers.\\nOff by default.",
 
 
     "Sandbox_ZomboidFixesB42_AnimalCarryAll": "Admins Carry All Animals of a Kind",

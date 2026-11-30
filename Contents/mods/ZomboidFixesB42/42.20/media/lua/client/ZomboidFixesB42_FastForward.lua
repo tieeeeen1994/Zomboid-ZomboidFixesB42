@@ -202,7 +202,8 @@ end
 
 --- Must this action finish before auto fast forward votes (AutoFastForwardFinishFirstActions)?
 local function finishesFirst(action)
-    return listed("AutoFastForwardFinishFirstActions", action)
+    -- A Fast Timed Actions transfer (FastTransfers) is over before a vote would matter.
+    return listed("AutoFastForwardFinishFirstActions", action) and not action.zfixFast
 end
 
 -- Local player index -> { voted, votedAt, heldFor, busySince, idleSince, current,
@@ -350,6 +351,8 @@ local function onServerCommand(module, command, args)
     ZomboidFixesB42.fastForwardSpeed = state.speed
     -- The server's Java add-on times transfers at this speed (FastForwardTransfers): see ZomboidFixesB42_Transfer.lua.
     ZomboidFixesB42.fastForwardJavaTransfers = args.javaTransfers == true
+    -- The server's Java add-on moves Fast Timed Actions transfers at once (InstantTransfers): see ZomboidFixesB42_Transfer.lua.
+    ZomboidFixesB42.serverInstantTransfers = args.javaInstantTransfers == true
     if type(args.votes) == "table" then
         for id, speed in pairs(args.votes) do
             state.votes[tostring(id)] = tonumber(speed) or 1
