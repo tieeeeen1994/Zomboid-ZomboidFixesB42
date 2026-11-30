@@ -1,4 +1,0 @@
-4.2.0 (not uploaded yet)
-- New, off by default: Fast Item Transfers With Fast Timed Actions is back. With Fast Timed Actions, each batch of a transfer or grab waited for the server's next update before the next one could start; with this on the server moves it as soon as it hears of it, so looting a crate takes a moment instead of seconds.
-- Java add-on (server): instant transfers finish at once. With Fast Timed Actions the server now moves each transfer or grab batch as it arrives instead of at its next update. Players need nothing on their side; their games leave the Lua option above off on such a server.
-- Java add-on (server): far zombies no player is simulating look for a nearby player twice a second instead of ten times. With a horde loaded, that check took most of the server's time.
