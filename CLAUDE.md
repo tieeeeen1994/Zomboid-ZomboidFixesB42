@@ -220,7 +220,7 @@ only). `FullBright` (client: `DebugOptions.setBoolean` hands its arguments to `z
 `*_AdminFullBright.lua` calls `getDebugOptions():setBoolean` instead of placing lamps when `javaFixOn("FullBright")` (drawing only: the game's light level stays dark, no help for reading; the user's choice, 2026-11-30);
 pzopt's replaced render classes still read the option). `ZombiePopInLog` (testing, shipped off: the `setCurrent` in
 `NetworkZombieSimulator.parseZombie`'s build branch goes through `zfix.rt.PopIn.created`, one console line per zombie
-built within 25 tiles on a visible square; see "Zombie sync").
+built within 25 tiles on a visible square, plus a `pop-in teleport` line when `NetworkZombieAI.parse` teleports an existing zombie > 3 tiles off; see "Zombie sync").
 `ZombieOwnerChecks` (2026-11-30): `NetworkZombiePacker.updateAuth` (every server update, from `postupdate`) calls
 `NetworkZombieManager.updateAuth(z)` for every loaded zombie; an owned one returns unless 2 s passed
 (`lastChangeOwner`), an ownerless one (`getOwner() == null`, the far ones) always runs the full search over every
@@ -1289,6 +1289,10 @@ Traced 2026-11-28 / 29 for zombies appearing next to players on the server (caus
   the server relays each update it received that tick to the connections within (relevantRange - 2) x 10 tiles
   (`NetworkZombiePacker.getZombieData`), mostly as unreliable packets. No update, no relay: a stalled owner freezes
   its zombies for everyone, and the server never re-assigns for that.
+- An existing remote zombie whose copy is more than 3 tiles from a packet's position (or on another level without
+  stairs) is teleported there in one frame (`NetworkZombieAI.parse` ~269); `IsoZombie.lastRemoteUpdate` = ms since its
+  last packet (per game frame). A client draws a zombie it has only while `TestIfSeen` passes (line of sight or
+  detection range, square light, view cone; `IsoGameCharacter` ~2355), else target alpha 0: a zombie can exist unseen.
 - A client builds a zombie on the first packet naming it (`parseZombie`: needs the square loaded; full alpha at once
   when the square is in view), and removes a remote one after 5 s without an update ("Zombie: removing stale zombie
   5000" in console.txt, the only sync message printed without debug; 538 lines in eight sessions of 2026-11).

@@ -27,6 +27,13 @@ import zfix.Patch;
  * This patch only reports: the setCurrent call in parseZombie's build branch goes through zfix.rt.PopIn.created, which
  * prints one "[ZomboidFixesB42] pop-in ..." line to console.txt for a zombie built within 25 tiles on a square the
  * player sees, with who owns it and whether this client had it before. Client only, off unless switched on.
+ *
+ * TELEPORT (2026-12-01): a session with pop-ins seen by everyone logged no pop-in line, so the zombies already existed
+ * on the client. NetworkZombieAI.parse (every packet for a zombie the client has) teleports it to the packet's position
+ * when the client's copy is more than 3 tiles off (or on another level without stairs): a zombie whose owner's updates
+ * came late jumps in one frame. That teleportTo call goes through zfix.rt.PopIn.teleported, which prints a
+ * "[ZomboidFixesB42] pop-in teleport ..." line for jumps within 25 tiles of the player, with the jump length and
+ * IsoZombie.lastRemoteUpdate (ms since its last packet, game-frame counted, still unreset there).
  */
 public final class ZombiePopInLog {
    private static final ClassDesc ZOMBIE = ClassDesc.ofInternalName("zombie/characters/IsoZombie");
@@ -45,6 +52,25 @@ public final class ZombiePopInLog {
             if (e instanceof InvokeInstruction i && i.owner().asSymbol().equals(ZOMBIE) && i.name().equalsString("setCurrent")) {
                // stack: zombie, square
                b.invokestatic(RUNTIME, "created", MethodTypeDesc.of(ConstantDescs.CD_void, ZOMBIE, SQUARE));
+               return;
+            }
+            b.with(e);
+         }
+      });
+
+   public static final Patch TELEPORT = new Patch(
+      "ZombiePopInLog",
+      "zombie/characters/NetworkZombieAI",
+      "parse", "(Lzombie/network/packets/character/ZombiePacket;)V",
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace NetworkZombieAI
+      Set.of("df1394880b1b4009"),
+      new CodeTransform() {
+         @Override
+         public void accept(CodeBuilder b, CodeElement e) {
+            if (e instanceof InvokeInstruction i && i.name().equalsString("teleportTo")
+               && i.typeSymbol().equals(MethodTypeDesc.of(ConstantDescs.CD_void, ConstantDescs.CD_float, ConstantDescs.CD_float, ConstantDescs.CD_float))) {
+               // stack: zombie, x, y, z
+               b.invokestatic(RUNTIME, "teleported", MethodTypeDesc.of(ConstantDescs.CD_void, ZOMBIE, ConstantDescs.CD_float, ConstantDescs.CD_float, ConstantDescs.CD_float));
                return;
             }
             b.with(e);
