@@ -2473,7 +2473,13 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   waits (`zfixDeferred`, `maxTime` still -1) until the server's broadcast lists the vote (`autoVoteSettled`, at most
   `AUTO_HOLD_MS`), then opens at the new speed; while it waits, only movement keys or a moving vehicle count as moving.
   Corpse transfers (never timed) wait for the whole transfer. Manual votes stay immediate (see the paramount rule in
-  "Time speed and timed actions in multiplayer").
+  "Time speed and timed actions in multiplayer"). The server's zombie stop (`ZomboidFixesB42.isZombieNear`, any living
+  player: clears every vote) needs a clear line (`player:CanSee(zombie)` = `LosUtil.lineClear`, fine on a server)
+  within 4 tiles, or a zombie targeting the player, and skips dragged corpses; until 2026-12-03 distance alone counted,
+  so a zombie unseen behind a base wall kept fast forward from starting, with no message. Vanilla's own stop
+  (`IsoPlayer.updateLOS` ~5852, 42.22.2, runs on the server) is 4 tiles (7 once more than 4 are visible), same floor,
+  zombie seen, not asleep, not ghost mode. The broadcast after a stop carries `stopped` (that player's name, or true
+  for vanilla's drop) and the speed bar shows it for 6 s; the check also runs before speeding up.
 - `shared/ZomboidFixesB42_Jobs.lua` (no option, infrastructure): time-sliced coroutine jobs. `Jobs.Start(name, fn)`
   (replaces a job of that name), `Jobs.Step()` in loops (yields once the tick's budget is spent, checked every 25
   calls), `Jobs.WaitWhile(fn)`, `Jobs.Finish(name)` (runs one to the end now, for a caller that cannot wait),

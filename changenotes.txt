@@ -1,0 +1,4 @@
+4.2.1
+
+- Multiplayer Fast Forward: a zombie standing unseen behind a wall within 4 tiles of any player stopped fast forward for the whole server and cleared every vote, so it sometimes could not be started for no visible reason. A close zombie now only counts when that player has a clear line to it, as in single player; one that is coming for a player still counts unseen. A dragged corpse no longer counts.
+- Multiplayer Fast Forward: when the server stops fast forward or refuses to start it for a zombie, the speed bar says so for a few seconds, with the name of the player the zombie is near.

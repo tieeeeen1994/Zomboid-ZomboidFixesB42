@@ -222,22 +222,25 @@ local function apply(speed)
     end
 end
 
---- Clear every vote and bring the game back to normal speed at once.
-local function stopAll()
+--- Clear every vote and bring the game back to normal speed at once. reason goes to
+-- the clients' speed bars, which otherwise just lose their vote without a word: the
+-- name of the player a zombie is near, or true when vanilla dropped the speed.
+local function stopAll(reason)
     votes = {}
     apply(1)
     local _, state = tally()
+    state.stopped = reason
     broadcast(state)
 end
 
 -- A zombie close to anyone stops fast forward for everyone, as in single player,
 -- where IsoPlayer's line of sight update drops the speed to 1 for a zombie within
--- 4 tiles (7 with a crowd in view).
-local function anyZombieNear()
+-- 4 tiles (7 with a crowd in view). Returns that player's name, or nil.
+local function zombieNearWhom()
     for _, player in ipairs(livingPlayers()) do
-        if ZomboidFixesB42.isZombieNear(player) then return true end
+        if ZomboidFixesB42.isZombieNear(player) then return player:getUsername() end
     end
-    return false
+    return nil
 end
 
 local lastPrune = 0
@@ -258,16 +261,19 @@ local function onTick()
         apply(1)
     end
 
-    if applied > 1 then
-        -- Anything in vanilla that drops the speed back to normal -- IsoPlayer's own
-        -- zombie check also runs on the server -- counts as stopping it for everyone.
-        if anyZombieNear() or getGameTime():getTrueMultiplier() < applied - 0.01 then
-            stopAll()
+    local speed, state = tally()
+    if speed > 1 or applied > 1 then
+        -- Checked before speeding up too, so a refused start says why instead of
+        -- running fast for one update. Anything in vanilla that drops the speed back
+        -- to normal -- IsoPlayer's own zombie check also runs on the server -- counts
+        -- as stopping it for everyone.
+        local who = zombieNearWhom()
+        if who or (applied > 1 and getGameTime():getTrueMultiplier() < applied - 0.01) then
+            stopAll(who or true)
             return
         end
     end
 
-    local speed, state = tally()
     if speed ~= applied then
         apply(speed)
     end

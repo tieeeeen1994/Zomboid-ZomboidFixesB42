@@ -231,6 +231,11 @@ local HUNTING_ZOMBIE = 7
 
 --- Whether a living zombie is close to a player, or closing in on them. Never true
 -- in ghost mode, where zombies ignore the player.
+-- A close zombie only counts with a clear line to it (CanSee = LosUtil.lineClear, walls block, windows do not;
+-- works on a server), as vanilla's own stop does (IsoPlayer.updateLOS ~5852, 42.22.2: within 4 tiles, 7 with a crowd,
+-- same floor, and only for a zombie the player sees). Until 2026-12-03 distance alone counted, so a zombie standing
+-- unseen behind a base wall stopped fast forward for the whole server. One that targets the player still counts
+-- unseen (it is at the door). A corpse being dragged is a live IsoZombie (isReanimatedForGrappleOnly) and never counts.
 function ZomboidFixesB42.isZombieNear(player)
     if player:isGhostMode() then return false end
     local cell = getCell()
@@ -242,9 +247,10 @@ function ZomboidFixesB42.isZombieNear(player)
                 local movers = square:getMovingObjects()
                 for i = 0, movers:size() - 1 do
                     local zombie = movers:get(i)
-                    if instanceof(zombie, "IsoZombie") and not zombie:isDead() then
-                        local distance = player:DistTo(zombie)
-                        if distance <= NEAR_ZOMBIE or zombie:getTarget() == player then
+                    if instanceof(zombie, "IsoZombie") and not zombie:isDead()
+                            and not zombie:isReanimatedForGrappleOnly() then
+                        if zombie:getTarget() == player
+                                or (player:DistTo(zombie) <= NEAR_ZOMBIE and player:CanSee(zombie)) then
                             return true
                         end
                     end

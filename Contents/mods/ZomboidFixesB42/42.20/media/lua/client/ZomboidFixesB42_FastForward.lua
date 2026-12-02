@@ -90,6 +90,9 @@ local state = { speed = 1, total = 0, votes = {} }
 -- whenever fast forward is not running.
 local applied = nil
 local speedBar = nil
+-- Why the server last cleared every vote (state.stopped), shown on the bar: { text, untilMs }.
+local stopNote = nil
+local STOP_NOTE_MS = 6000
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42
@@ -353,6 +356,15 @@ local function onServerCommand(module, command, args)
     ZomboidFixesB42.fastForwardJavaTransfers = args.javaTransfers == true
     -- The server's Java add-on moves Fast Timed Actions transfers at once (InstantTransfers): see ZomboidFixesB42_Transfer.lua.
     ZomboidFixesB42.serverInstantTransfers = args.javaInstantTransfers == true
+    -- The server cleared every vote: say why on the speed bar for a few seconds.
+    if args.stopped then
+        stopNote = {
+            text = type(args.stopped) == "string"
+                and getText("IGUI_ZomboidFixesB42_FastForward_StoppedZombie", args.stopped)
+                or getText("IGUI_ZomboidFixesB42_FastForward_Stopped"),
+            untilMs = getTimestampMs() + STOP_NOTE_MS,
+        }
+    end
     if type(args.votes) == "table" then
         for id, speed in pairs(args.votes) do
             state.votes[tostring(id)] = tonumber(speed) or 1
@@ -443,6 +455,9 @@ function SpeedBar:statusText(hovered, myVote)
     end
     if myVote > 1 then
         return readyText(myVote)
+    end
+    if stopNote and getTimestampMs() < stopNote.untilMs then
+        return stopNote.text
     end
     return nil
 end
