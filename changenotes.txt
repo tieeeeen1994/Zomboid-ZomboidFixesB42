@@ -1,3 +1,7 @@
+4.2.3
+
+- Race Car Tuning: braking hard made the race cars spin. Their brakes are back to the strength of 4.2.1; the extra tire grip from 4.2.2 still helps them stop.
+
 4.2.2
 
 - Race Car Tuning: the race cars grip the road better (their tires grip half again as hard, and they lean less), so they can turn harder at high speed without sliding, and they brake harder. The numbers are now part of the mod instead of a text option, because a server kept the option at the value of its first start and never got better numbers; the "Race Car Tuning: Numbers" option is gone, the on / off switch stays.
