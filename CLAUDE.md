@@ -2613,7 +2613,7 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   road, - 0.3 rain; `updateBulletStats`, every update), set by `updatePartStats` from the tire item (condition, + 0.1
   per installer Mechanics level, max 2.3); `grip N` sets the part's value to that x N on the driver's game, from the
   item each time. 4.2.2 (the user: speeds fine, should steer farther at speed without skidding, weak brakes): grip 1.5,
-  rollInfluence 0.2, brakes 3 (5 spun the cars under braking), steeringClamp kept 0.15 / 0.12 / 0.18; slip itself is native Bullet, not traced. Only shows above
+  rollInfluence 0.2, brakes 5, steeringClamp kept 0.15 / 0.12 / 0.18; slip itself is native Bullet, not traced. Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`

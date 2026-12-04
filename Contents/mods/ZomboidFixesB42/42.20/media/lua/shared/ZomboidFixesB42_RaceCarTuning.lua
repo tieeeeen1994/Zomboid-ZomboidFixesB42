@@ -104,9 +104,8 @@
 
     4.2.2 defaults (the user, 2026-12-05: speeds fine; at high speed they should
     steer farther without skidding; brakes too weak): grip 1.5, rollInfluence 0.4
-    -> 0.2 (less weight leaves the inside wheels), steeringClamp unchanged (0.15 /
-    0.12 / 0.18), brakes kept at 3: 5 made the cars spin when braking (the user,
-    same day), and the grip already lets the tires take more brake before they lock.
+    -> 0.2 (less weight leaves the inside wheels), brakes 3 -> 5, steeringClamp
+    unchanged (0.15 / 0.12 / 0.18).
 --]]
 
 require "ZomboidFixesB42_ScriptFixes"
@@ -116,9 +115,9 @@ local ScriptFixes = ZomboidFixesB42.ScriptFixes
 -- [script full name] = script keys (VehicleScript:Load), plus two multipliers that are not script keys (see
 -- onPlayerUpdate): brakes = on the brake force the car's brake parts give, grip = on its tires' friction.
 local TUNING = {
-    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.15, brakes = 3, grip = 1.5 },
-    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.12, brakes = 3, grip = 1.5 },
-    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.18, brakes = 3, grip = 1.5 },
+    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.15, brakes = 5, grip = 1.5 },
+    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.12, brakes = 5, grip = 1.5 },
+    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.18, brakes = 5, grip = 1.5 },
 }
 
 -- [script full name] = brake / grip multiplier, for this world load.
