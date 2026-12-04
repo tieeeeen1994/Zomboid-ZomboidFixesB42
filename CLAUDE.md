@@ -2609,8 +2609,11 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   `wheelFriction` is overwritten every update by the tire items (`updateBulletStats`) and `steeringIncrement` is
   read by nothing, so neither is used; steering clamp and rate scale on speed / maxSpeed (`VehicleScript.getSteeringClamp`
   = (0.9 - steeringClamp) x (1 - km/h / maxSpeed) + steeringClamp; `CarController.control` steers at 0.06 x (1 - km/h /
-  maxSpeed, min 0.1) a frame). 4.2.2 (the user: speeds fine, too much skid at speed, weak brakes): steeringClamp
-  0.06 / 0.05 / 0.07, rollInfluence 0.2, brakes 5; grip and wheel lock are native Bullet, not traced. Only shows above
+  maxSpeed, min 0.1) a frame). Wheel friction reaching the physics = the tire part's `getWheelFriction()` (x 0.7 off
+  road, - 0.3 rain; `updateBulletStats`, every update), set by `updatePartStats` from the tire item (condition, + 0.1
+  per installer Mechanics level, max 2.3); `grip N` sets the part's value to that x N on the driver's game, from the
+  item each time. 4.2.2 (the user: speeds fine, should steer farther at speed without skidding, weak brakes): grip 1.5,
+  rollInfluence 0.2, brakes 5, steeringClamp kept 0.15 / 0.12 / 0.18; slip itself is native Bullet, not traced. Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`

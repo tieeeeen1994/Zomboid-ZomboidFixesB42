@@ -91,26 +91,38 @@
     force on the driver's game (see onPlayerUpdate below); past the tires' grip the
     wheels lock instead.
 
-    4.2.2 defaults (the user, 2026-12-05: speeds fine, too much skidding at high
-    speed, brakes too weak): steeringClamp 0.15 / 0.12 / 0.18 -> 0.06 / 0.05 / 0.07
-    (RaceCar34 at 160 km/h: 0.23 instead of 0.28 rad, at 200: 0.05 instead of
-    0.12), rollInfluence 0.4 -> 0.2, brakes 3 -> 5.
+    Grip (42.22.2): BaseVehicle.updateBulletStats sends every wheel's friction to
+    the physics each update, = the tire part's getWheelFriction() x 0.7 off road,
+    - 0.3 in rain; updatePartStats sets the part's from its tire item:
+    min(2.3, getNumberByCondition(item friction, condition, 0.2) + 0.1 x installer
+    Mechanics level), where getNumberByCondition(n, c, min) = round(max(min, n x
+    (c + 20 x (100 - c) / 100) / 100), 2 decimals). The script's wheelFriction
+    never reaches the physics. "grip" multiplies the part's value on the driver's
+    game (onPlayerUpdate), worked out from the tire item every time, so it never
+    compounds; the server's copy (what MP saves) stays vanilla. In single player a
+    car keeps the raised value after its driver gets out, until a part changes.
+
+    4.2.2 defaults (the user, 2026-12-05: speeds fine; at high speed they should
+    steer farther without skidding; brakes too weak): grip 1.5, rollInfluence 0.4
+    -> 0.2 (less weight leaves the inside wheels), brakes 3 -> 5, steeringClamp
+    unchanged (0.15 / 0.12 / 0.18).
 --]]
 
 require "ZomboidFixesB42_ScriptFixes"
 
 local ScriptFixes = ZomboidFixesB42.ScriptFixes
 
--- [script full name] = script keys (VehicleScript:Load), plus brakes: a multiplier on the brake force the car's brake
--- parts give (not a script key, see onPlayerUpdate).
+-- [script full name] = script keys (VehicleScript:Load), plus two multipliers that are not script keys (see
+-- onPlayerUpdate): brakes = on the brake force the car's brake parts give, grip = on its tires' friction.
 local TUNING = {
-    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.06, brakes = 5 },
-    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.05, brakes = 5 },
-    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.07, brakes = 5 },
+    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.15, brakes = 5, grip = 1.5 },
+    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.12, brakes = 5, grip = 1.5 },
+    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.18, brakes = 5, grip = 1.5 },
 }
 
--- [script full name] = brake multiplier, for this world load.
+-- [script full name] = brake / grip multiplier, for this world load.
 local brakeMultiplier = {}
+local gripMultiplier = {}
 
 -- [script full name] = true for the scripts given an engineForce this world load.
 local tunedForce = {}
@@ -119,6 +131,7 @@ ScriptFixes.register("RaceCarTuning", "RaceCarTuning",
     function()
         tunedForce = {}
         brakeMultiplier = {}
+        gripMultiplier = {}
         for name, keys in pairs(TUNING) do
             local script = getScriptManager():getVehicle(name)
             if script then
@@ -126,6 +139,8 @@ ScriptFixes.register("RaceCarTuning", "RaceCarTuning",
                 for key, value in pairs(keys) do
                     if key == "brakes" then
                         brakeMultiplier[script:getFullName()] = value
+                    elseif key == "grip" then
+                        gripMultiplier[script:getFullName()] = value
                     else
                         body[#body + 1] = key .. " = " .. tostring(value) .. ","
                     end
@@ -171,16 +186,39 @@ Events.OnSpawnVehicleEnd.Add(onSpawnVehicleEnd)
 -- multiplier, a brake force that is not the one set here last is the parts' new sum: multiply it.
 local brakesSet = {} -- vehicle -> the brake force set here last
 
+--- A tire part's friction as BaseVehicle.updatePartStats sets it (42.22.2).
+local function tireFriction(item, part)
+    local cond = item:getCondition()
+    cond = cond + 20 * (100 - cond) / 100
+    local friction = math.floor(math.max(0.2, item:getWheelFriction() * cond / 100) * 100 + 0.5) / 100
+    return math.min(2.3, friction + 0.1 * part:getMechanicSkillInstaller())
+end
+ZomboidFixesB42.raceCarTireFriction = tireFriction
+
 local function onPlayerUpdate(player)
     local vehicle = player:getVehicle()
     if not vehicle or not vehicle:isDriver(player) then return end
     local script = vehicle:getScript()
-    local multiplier = script and brakeMultiplier[script:getFullName()]
-    if not multiplier or not ScriptFixes.isEnabled("RaceCarTuning") then return end
-    local force = vehicle:getBrakingForce()
-    if force > 0 and force ~= brakesSet[vehicle] then
-        vehicle:setBrakingForce(force * multiplier)
-        brakesSet[vehicle] = vehicle:getBrakingForce()
+    local name = script and script:getFullName()
+    local multiplier = name and brakeMultiplier[name]
+    local grip = name and gripMultiplier[name]
+    if not (multiplier or grip) or not ScriptFixes.isEnabled("RaceCarTuning") then return end
+    if multiplier then
+        local force = vehicle:getBrakingForce()
+        if force > 0 and force ~= brakesSet[vehicle] then
+            vehicle:setBrakingForce(force * multiplier)
+            brakesSet[vehicle] = vehicle:getBrakingForce()
+        end
+    end
+    if grip then
+        for i = 0, vehicle:getPartCount() - 1 do
+            local part = vehicle:getPartByIndex(i)
+            local item = part:getInventoryItem()
+            if item and item:getWheelFriction() > 0 then
+                local friction = tireFriction(item, part) * grip
+                if math.abs(part:getWheelFriction() - friction) > 0.001 then part:setWheelFriction(friction) end
+            end
+        end
     end
 end
 
