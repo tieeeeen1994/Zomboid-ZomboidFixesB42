@@ -3,8 +3,10 @@
 
     Vanilla's three race cars (Base.RaceCar12, RaceCar34, RaceCar58: two liveries
     each) are one template with three skins: mass 800, engineForce 7000, maxSpeed
-    120, the same handling. This gives each its own numbers, from the sandbox text
-    option RaceCarTuningStats, and takes any other vehicle script the same way.
+    120, the same handling. This gives each its own numbers, fixed in TUNING below
+    (until 4.2.2 they came from a sandbox text option, RaceCarTuningStats, whose
+    value each server kept from its first start, so new defaults never reached
+    existing servers).
 
     What the numbers do (42.22.2, zombie/core/physics/CarController, BaseVehicle):
 
@@ -36,7 +38,11 @@
     goes from 0.9 at a standstill down to steeringClamp at maxSpeed, and the turn
     rate shrinks by 1 - speed / maxSpeed, both on the car's own maxSpeed, so a
     higher maxSpeed keeps the wheels turning further at the same speed; a lower
-    steeringClamp takes some of that back (not all: the 0.9 end is fixed).
+    steeringClamp takes some of that back (not all: the 0.9 end is fixed). Traced
+    (42.22.2 VehicleScript.getSteeringClamp): clamp = (0.9 - steeringClamp) x
+    (1 - km/h / maxSpeed) + steeringClamp, and CarController.control moves the
+    wheels towards the key at 0.06 x (1 - km/h / maxSpeed, at least 0.1) a frame.
+    Grip and wheel lock are in the native Bullet vehicle (not traced).
     rollInfluence (stock 0.7) is how much cornering force rolls the body; less
     keeps the inside wheels loaded. Heavier also means a little lower top speed if
     the physics damps speed (native code, not traced).
@@ -85,107 +91,52 @@
     force on the driver's game (see onPlayerUpdate below); past the tires' grip the
     wheels lock instead.
 
-    The text: entries separated by ";" (a "," works too), each a script name
-    (module Base when none is given) followed by key value pairs, all separated by
-    spaces: "RaceCar12 maxSpeed 150 engineForce 8500; RaceCar34 ...". Unknown
-    scripts, keys outside KEYS and CAR_KEYS and values that are not numbers are
-    skipped and named in the log.
+    4.2.2 defaults (the user, 2026-12-05: speeds fine, too much skidding at high
+    speed, brakes too weak): steeringClamp 0.15 / 0.12 / 0.18 -> 0.06 / 0.05 / 0.07
+    (RaceCar34 at 160 km/h: 0.23 instead of 0.28 rad, at 200: 0.05 instead of
+    0.12), rollInfluence 0.4 -> 0.2, brakes 3 -> 5.
 --]]
 
 require "ZomboidFixesB42_ScriptFixes"
 
 local ScriptFixes = ZomboidFixesB42.ScriptFixes
 
--- Used when the option is missing (a client newer than its server).
-local DEFAULT = "RaceCar12 maxSpeed 180 engineForce 8500 mass 1050 rollInfluence 0.4 steeringClamp 0.15 brakes 3;"
-    .. " RaceCar34 maxSpeed 200 engineForce 9000 mass 1150 rollInfluence 0.4 steeringClamp 0.12 brakes 3;"
-    .. " RaceCar58 maxSpeed 165 engineForce 10500 mass 1150 rollInfluence 0.4 steeringClamp 0.18 brakes 3"
-
--- Settings that are not script keys: brakes = a multiplier on the brake force the car's brake parts give.
-local CAR_KEYS = {
-    brakes = { 1, 10 },
+-- [script full name] = script keys (VehicleScript:Load), plus brakes: a multiplier on the brake force the car's brake
+-- parts give (not a script key, see onPlayerUpdate).
+local TUNING = {
+    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.06, brakes = 5 },
+    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.05, brakes = 5 },
+    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.07, brakes = 5 },
 }
 
 -- [script full name] = brake multiplier, for this world load.
 local brakeMultiplier = {}
 
--- Script keys that may be set, with the range each value is held to.
-local KEYS = {
-    maxSpeed = { 10, 200 },
-    engineForce = { 100, 50000 },
-    mass = { 100, 10000 },
-    engineLoudness = { 0, 1000 },
-    engineQuality = { 0, 100 },
-    rollInfluence = { 0, 5 },
-    steeringClamp = { 0.01, 2 },
-    suspensionStiffness = { 1, 500 },
-    suspensionCompression = { 0, 50 },
-    suspensionDamping = { 0, 50 },
-    suspensionRestLength = { 0.01, 5 },
-    maxSuspensionTravelCm = { 0, 500 },
-    stoppingMovementForce = { 0, 100 },
-    offRoadEfficiency = { 0, 10 },
-}
-
 -- [script full name] = true for the scripts given an engineForce this world load.
 local tunedForce = {}
-
---- "RaceCar12 maxSpeed 150; ..." -> { { name = "Base.RaceCar12", keys = { { "maxSpeed", 150 }, ... } }, ... }
-local function parse(text)
-    local list = {}
-    for entry in string.gmatch(text or "", "[^;,]+") do
-        local words = {}
-        for word in string.gmatch(entry, "%S+") do words[#words + 1] = word end
-        if #words > 0 then
-            local name = words[1]
-            if not string.find(name, "%.") then name = "Base." .. name end
-            local keys = {}
-            for i = 2, #words, 2 do
-                local key, value = words[i], tonumber(words[i + 1])
-                local range = KEYS[key] or CAR_KEYS[key]
-                if range and value then
-                    keys[#keys + 1] = { key, math.max(range[1], math.min(range[2], value)) }
-                else
-                    ScriptFixes.log("race car tuning: skipped \"" .. tostring(key) .. " " .. tostring(words[i + 1])
-                        .. "\" for " .. name)
-                end
-            end
-            if #keys > 0 then list[#list + 1] = { name = name, keys = keys } end
-        end
-    end
-    return list
-end
-ZomboidFixesB42.parseRaceCarTuning = parse
-
-local function statsText()
-    local vars = SandboxVars and SandboxVars.ZomboidFixesB42
-    local text = vars and vars.RaceCarTuningStats
-    if type(text) ~= "string" or text == "" then return DEFAULT end
-    return text
-end
 
 ScriptFixes.register("RaceCarTuning", "RaceCarTuning",
     function()
         tunedForce = {}
         brakeMultiplier = {}
-        for _, entry in ipairs(parse(statsText())) do
-            local script = getScriptManager():getVehicle(entry.name)
+        for name, keys in pairs(TUNING) do
+            local script = getScriptManager():getVehicle(name)
             if script then
                 local body = {}
-                for _, kv in ipairs(entry.keys) do
-                    if kv[1] == "brakes" then
-                        brakeMultiplier[script:getFullName()] = kv[2]
+                for key, value in pairs(keys) do
+                    if key == "brakes" then
+                        brakeMultiplier[script:getFullName()] = value
                     else
-                        body[#body + 1] = kv[1] .. " = " .. tostring(kv[2]) .. ","
+                        body[#body + 1] = key .. " = " .. tostring(value) .. ","
                     end
-                    if kv[1] == "engineForce" then tunedForce[script:getFullName()] = true end
+                    if key == "engineForce" then tunedForce[script:getFullName()] = true end
                 end
                 script:Load(script:getName(), "vehicle " .. script:getName() .. " { " .. table.concat(body, " ") .. " }")
                 -- the physics engine's copy (mass, roll, suspension) was taken at script load; a server has none
                 if not isServer() then script:toBullet() end
-                ScriptFixes.log("race car tuning: " .. entry.name .. " " .. table.concat(body, " "))
+                ScriptFixes.log("race car tuning: " .. name .. " " .. table.concat(body, " "))
             else
-                ScriptFixes.log("race car tuning: no vehicle script " .. entry.name)
+                ScriptFixes.log("race car tuning: no vehicle script " .. name)
             end
         end
     end)
@@ -197,8 +148,8 @@ end
 ZomboidFixesB42.raceCarPowerFor = powerFor
 
 -- A car keeps the engine power it spawned with: as a tuned car enters the world, set its power to what vanilla's
--- spawn formula gives for its engine quality and the tuned force, up or down (a lower force in the option slows cars
--- an earlier text had raised).
+-- spawn formula gives for its engine quality and the tuned force, up or down (a lower force slows cars an earlier
+-- version had raised).
 local function onSpawnVehicleEnd(vehicle)
     if isClient() or not vehicle or not ScriptFixes.isEnabled("RaceCarTuning") then return end
     local script = vehicle:getScript()

@@ -2591,10 +2591,11 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   `ZomboidFixesB42_Storm`, and in `OnClimateTick` replaces the storm stage's clouds (count, radius, strength,
   ratio, centred on a player) and retargets the wind overrides; it is "ours" while the running period's first stage
   start equals the saved `startHour`.
-- `shared/*_RaceCarTuning.lua` (options `RaceCarTuning`, off by default, beta, and the text `RaceCarTuningStats`;
-  drafted 2026-11-29, checked in lupa, not played): at OnLoadMapZones through ScriptFixes each listed vehicle script
-  gets `VehicleScript:Load(name, "vehicle X { key = v, }")` for whitelisted numeric keys (maxSpeed, engineForce, mass,
-  steeringClamp, rollInfluence, suspension...; text = `Name key value key value; ...`, module Base when none). On the
+- `shared/*_RaceCarTuning.lua` (option `RaceCarTuning`, off by default, beta;
+  drafted 2026-11-29, checked in lupa, not played): at OnLoadMapZones through ScriptFixes each script in the file's
+  static `TUNING` table gets `VehicleScript:Load(name, "vehicle X { key = v, }")`. Until 4.2.2 the numbers were the
+  sandbox text `RaceCarTuningStats`; dropped (the user, 2026-12-05) because a server keeps a string option's value
+  from its first start, so new defaults never reached it. On the
   server / SP `OnSpawnVehicleEnd` sets a tuned car's saved engine power to vanilla's spawn formula for the new
   force, up or down (until 2026-11-29 only up) + `transmitEngine`; the script goes to the physics with
   `toBullet()` on clients / SP. `brakes N` (not a script key) multiplies the brake parts' sum on the driver's game
@@ -2606,7 +2607,10 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   (pull x (1 - km/h / 200), and fades from maxSpeed to +20). Understeer on the first build was mostly the stock roll
   (no `toBullet`); steering lock at a given speed is already above stock's. Script
   `wheelFriction` is overwritten every update by the tire items (`updateBulletStats`) and `steeringIncrement` is
-  read by nothing, so neither is offered; steering clamp and rate scale on speed / maxSpeed. Only shows above
+  read by nothing, so neither is used; steering clamp and rate scale on speed / maxSpeed (`VehicleScript.getSteeringClamp`
+  = (0.9 - steeringClamp) x (1 - km/h / maxSpeed) + steeringClamp; `CarController.control` steers at 0.06 x (1 - km/h /
+  maxSpeed, min 0.1) a frame). 4.2.2 (the user: speeds fine, too much skid at speed, weak brakes): steeringClamp
+  0.06 / 0.05 / 0.07, rollInfluence 0.2, brakes 5; grip and wheel lock are native Bullet, not traced. Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`

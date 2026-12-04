@@ -1,4 +1,5 @@
 4.2.2
 
+- Race Car Tuning: the race cars hold the road better at high speed (less body roll, the wheels turn less the faster they go) and brake harder. The numbers are now part of the mod instead of a text option, because a server kept the option at the value of its first start and never got better numbers; the "Race Car Tuning: Numbers" option is gone, the on / off switch stays.
 - Java add-on, Zombie pop-in log (testing only, off by default): a server (dedicated or hosted) with it on now logs when a zombie first reaches a player close by, whose game simulates it and how long since that game last sent it, and every 10 seconds which zombies near a player the simulating game has stopped sending. This is to find out why zombies appear next to players when another player comes into the area.
 - Java add-on, Zombie pop-in log: the "pop-in teleport" line said every jump was out of view, and the "first" mark could be wrong after a long session. Both fixed.

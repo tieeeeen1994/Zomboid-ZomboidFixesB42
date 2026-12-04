@@ -526,14 +526,6 @@ option ZomboidFixesB42.RaceCarTuning
     translation = ZomboidFixesB42_RaceCarTuning,
 }
 
-option ZomboidFixesB42.RaceCarTuningStats
-{
-    type = string,
-    default = RaceCar12 maxSpeed 180 engineForce 8500 mass 1050 rollInfluence 0.4 steeringClamp 0.15 brakes 3; RaceCar34 maxSpeed 200 engineForce 9000 mass 1150 rollInfluence 0.4 steeringClamp 0.12 brakes 3; RaceCar58 maxSpeed 165 engineForce 10500 mass 1150 rollInfluence 0.4 steeringClamp 0.18 brakes 3,
-    page = ZomboidFixesB42,
-    translation = ZomboidFixesB42_RaceCarTuningStats,
-}
-
 option ZomboidFixesB42.MilkingContainers
 {
     type = boolean,
