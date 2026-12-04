@@ -145,7 +145,7 @@ A few fixes cannot be made in Lua, so they come as a small Java add-on that ship
 - On the server, zombies no player is simulating (the far ones) look for a nearby player twice a second instead of ten times: with a horde loaded that check took most of the server's time.
 - Hosted games (Host on the main menu) run the add-on on their server too: the game started that server without it, so none of the server-side fixes ran in a hosted game.
 - For server admins and hosts, off by default: a server profile (`Zomboid/zfix-server-profile.out`) showing how long the server's updates take, where the time goes (world, Lua by mod and file, packets, chunks, saves) and what it was doing during each lag spike.
-- For testing, off by default: a log line for every zombie that first shows up close to you on a tile you can see, to find out why zombies appear next to players on a server.
+- For testing, off by default: log lines, on players' games and on the server, for every zombie that first shows up close to a player or that a player cannot see because the game simulating it sends nothing, to find out why zombies appear next to players on a server.
 
 **Requirements**
 

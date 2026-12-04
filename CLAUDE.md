@@ -220,7 +220,11 @@ only). `FullBright` (client: `DebugOptions.setBoolean` hands its arguments to `z
 `*_AdminFullBright.lua` calls `getDebugOptions():setBoolean` instead of placing lamps when `javaFixOn("FullBright")` (drawing only: the game's light level stays dark, no help for reading; the user's choice, 2026-11-30);
 pzopt's replaced render classes still read the option). `ZombiePopInLog` (testing, shipped off: the `setCurrent` in
 `NetworkZombieSimulator.parseZombie`'s build branch goes through `zfix.rt.PopIn.created`, one console line per zombie
-built within 25 tiles on a visible square, plus a `pop-in teleport` line when `NetworkZombieAI.parse` teleports an existing zombie > 3 tiles off; see "Zombie sync").
+built within 25 tiles on a visible square, plus a `pop-in teleport` line when `NetworkZombieAI.parse` teleports an existing zombie > 3 tiles off;
+since 4.2.2 also on the server (`zfix.rt.PopInServer`): `NetworkZombiePacker.send`'s `getZombieData` call logs `pop-in relay`
+(first relay of a zombie to a player within 25 tiles, or the first after 5 s) and, every 10 s, `pop-in silent` (zombies
+within 25 tiles of a player whose owner sent nothing for 5 s); `parseZombie`'s `lastRemoteUpdate = 0` records each owner
+update's time; see "Zombie sync").
 `ZombieOwnerChecks` (2026-11-30): `NetworkZombiePacker.updateAuth` (every server update, from `postupdate`) calls
 `NetworkZombieManager.updateAuth(z)` for every loaded zombie; an owned one returns unless 2 s passed
 (`lastChangeOwner`), an ownerless one (`getOwner() == null`, the far ones) always runs the full search over every
@@ -1276,7 +1280,7 @@ forces god mode / invisible / noclip / admin tag / hear all from the flags byte 
 
 ### Zombie sync (42.22)
 
-Traced 2026-11-28 / 29 for zombies appearing next to players on the server (cause not settled; `ZombiePopInLog`).
+Traced 2026-11-28 / 29 and 2026-12-05 for zombies appearing next to players on the server (cause not settled; `ZombiePopInLog`).
 - Range: `receivePlayerConnect` clamps the client's chunk grid width to 12..20 (`range`); `relevantRange` = range / 2
   + 2 chunks. The population manager makes zombies real inside each player's range x range chunks (`LoadedAreas`).
 - Owner (`NetworkZombieManager.updateAuth`, every server tick, at most one change per zombie per 2 s unless it has
@@ -1296,6 +1300,19 @@ Traced 2026-11-28 / 29 for zombies appearing next to players on the server (caus
 - A client builds a zombie on the first packet naming it (`parseZombie`: needs the square loaded; full alpha at once
   when the square is in view), and removes a remote one after 5 s without an update ("Zombie: removing stale zombie
   5000" in console.txt, the only sync message printed without debug; 538 lines in eight sessions of 2026-11).
+- `lastRemoteUpdate` is a **short** (wraps at 32767) counted 1000 / lockFPS per frame; the server zeroes it on every owner
+  packet too (`NetworkZombiePacker.parseZombie`). `lastChangeOwner` is set only when the owner really changes
+  (`moveZombie`). An owner sends only zombies its client has built (`NetworkZombieSimulator.send`:
+  `GameClient.getZombie(id) != null`), and a client builds one only on a loaded square, while the target rule hands a
+  zombie to the target's client whenever that player is within (relevantRange - 2) x 8 tiles per axis
+  (`IsoPlayer.getRelevantAndDistance`), ahead of a nearer player. `getZombieData` relays nothing for an ownerless zombie.
+- Client logs of 2026-12-01 to 12-04 (`ZombiePopInLog`, three sessions): 1,322 `pop-in teleport` lines, jumps 3-5 tiles
+  with the gap about one frame (packets on time, the copy drifted: jitter, not pop-in); 117 zombies built in view, in
+  clusters of consecutive IDs (up to ~50 at once on one tile), nearly all `owner=other` and new to the client; none had
+  been removed as stale before. The user saw them appear as another player came into the area. Fits (not proven) a
+  zombie owned by a player's client that has not built it, so never sent or relayed until that player comes close;
+  4.2.2's server lines (`pop-in silent` before, `pop-in relay` with `ownerGap` / `ownedFor` / `target=...(owner)` at the
+  pop-in) settle it.
 - `ZombieCountOptimiser` (sandbox `ZombieConfig.ZombiesCountBeforeDelete`, default 300): above that many zombies sent
   to one connection, deletes target-less outdoor zombies farther than (relevantRange - 2) x 10 tiles from every
   player. Indoor zombies are added when a server cell (8 x 8 chunks) loads (`ServerMap.ServerCell`), not when a room

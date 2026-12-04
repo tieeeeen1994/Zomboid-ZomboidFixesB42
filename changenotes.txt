@@ -1,0 +1,4 @@
+4.2.2
+
+- Java add-on, Zombie pop-in log (testing only, off by default): a server (dedicated or hosted) with it on now logs when a zombie first reaches a player close by, whose game simulates it and how long since that game last sent it, and every 10 seconds which zombies near a player the simulating game has stopped sending. This is to find out why zombies appear next to players when another player comes into the area.
+- Java add-on, Zombie pop-in log: the "pop-in teleport" line said every jump was out of view, and the "first" mark could be wrong after a long session. Both fixed.

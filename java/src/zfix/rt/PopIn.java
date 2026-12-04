@@ -1,10 +1,10 @@
 package zfix.rt;
 
-import java.util.HashMap;
 import zombie.characters.IsoPlayer;
 import zombie.characters.IsoZombie;
 import zombie.iso.IsoGridSquare;
 import zombie.iso.IsoUtils;
+import zombie.iso.IsoWorld;
 import zombie.popman.NetworkZombieSimulator;
 
 /**
@@ -14,8 +14,8 @@ import zombie.popman.NetworkZombieSimulator;
 public final class PopIn {
    /** Tiles: farther than this is the edge of the loaded area, not "next to us". */
    private static final float NEAR = 25.0F;
-   /** When this client last built each zombie ID (ms). */
-   private static final HashMap<Short, Long> built = new HashMap<>();
+   /** When this client last built each zombie ID (ms, 0 = never); online IDs are shorts, so this covers them all. */
+   private static final long[] built = new long[65536];
 
    private PopIn() {
    }
@@ -45,7 +45,8 @@ public final class PopIn {
    }
 
    private static void logTeleport(IsoZombie zombie, float fromX, float fromY, float fromZ, boolean shown) {
-      IsoGridSquare square = zombie.getCurrentSquare();
+      // NetworkZombieAI.parse clears the current square before teleportTo, which sets none for a zombie: look it up
+      IsoGridSquare square = IsoWorld.instance.currentCell.getGridSquare((int)Math.floor(zombie.getX()), (int)Math.floor(zombie.getY()), (int)Math.floor(zombie.getZ()));
       for (int i = 0; i < IsoPlayer.numPlayers; i++) {
          IsoPlayer player = IsoPlayer.players[i];
          if (player == null || player.isDead()) {
@@ -55,7 +56,8 @@ public final class PopIn {
          if (distance > NEAR) {
             continue;
          }
-         // gap: ms since this zombie's last packet (IsoZombie.lastRemoteUpdate, counted per game frame); 200 = on time
+         // gap: IsoZombie.lastRemoteUpdate, 1000 / lockFPS per game frame since its last packet (not real ms: below the
+         // frame lock it runs slow); about one frame = the packets arrive, the copy drifted
          System.out.println("[ZomboidFixesB42] pop-in teleport id=" + zombie.onlineId + " dist=" + Math.round(distance)
             + " jump=" + Math.round(IsoUtils.DistanceTo(fromX, fromY, zombie.getX(), zombie.getY()))
             + (Math.floor(fromZ) != Math.floor(zombie.getZ()) ? " levels=" + (int)Math.floor(fromZ) + "->" + (int)Math.floor(zombie.getZ()) : "")
@@ -68,10 +70,8 @@ public final class PopIn {
 
    private static void log(IsoZombie zombie, IsoGridSquare square) {
       long now = System.currentTimeMillis();
-      if (built.size() > 8192) {
-         built.clear();
-      }
-      Long before = built.put(zombie.onlineId, now);
+      long before = built[zombie.onlineId & 0xFFFF];
+      built[zombie.onlineId & 0xFFFF] = now;
       for (int i = 0; i < IsoPlayer.numPlayers; i++) {
          IsoPlayer player = IsoPlayer.players[i];
          if (player == null || player.isDead() || square == null || !square.isCanSee(i)) {
@@ -86,7 +86,7 @@ public final class PopIn {
          // again: this client had it before and dropped it (no update for 5 s, or its chunk unloaded).
          boolean mine = NetworkZombieSimulator.getInstance().isZombieSimulated(zombie.onlineId);
          System.out.println("[ZomboidFixesB42] pop-in id=" + zombie.onlineId + " dist=" + Math.round(distance) + " level=" + square.getZ()
-            + " owner=" + (mine ? "mine" : "other") + (before == null ? " first" : " again after " + (now - before) / 1000L + "s")
+            + " owner=" + (mine ? "mine" : "other") + (before == 0L ? " first" : " again after " + (now - before) / 1000L + "s")
             + (square.getRoom() != null ? " indoors" : " outdoors") + " at " + square.getX() + "," + square.getY());
          return;
       }

@@ -75,7 +75,7 @@ public final class Agent {
       GhostFloorItems.SET, GhostFloorItems.WRITE, GhostFloorItems.PARSE, GhostFloorItems.PROCESS,
       ItemSyncReach.PATCH,
       FullBright.SWITCH, FullBright.VALUE,
-      ZombiePopInLog.PATCH, ZombiePopInLog.TELEPORT,
+      ZombiePopInLog.PATCH, ZombiePopInLog.TELEPORT, ZombiePopInLog.RELAY, ZombiePopInLog.OWNER,
       ServerProfile.PACKETS, ServerProfile.MAP_IN, ServerProfile.WORLD, ServerProfile.CELL, ServerProfile.VEHICLES,
       ServerProfile.MAP_OUT, ServerProfile.DOWNLOADS, ServerProfile.BACKUP, ServerProfile.PLAYER_SYNC, ServerProfile.FRAME_END,
       ServerProfile.LUA, HostedServer.PATCH, ZombieOwnerChecks.PATCH, InstantTransfers.PATCH };

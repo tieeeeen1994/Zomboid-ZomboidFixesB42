@@ -610,7 +610,7 @@ The Full Bright admin power lights rooms with a grid of invisible lamps, which l
 
 [b]Zombie pop-in log (testing only, off by default)[/b]
 java.ini: [i]ZombiePopInLog[/i]
-On a server, writes a line starting with [ZomboidFixesB42] pop-in to console.txt for every zombie your game first hears of while it stands within 25 tiles on a tile you can see: how far, whose game was simulating it, and whether your game had it before. It changes nothing in the game; it is for finding out why zombies appear next to players.
+On a player's game in multiplayer, writes a line starting with [ZomboidFixesB42] pop-in to console.txt for every zombie that game first hears of while it stands within 25 tiles on a tile the player can see (how far, whose game was simulating it, whether it had it before), and a "pop-in teleport" line when a zombie close by jumps more than 3 tiles because the game's copy drifted from its owner's. On a server (a dedicated one, or a game you host), writes to its console a "pop-in relay" line when a zombie first reaches a player within 25 tiles (whose game simulates it, how far that player is, whom it chases, how long since that game last sent it) and, every 10 seconds, a "pop-in silent" line for each zombie within 25 tiles of a player whose simulating game has sent nothing about it for 5 seconds or more, so that player cannot see it. It changes nothing in the game; it is for finding out why zombies appear next to players.
 
 [b]Server profile (testing only, off by default)[/b]
 java.ini: [i]ServerProfile[/i]

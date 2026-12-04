@@ -26,6 +26,13 @@ game).
       zombies already existed on the client. Since then the log also prints `pop-in teleport` lines (NetworkZombieAI
       .parse moving a zombie > 3 tiles off in one frame): `gap` well above 200 ms = the owner's updates came late;
       `was-hidden` + small jump = vanilla's sight / light test, not sync. Next session: grep both.
+      2026-12-05: three sessions read (findings in CLAUDE.md "Zombie sync"): teleports are 3-5 tile drift with packets
+      on time; the pop-ins are clusters of another player's zombies new to the client. 4.2.2 adds server lines. Next:
+      `ZombiePopInLog=true` in the server's `/opt/pzserver/ZomboidFixesB42/java.ini`, restart, play together, then
+      `grep "pop-in" server-console.txt`: `pop-in silent ... never-sent` / a `pop-in relay` with a long `ownerGap` or
+      `first` and `ownedFor` of many seconds, `target=<owner>(owner)` = the target rule gave it to a client that never
+      built it (fix: keep the target rule within the owner client's loaded area, or hand over a silent zombie);
+      `ownedFor=0s` = just made real / handed over (look at the population manager instead).
 - [ ] 42.22 pen catch-up gap without the Java add-on: an animal the worker puts back after its zone's `doMeta` stays
       frozen (`fromMeta`) until the next away and return (~7% of returns in the lupa port). BabyAnimalCatchUp rescues
       babies only; the Java `AnimalPenCatchUp` fixes it for every animal on servers that run the add-on.
