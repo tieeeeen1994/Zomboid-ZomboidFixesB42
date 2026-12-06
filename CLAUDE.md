@@ -452,7 +452,9 @@ or methods exist.
   no Lua path reaches it; `AntiCheat.isEnabled` reads the option live (`getServerOptions():getOptionByName(...)`
   `:setValue(4)`). So Sewers Under Every Town's climb up a ladder (client `setZ` one level up) is bounced back into
   the sewer unless `AntiCheatNoClip` is disabled; a fix holding the option off per climb was dropped (2026-10-05) in
-  favour of disabling it. Speed is skipped for teleport-capable roles. `AntiCheatSpeed` (42.22) compares
+  favour of disabling it. 42.22's climbable map ladders (`ClimbState`) get the same bounce: `checkUnreachablePath` still
+  knows no ladder (re-traced 2026-12-05, after the option was set back to 3 and ladders on Raven Creek dropped the
+  admin back down, silently). Speed is skipped for teleport-capable roles. `AntiCheatSpeed` (42.22) compares
   `NetworkCharacterAI.SpeedChecker` speed, which is **tiles per second** (distance x 1000 / ms, sampled at most once a
   second), with 20 on foot and with the `SpeedLimit` number in a vehicle, so a vehicle's real limit is 3.6 x
   SpeedLimit km/h.
@@ -933,6 +935,15 @@ chassis shape): call `script:toBullet()` after `Load` on clients / SP. Mass alon
 compression come every update from the installed suspension parts (by condition, `updateBulletStatsWheel`).
 `mechanicType` 3 = the `…3` performance-grade part items
 (race cars, Cossette, Mercia Lang, Dash Elite, Primani, police Dash Elites, their wrecks).
+**Every car is rear-wheel drive and brakes with its rear wheels only** (traced 2026-12-06 in PZBullet64.dll 42.22.2:
+`Java_zombie_core_physics_Bullet_controlVehicle` -> the vehicle's control at 0x1800126b0; capstone + pefile from pip
+read it): a wheel with script `front = true` gets steering and only `setBrake(stoppingMovementForce` while coasting +
+flat-tire drag), every other wheel `applyEngineForce(engineForce)` and `setBrake(brakingForce + the same)`. Bullet's
+raycast vehicle scales a wheel's side grip down with its forward impulse past the tire's grip (`m_skidInfo`), so more
+brake force locks the unloaded rears and spins the car. Extra stopping without yaw: `vehicle:addImpulse(Vector3f,
+relPos)` (public; each client update = `applyCentralForceToVehicle` + torque relPos x impulse, so relPos 0 = none;
+a second, bigger call before the update cancels both). `WorldSimulation` steps 0.01 s fixed (`stepSimulation(0.01, 0,
+0)` each, Bullet clears forces after each), so a once-a-frame force acts for 0.01 s: scale by frame time / 0.01.
 
 ### Where a vehicle wears down (42.21)
 
@@ -1165,7 +1176,7 @@ Wear) are defs with an id, sandbox option and capability; state per username in 
 `triggerEvent("OnServerCommand", ...)`. A new one = `ServerPowers.define` in its shared file,
 `ServerPowers.addOption` in a client file (any name: `*_AdminHotbarActions.lua` wraps `ISAdminPowerUI.AddOption`, so
 powers added after it load become hotbar toggles too),
-`ServerPowers.activePlayers` / `isOn` on the server. Users: God Vehicle, No Wear, Endless Supplies.
+`ServerPowers.activePlayers` / `isOn` on the server. Users: God Vehicle, No Wear, Endless Supplies, Endless Liquids (`FluidContainer.adjustAmount(capacity)`: scales the mix, no-op when empty), Fast Reload (wraps `ISReloadWeaponAction.setReloadSpeed`: ReloadSpeed x 4, read by client anims, server events and Gunworks).
 The corner cheat list (`WaterMarkUI:render`) only lists `CheatType` flags (every vanilla Admin Powers option sets one),
 so `client/*_AdminPowersWatermark.lua` draws a line per server power that is on above the highest line drawn (it
 notes it through the panel's `drawTextRight`); Full Bright's own wrapper inside it renames Always Day, and both put
@@ -1349,6 +1360,13 @@ Traced 2026-10-08 while reviewing Animals Attack Zombies (`~/Zomboid/Workshop/An
   `maxMilkActual`. Hutch contents: `getAnimal(i)` (roosts 0 .. `getMaxAnimals() - 1`), `getAnimalInNestBox(i)`
   (0 .. `getMaxNestBox()`); every square of a hutch has an `IsoHutch` whose `getHutch()` is the master;
   `zone:getHutchsConnected()`.
+- Invincible animals (42.22.2, traced 2026-12-06): `setIsInvincible` (debug Make Invincible) makes `setHealth` refuse
+  lower values; every health loss goes through it (hits, loose meta predator = `hitConsequences(666)`, vehicles,
+  hunger / thirst, `IsoHutch.updateAnimalHealthInside`), slaughter too (`ISKillAnimal:kill` = `setHealth(0)`).
+  Not saved, not in AnimalPacket; babies inherit it. Bugs: `changeStress` drops every **decrease** while set (never
+  calms; vanilla calm decay is multiplier / 5500 an update, held 3000), and `IsoHutch.killAnimal` (predator through an
+  open hutch door, for any animal with `getHutch()`, loose too; debug kill in hutch) adds a corpse whatever
+  `setHealth` did, so an invincible animal lives on beside its corpse (an Invulnerable Animals power was built on this and dropped, 2026-12-06).
 - Animal voices: `playBreedSound(id)` (missing id = silent) → `AnimalSoundState.start` → the emitter (nothing on a
   server) plus, with sandbox `AnimalSoundAttractZombies` (default off), a world sound of the definition's
   `idleSoundRadius/Volume` (cattle 50/30), which every MP client playing it sends to the server.
@@ -2613,7 +2631,9 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   road, - 0.3 rain; `updateBulletStats`, every update), set by `updatePartStats` from the tire item (condition, + 0.1
   per installer Mechanics level, max 2.3); `grip N` sets the part's value to that x N on the driver's game, from the
   item each time. 4.2.2 (the user: speeds fine, should steer farther at speed without skidding, weak brakes): grip 1.5,
-  rollInfluence 0.2, brakes 5, steeringClamp kept 0.15 / 0.12 / 0.18; slip itself is native Bullet, not traced. Only shows above
+  rollInfluence 0.2, brakes 5, steeringClamp kept 0.15 / 0.12 / 0.18. x 5 spun the cars (brakes are rear-only, see
+  "Vehicle top speed"); 4.2.3: brake parts x 1, `brakeAssist 0.8` g as a central force while `isBraking()`,
+  `grip 1.5` front / `gripRear 1.8` (rears carry engine and brakes). Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`

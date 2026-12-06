@@ -430,6 +430,22 @@ option ZomboidFixesB42.AdminEndlessSupplies
     translation = ZomboidFixesB42_AdminEndlessSupplies,
 }
 
+option ZomboidFixesB42.AdminFastReload
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminFastReload,
+}
+
+option ZomboidFixesB42.AdminEndlessLiquids
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminEndlessLiquids,
+}
+
 option ZomboidFixesB42.RerollContainerFix
 {
     type = boolean,

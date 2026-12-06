@@ -87,9 +87,33 @@
     x 13 while the brake key is held (CarController.control_Braking); the script's
     brakingForce line is not read by either. Race cars take the Brake3 parts (20 /
     23 / 27 against 17 / 20 / 25), so a tuned car at 1100 kg from 200 km/h had
-    about the brakes of an 800 kg car from 120. "brakes" multiplies the parts'
-    force on the driver's game (see onPlayerUpdate below); past the tires' grip the
-    wheels lock instead.
+    about the brakes of an 800 kg car from 120.
+
+    Why stronger brakes spun the cars (traced 2026-12-06, PZBullet64.dll 42.22.2,
+    Java_zombie_core_physics_Bullet_controlVehicle -> the vehicle's control at
+    0x1800126b0): per wheel, a wheel whose script says front = true gets only the
+    steering, and setBrake(stoppingMovementForce while coasting + flat tire drag);
+    every other wheel gets applyEngineForce(engineForce) and setBrake(brakingForce
+    + the same). So every car is rear-wheel drive and brakes with its rear wheels
+    only. Braking moves the weight forward, off those wheels, and Bullet's raycast
+    vehicle scales a wheel's sideways grip down with its forward impulse once the
+    two together pass the tire's grip (btRaycastVehicle.updateFriction, m_skidInfo),
+    so a brake force past the rear tires' grip locks them and the back of the car
+    swings round: 4.2.2's x 5 did, 4.2.1's x 3 nearly. No per-wheel brake reaches
+    the physics from Java or Lua. So the brake parts stay as they are and the extra
+    stopping is a force on the car's centre of mass against its motion
+    (brakeAssist, in g): BaseVehicle.addImpulse(impulse, relPos) is public, and
+    each update a client applies it with Bullet.applyCentralForceToVehicle plus a
+    torque of relPos x impulse, zero for relPos 0, so it turns nothing and needs no
+    grip. Bullet clears forces after every stepSimulation, and WorldSimulation steps
+    in fixed 0.01 s steps (stepSimulation(0.01, 0, 0) each), so a force given once
+    a frame acts for one 0.01 s step: it is scaled by frame time / 0.01. With no
+    step in a frame (over 100 fps) it adds up for the next one, same total.
+    addImpulse drops both when called again with a bigger one before the update
+    uses it; once a frame from OnPlayerUpdate it is not.
+    Grip bias: the rear wheels also carry all of the engine, so they get more grip
+    than the front (gripRear): a car whose front lets go first runs wide instead of
+    spinning.
 
     Grip (42.22.2): BaseVehicle.updateBulletStats sends every wheel's friction to
     the physics each update, = the tire part's getWheelFriction() x 0.7 off road,
@@ -106,23 +130,26 @@
     steer farther without skidding; brakes too weak): grip 1.5, rollInfluence 0.4
     -> 0.2 (less weight leaves the inside wheels), brakes 3 -> 5, steeringClamp
     unchanged (0.15 / 0.12 / 0.18).
+    4.2.3 (x 5 brakes spun the cars, cause above): rear brake parts at x 1 again,
+    brakeAssist 0.8 g on top, grip 1.5 front / 1.8 rear.
 --]]
 
 require "ZomboidFixesB42_ScriptFixes"
 
 local ScriptFixes = ZomboidFixesB42.ScriptFixes
 
--- [script full name] = script keys (VehicleScript:Load), plus two multipliers that are not script keys (see
--- onPlayerUpdate): brakes = on the brake force the car's brake parts give, grip = on its tires' friction.
+-- [script full name] = script keys (VehicleScript:Load), plus keys that are not script keys (EXTRA, see
+-- onPlayerUpdate): brakeAssist = extra braking in g, as a force on the car's centre; grip / gripRear = on the
+-- front / rear tires' friction.
 local TUNING = {
-    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.15, brakes = 5, grip = 1.5 },
-    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.12, brakes = 5, grip = 1.5 },
-    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.18, brakes = 5, grip = 1.5 },
+    ["Base.RaceCar12"] = { maxSpeed = 180, engineForce = 8500, mass = 1050, rollInfluence = 0.2, steeringClamp = 0.15, brakeAssist = 0.8, grip = 1.5, gripRear = 1.8 },
+    ["Base.RaceCar34"] = { maxSpeed = 200, engineForce = 9000, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.12, brakeAssist = 0.8, grip = 1.5, gripRear = 1.8 },
+    ["Base.RaceCar58"] = { maxSpeed = 165, engineForce = 10500, mass = 1150, rollInfluence = 0.2, steeringClamp = 0.18, brakeAssist = 0.8, grip = 1.5, gripRear = 1.8 },
 }
+local EXTRA = { brakeAssist = true, grip = true, gripRear = true }
 
--- [script full name] = brake / grip multiplier, for this world load.
-local brakeMultiplier = {}
-local gripMultiplier = {}
+-- [script full name] = { EXTRA key = value }, for this world load.
+local extras = {}
 
 -- [script full name] = true for the scripts given an engineForce this world load.
 local tunedForce = {}
@@ -130,17 +157,15 @@ local tunedForce = {}
 ScriptFixes.register("RaceCarTuning", "RaceCarTuning",
     function()
         tunedForce = {}
-        brakeMultiplier = {}
-        gripMultiplier = {}
+        extras = {}
         for name, keys in pairs(TUNING) do
             local script = getScriptManager():getVehicle(name)
             if script then
                 local body = {}
                 for key, value in pairs(keys) do
-                    if key == "brakes" then
-                        brakeMultiplier[script:getFullName()] = value
-                    elseif key == "grip" then
-                        gripMultiplier[script:getFullName()] = value
+                    if EXTRA[key] then
+                        extras[script:getFullName()] = extras[script:getFullName()] or {}
+                        extras[script:getFullName()][key] = value
                     else
                         body[#body + 1] = key .. " = " .. tostring(value) .. ","
                     end
@@ -180,11 +205,34 @@ end
 
 Events.OnSpawnVehicleEnd.Add(onSpawnVehicleEnd)
 
--- Brakes: the brake force a car brakes with is the sum of its installed brake parts (BaseVehicle.updatePartStats,
--- Java, rerun whenever a part changes, so Lua cannot wrap it), read by the driver's CarController every update. The
--- driver's game runs the car's physics (single player too), so there, while a local player drives a car with a brake
--- multiplier, a brake force that is not the one set here last is the parts' new sum: multiply it.
-local brakesSet = {} -- vehicle -> the brake force set here last
+-- Brake assist: the driver's game runs the car's physics (single player too). While the car brakes, push its centre
+-- of mass against its motion with brakeAssist g, so the rear-only brakes (see the header) are never asked for more
+-- than the rear tires hold.
+local GRAVITY = 9.81 -- m/s^2; the physics' velocity is in m/s (km/h = 3.6 x its length)
+local STEP = 0.01 -- WorldSimulation's fixed physics step, s: a force given once a frame acts for one of them
+local brakingSince = {} -- vehicle -> getTimestampMs() of its last braking frame
+local velocity, impulse, centre -- Vector3f, made on first use
+
+local function brakeAssist(vehicle, g)
+    local now = getTimestampMs()
+    local last = brakingSince[vehicle]
+    if not vehicle:isBraking() then
+        brakingSince[vehicle] = nil
+        return
+    end
+    brakingSince[vehicle] = now
+    if not last then return end -- the first frame has no frame time yet
+    velocity = vehicle:getLinearVelocity(velocity or Vector3f.new())
+    local vx, vz = velocity:x(), velocity:z()
+    local speed = math.sqrt(vx * vx + vz * vz)
+    if speed < 0.5 then return end
+    -- eased in below 4 m/s (14 km/h) so a frame's push never reverses the car
+    local force = vehicle:getMass() * g * GRAVITY * math.min(1, speed / 4) * (math.min(now - last, 100) / 1000) / STEP
+    impulse = impulse or Vector3f.new()
+    centre = centre or Vector3f.new()
+    impulse:set(-vx / speed * force, 0, -vz / speed * force)
+    vehicle:addImpulse(impulse, centre)
+end
 
 --- A tire part's friction as BaseVehicle.updatePartStats sets it (42.22.2).
 local function tireFriction(item, part)
@@ -200,22 +248,16 @@ local function onPlayerUpdate(player)
     if not vehicle or not vehicle:isDriver(player) then return end
     local script = vehicle:getScript()
     local name = script and script:getFullName()
-    local multiplier = name and brakeMultiplier[name]
-    local grip = name and gripMultiplier[name]
-    if not (multiplier or grip) or not ScriptFixes.isEnabled("RaceCarTuning") then return end
-    if multiplier then
-        local force = vehicle:getBrakingForce()
-        if force > 0 and force ~= brakesSet[vehicle] then
-            vehicle:setBrakingForce(force * multiplier)
-            brakesSet[vehicle] = vehicle:getBrakingForce()
-        end
-    end
-    if grip then
+    local extra = name and extras[name]
+    if not extra or not ScriptFixes.isEnabled("RaceCarTuning") then return end
+    if extra.brakeAssist then brakeAssist(vehicle, extra.brakeAssist) end
+    if extra.grip or extra.gripRear then
         for i = 0, vehicle:getPartCount() - 1 do
             local part = vehicle:getPartByIndex(i)
             local item = part:getInventoryItem()
             if item and item:getWheelFriction() > 0 then
-                local friction = tireFriction(item, part) * grip
+                local rear = string.find(part:getId(), "Rear", 1, true)
+                local friction = tireFriction(item, part) * ((rear and extra.gripRear) or extra.grip or 1)
                 if math.abs(part:getWheelFriction() - friction) > 0.001 then part:setWheelFriction(friction) end
             end
         end
