@@ -20,7 +20,8 @@ import java.util.stream.Collectors;
  * className    internal name, e.g. zombie/entity/components/crafting/recipe/HandcraftLogic
  * method, desc the method's name and JVM descriptor
  * fingerprints the code the edit was written for (Patch.fingerprint of the method as it arrives: the game's, or PZ
- *              Optimization's when it replaces that class); anything else is left alone
+ *              Optimization's when it replaces that class); anything else is left alone. An entry "fixed:<fingerprint>"
+ *              is a build whose own code already does what the edit did: left alone and logged, not counted as skipped
  * edit         the change, applied to the method's code
  */
 public record Patch(String option, String className, String method, String desc, Set<String> fingerprints, CodeTransform edit) {
@@ -37,6 +38,10 @@ public record Patch(String option, String className, String method, String desc,
             continue;
          }
          String fp = fingerprint(m);
+         if (p.fingerprints().contains("fixed:" + fp)) {
+            Agent.log(p.option() + ": not needed, the game's own " + name + "." + p.method() + " does it in this build");
+            continue;
+         }
          if (!p.fingerprints().contains(fp)) {
             Agent.log(p.option() + ": skipped, " + name + "." + p.method() + " is not the code this fix was written for"
                + " (a game update, or another mod changed it; fingerprint " + fp + ")");

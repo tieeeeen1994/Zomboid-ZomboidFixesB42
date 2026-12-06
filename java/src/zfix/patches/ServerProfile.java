@@ -53,14 +53,14 @@ public final class ServerProfile {
       };
    }
 
-   private static Patch timed(int id, String className, String method, String desc, String fingerprint) {
-      return new Patch("ServerProfile", className, method, desc, Set.of(fingerprint), timed(id));
+   private static Patch timed(int id, String className, String method, String desc, String... fingerprints) {
+      return new Patch("ServerProfile", className, method, desc, Set.of(fingerprints), timed(id));
    }
 
    // ids: zfix.rt.ServerProfile.PHASES. Fingerprints: 42.22.2 (3d39148846), the game's code (PZ Optimization replaces none
    // of these on a server, which it does not run on).
    public static final Patch PACKETS = new Patch("ServerProfile", "zombie/network/GameServer", "mainLoopDealWithNetData",
-      "(Lzombie/network/ZomboidNetData;)V", Set.of("eead43542771107e"),
+      "(Lzombie/network/ZomboidNetData;)V", Set.of("eead43542771107e", "007f3587f501688b"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {
@@ -77,19 +77,19 @@ public final class ServerProfile {
             b.with(e);
          }
       });
-   public static final Patch MAP_IN = timed(1, "zombie/network/ServerMap", "preupdate", "()V", "c5e3405a46b9b0ec");
+   public static final Patch MAP_IN = timed(1, "zombie/network/ServerMap", "preupdate", "()V", "c5e3405a46b9b0ec", "e8665bcd59cf33fa");
    public static final Patch WORLD = timed(2, "zombie/gameStates/IngameState", "update",
       "()Lzombie/gameStates/GameStateMachine$StateAction;", "63fa92a770211c69");
    public static final Patch CELL = timed(3, "zombie/iso/IsoWorld", "update", "()V", "909a4bc8aa79358b");
    public static final Patch VEHICLES = timed(4, "zombie/vehicles/VehicleManager", "serverUpdate", "()V", "453decb16acc424e");
    public static final Patch MAP_OUT = timed(5, "zombie/network/ServerMap", "postupdate", "()V", "f0d5056e8c8b28da");
-   public static final Patch DOWNLOADS = timed(6, "zombie/network/PlayerDownloadServer", "update", "()V", "1f76b84b5558301e");
+   public static final Patch DOWNLOADS = timed(6, "zombie/network/PlayerDownloadServer", "update", "()V", "1f76b84b5558301e", "80a014faf4b058b9");
    public static final Patch BACKUP = timed(7, "zombie/core/backup/ZipBackup", "onPeriod", "()V", "a1007da82639acfc");
    public static final Patch PLAYER_SYNC = timed(8, "zombie/network/NetworkPlayerManager", "update", "()V", "1dee45fdc26d5f94");
    public static final Patch FRAME_END = timed(9, "zombie/worldMap/WorldMapVisitedServer", "update", "()V", "8a9a5f5d44137bb0");
 
    public static final Patch LUA = new Patch("ServerProfile", "zombie/Lua/Event", "trigger",
-      "(Lse/krka/kahlua/vm/KahluaTable;Lse/krka/kahlua/integration/LuaCaller;[Ljava/lang/Object;)Z", Set.of("9721c0c571bf12e8"),
+      "(Lse/krka/kahlua/vm/KahluaTable;Lse/krka/kahlua/integration/LuaCaller;[Ljava/lang/Object;)Z", Set.of("9721c0c571bf12e8", "96727a1dccfe1c31"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {

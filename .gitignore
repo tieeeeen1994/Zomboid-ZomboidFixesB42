@@ -7,5 +7,5 @@ __pycache__/
 java/build/
 Contents/mods/ZomboidFixesB42/42.20/java/
 
-# Machine-local tools (JDK 25, python3 shim, vineflower.jar, env.sh): never committed
+# Machine-local settings (env.sh; shared tools live in the modding hub D:\Zomboid): never committed
 local/

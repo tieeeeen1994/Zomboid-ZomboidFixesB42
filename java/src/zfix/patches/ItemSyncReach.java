@@ -41,7 +41,7 @@ public final class ItemSyncReach {
       "zombie/network/packets/SyncItemFieldsPacket",
       "parse", "(Lzombie/core/network/ByteBufferReader;Lzombie/network/IConnection;)V",
       // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace this packet
-      Set.of("e34d03248a466c85"),
+      Set.of("e34d03248a466c85", "395b7ca06ffa17ad"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {

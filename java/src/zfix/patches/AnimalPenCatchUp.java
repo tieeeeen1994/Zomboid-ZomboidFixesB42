@@ -53,7 +53,7 @@ public final class AnimalPenCatchUp {
       "zombie/iso/areas/DesignationZoneAnimal",
       "doMeta", "(I)V",
       // 42.22.2 (3d39148846), the game's code
-      Set.of("67d262b65742e4f7"),
+      Set.of("67d262b65742e4f7", "fixed:b0eb123e64b9b6a1"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {
@@ -83,7 +83,7 @@ public final class AnimalPenCatchUp {
          }
       });
 
-   public static final Patch OVERLAP = hoursPatch("zombie/characters/animals/IsoAnimal", "updateStatsAway", "36698e8e94a57d31", "68f56f830ab10339");
+   public static final Patch OVERLAP = hoursPatch("zombie/characters/animals/IsoAnimal", "updateStatsAway", "36698e8e94a57d31", "68f56f830ab10339", "7257aa8421122acf");
    public static final Patch HUTCH = hoursPatch("zombie/iso/objects/IsoHutch", "doMeta", "d2fdb444f8d8c55f");
 
    /** At the start of an (I)V catch-up method: hours = AnimalArrival.hoursToPay(this, hours). */

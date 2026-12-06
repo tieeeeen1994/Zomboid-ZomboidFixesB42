@@ -14,6 +14,17 @@ changed for this mod is in "42.22 changes that touch this mod" below, and notes 
 Gun-mod rules live in `GoMExtensionGunsOfTien/CLAUDE.md` ("Working rules"), map rules in `NagaCity/CLAUDE.md`
 ("Phases and the road plan", "Decisions"), Skill Mastery's in its `docs/working-rules.md`. A new rule the user gives
 goes into the matching repo's CLAUDE.md at once (memory alone is lost on the other computer).
+- **Two version folders until 42.23 is stable** (user, 2026-12-07): `42.20` (runs on 42.22.2) and `42.23` (a full
+  copy; folders replace each other, they never merge). `ZomboidFileSystem.getModVersionDirName` takes the highest folder
+  <= the game version and `GameVersion.getInt` = major x 1e6 + minor x 1000 + patch, so 42.23.0-RC2 already loads `42.23`.
+  Every fix goes into both, one `modversion` for both. 42.22 is the current stable build and 42.23 only a pre-release;
+  `42.20` is in a feature freeze already: fixes, and a feature only when really needed. Once 42.23 goes stable, `42.20`
+  stays as it is and work goes on in `42.23` only. Only Zomboid Fixes has a `42.23` folder; another mod gets
+  one only when it needs a 42.23-only change (its `42` / `42.20` folder loads on both). The Java jar is one for both
+  builds and ships in `42.20/java` only: each patch lists both builds' fingerprints, `fixed:<fingerprint>` marks a build
+  whose own code already does the edit (logged "not needed", not counted as skipped), runtime helpers ask
+  `zfix.rt.Build.V42_23` or use reflection for members only one build has; `java/build.sh` also compiles against and
+  checks the hub's `D:\Zomboid\42.23` jar.
 - **Release check on a real start** (2026-11-29, after 4.0.0 shipped FastForwardItems half applied while every offline
   check passed): before calling a release ready, start the dedicated server (~/bin scripts over SSH) and run
   `zfix.Check --log <agent.log>` (`java -cp "zfix-agent.jar;projectzomboid.jar" zfix.Check --log ...`): every patch of a
@@ -63,7 +74,8 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 - **Java**: install into the user's game right after building (`install.ps1 -Dir "<game>"`, game closed: standing
   approval for that step only). Any client / server mix works (section "Java part"); Lua fixes step aside through
   `javaFixOn`. Fixes for pzopt go in our agent, never a pzopt fork (dropped 2026-11-29); the game runs upstream's
-  release. Machine tools in gitignored `local/`, never scattered on the disk.
+  release. Machine settings of this repo in gitignored `local/`; tools, decompiles and game files every mod can
+  use in the modding hub `D:\Zomboid` (user, 2026-12-06; see "Decompiling the game"), never scattered on the disk.
 - **"How do I ..." = explain the steps, don't run them.** Never touch the game install unasked (beyond the Java install).
 - **Sweep every cause** of a symptom class (Java, vanilla Lua, other mods) and fix them all, not the first sure bug;
   then confirm with pzopt profiler runs (`Zomboid/pzopt-*.out`), but don't lead with asking for a profile.
@@ -83,6 +95,35 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 - **Clothing models**: keep vanilla shapes, tuck hidden parts under vanilla ones (~5% clipping fine); judge textured,
   arms-down renders beside vanilla. Procedural clothing meshes never met the user's bar: say so before offering again.
 - The user's PC: an NVIDIA "Prefer layered on DXGI swapchain" setting fixed borderless Alt+Tab freezes (not a mod bug).
+
+## 42.23 changes that touch this mod
+
+Traced 2026-12-06 / 07 in 42.23.0-RC2 (`pre-release` branch, Steam build 27118802, hub `D:\Zomboid\42.23`; its
+`lua-changes.txt`, `lua-hooks.txt`, `java-names-gone.txt` list the diff against 42.22.2).
+- **Mod file storage**: a mod's `getFileWriter` / `getFileReader` / `getFileOutput` / `getFileInput` go to
+  `Zomboid/mod_storage/<modid lowercase>/` (`LuaManager.getCallingModId` = the nearest Lua frame's
+  `prototype.origin.modId()`); reads fall back to renamed-from ids, then `Zomboid/Lua/<name>` (`ModStorage.existingFile`),
+  writes never do. Code outside a mod folder (vanilla, the game-folder `java/menu.lua`) keeps `Zomboid/Lua`. So a mod
+  wrapper of the global writer redirects vanilla's file: `*_KeepModOptions.lua` (42.23 folder) wraps the
+  `LuaFileWriter` class's write / writeln / close instead. `disallowModCallers` blocks 19 save / file globals for
+  mod callers (none used).
+- Admin tag: `IsoPlayer.calculateShowAdminTag` is gone, `isShowAdminTag()` is computed live (ghost mode no longer
+  counts), `setShowAdminTag` is empty. The 42.23 `*_AdminTag.lua` still gives both modes: Every Cheat raises the
+  farming cheat (health without UseFarmingCheat) on a player with an uncounted cheat from OnTick (last Lua before the
+  world render, where `updateUserName` asks) to OnPostRender / OnPreUIDraw, a span in which nothing else reads it;
+  Never gives each player a client-side copy of its role without `ToggleWriteRoleNameAbove`, which only the tag
+  reads (`Role.new` + `player:setRole`; the shared `getRoles()` ones, which the roles editor saves, stay untouched).
+  Lua only, no Java patch (the user's call, 2026-12-07; don't re-propose).
+- Fixed by vanilla: `DesignationZoneAnimal.doMeta`'s baby loop runs once (BabyAnimalCatchUp dropped from the 42.23
+  folder, `AnimalPenCatchUp`'s baby patch marked `fixed:`); `ServerCell.update` hot-saves on a dedicated server too
+  (`ConsistentSaves` part marked `fixed:`); `itemGetQueuedAmount` counts the consume-from-item script's amount
+  (`zfix.rt.QueuedAmount` follows per build); `ISApplyMakeUp` sends the make-up, debug delete has its own packet.
+- Java names gone: `GameEntityManager.needSave` (now `ServerMap.NEED_SAVE_META`, an AtomicBoolean cleared just
+  before `GameEntityManager.Save`), `Prototype.file` / `filename` (now `Prototype.origin`, a `ChunkOrigin` record).
+  `NetworkPlayerAI.checkDebugInput` now wants a connection and Right Ctrl (157).
+- Lua: `ISFixVehiclePartAction` moved to `shared/Vehicles/TimedActions` (its old `require` path only warns; the gas
+  tank `complete` bug is still there); `ISCraftAnimAction`, `ISStartCraftProcessorAction`, `ISCleanBandage` are gone
+  (none hooked). Every hooked vanilla function that changed was read: all still fit.
 
 ## 42.22 changes that touch this mod
 
@@ -133,7 +174,7 @@ in `media/lua` would be, the game's `SandboxVars.lua` exemption compares a lower
 `<Zomboid>/Lua/ZomboidFixesB42_java_status.txt` (`Option=on|off|skipped`, rewritten when a patch skips), from which the
 screen builds its rows, so a new fix needs only its name and text in menu.lua's `FIXES` (English: no mod
 translations at the main menu). `java.ini`: `Option=true` (missing = off; the shipped
-file has every fix on). `java/build.sh` (JDK 25 + vineflower + PZ_DIR in the repo's gitignored `local/`, `local/env.sh`, sourced by build.sh) compiles into the
+file has every fix on). `java/build.sh` (JDK 25 + PZ_DIR from the modding hub `D:\Zomboid\env.sh`, which the repo's gitignored `local/env.sh` sources; build.sh sources that) compiles into the
 gitignored `Contents/.../42.20/java/` and runs `zfix.Check` (fingerprint + JVM verifier) against the installed jar;
 `java/install.sh install|uninstall` copies into the game folder and edits `ProjectZomboid64.json`. On Windows the
 agent needs a launch wrapper (`java/launch.cmd` = pzopt's `pzopt-launch.cmd`, jre64\bin on PATH); a Windows server's
@@ -272,7 +313,18 @@ recipes) is one item pass that any exact cache would repeat; `getInventoryWeight
 
 ## Decompiling the game
 
-No decompiler is installed. Vineflower handles the Java 25 classes (CFR 0.152 also works for single classes):
+**On the Windows PC: the modding hub `D:\Zomboid`** (shared by every mod, not in any repo; its `README.md` says the
+rest; set up 2026-12-06). `D:\Zomboid\<version>\` = `projectzomboid.jar`, `classes/`, `src/` (Vineflower), vanilla
+`media/lua` and `media/scripts`; `decompile.sh <version> [game folder]` makes one from the installed game (default)
+or any game / server folder; `fetch.sh <branch> <version>` downloads a Steam branch of the dedicated server (app
+380870, anonymous, steamcmd in Docker; `pre-release` = the 42.23 RC as of 2026-12-06) and decompiles it; `env.sh`
+puts the hub's JDK 25 and python3 shim on PATH and sets `PZ_DIR`, `ZOMBOID`, `VINEFLOWER`. Rule (the user's,
+2026-12-06): decompiles, game file copies and shared tools go in the hub, never in a mod repo's `local/`; a repo's
+`local/env.sh` holds only its own machine settings and sources the hub's. steamcmd answers "Missing configuration"
+on a fresh login for any branch unless `+app_info_update 1` comes first. `unzip 'zombie/*'` extracts only the top
+package on Windows (134 of ~5100 classes): use `jar xf <jar> zombie`.
+
+On the Mac: no decompiler is installed. Vineflower handles the Java 25 classes (CFR 0.152 also works for single classes):
 
 ```sh
 JAVA=".../Project Zomboid.app/Contents/PlugIns/jre-aarch64/Contents/Home/bin/java"
@@ -348,7 +400,7 @@ or methods exist.
 - Pitfalls: `cond and nil or x` always gives `x` (write an if); a `string.gsub` replacement string treats `%` as special
   (escape user text with `gsub(s, "%%", "%%%%")`); `string.gsub` returns two values, so wrap it in parentheses when
   returning or concatenating at the end of a list; there is no `next()`; `gsub` with a function replacement works;
-  vanilla never uses `string.byte/char`, so avoid them. `coroutine` (create/resume/yield/status/running) **is**
+  vanilla never uses `string.byte/char`, so avoid them. `%` truncates toward zero (KahluaThread OP_MOD: `a - (int)(a / b) * b`), so `-45 % 360` is -45, not Lua's 315: shift a negative value up before taking `%`. `coroutine` (create/resume/yield/status/running) **is**
   available (`J2SEPlatform.newEnvironment` registers CoroutineLib; vanilla never uses it); there are no threads for Lua
   (one `KahluaThread` on the main thread), so long work is time-sliced with coroutines resumed from `OnTick`. A coroutine
   cannot yield from inside a Lua function that Java called (a `table.sort` comparator, an event handler it calls).

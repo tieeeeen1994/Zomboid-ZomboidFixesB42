@@ -33,7 +33,7 @@ public final class AnimalPenClientReplay {
       "zombie/iso/areas/DesignationZoneAnimal",
       "doMeta", "(I)V",
       // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace DesignationZoneAnimal
-      Set.of("67d262b65742e4f7"),
+      Set.of("67d262b65742e4f7", "b0eb123e64b9b6a1"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {

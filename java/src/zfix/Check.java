@@ -48,8 +48,12 @@ public final class Check {
                continue;
             }
             String fp = Patch.fingerprint(m);
+            if (p.fingerprints().contains("fixed:" + fp)) {
+               System.out.println(p.option() + " (" + p.method() + "): ok, not needed: the game's code does it (fingerprint " + fp + ")");
+               continue;
+            }
             if (!p.fingerprints().contains(fp)) {
-               System.out.println(p.option() + ": FAIL, fingerprint " + fp + " not in " + p.fingerprints());
+               System.out.println(p.option() + " (" + p.method() + "): FAIL, fingerprint " + fp + " not in " + p.fingerprints());
                ok = false;
                continue;
             }
@@ -71,7 +75,11 @@ public final class Check {
             if (bytes == null) {
                continue;
             }
-            List<VerifyError> errors = ClassFile.of().verify(Patch.apply(e.getKey(), bytes, e.getValue()));
+            byte[] out = Patch.apply(e.getKey(), bytes, e.getValue());
+            if (out == null) {
+               continue; // none of them applies to this build
+            }
+            List<VerifyError> errors = ClassFile.of().verify(out);
             System.out.println(e.getKey() + " with " + e.getValue().size() + " patches: " + (errors.isEmpty() ? "ok" : "FAIL, " + errors));
             ok &= errors.isEmpty();
          }

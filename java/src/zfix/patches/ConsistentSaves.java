@@ -51,7 +51,7 @@ public final class ConsistentSaves {
       "zombie/entity/GameEntityManager",
       "Save", "()V",
       // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace GameEntityManager
-      Set.of("c0e62ec8a734bae4"),
+      Set.of("c0e62ec8a734bae4", "0226006a281ab80b"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {
@@ -116,7 +116,7 @@ public final class ConsistentSaves {
       "zombie/network/ServerMap$ServerCell",
       "update", "()V",
       // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace ServerMap
-      Set.of("d8f0a5f723cfcff6"),
+      Set.of("d8f0a5f723cfcff6", "fixed:e46e92a6e2881533"),
       CodeTransform.ofStateful(() -> new CodeTransform() {
          private boolean done;
 

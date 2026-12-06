@@ -399,7 +399,7 @@ Chickens the game deletes after laying in a full hutch are put back.
 Option: [i][BETA] Animal Pens Remember Time Away Over Restarts[/i]
 Coming back to an animal pen, the game makes up the time you were away: ageing, hunger and thirst, eggs, dung, feathers, wool and milk. It saves when each pen went out of range, but at every server restart (or single player reload) it overwrites that time with the restart's, so on a server that restarts often a farm left for months was only made up for the time since the last restart: no eggs, no dung, nothing grown. This remembers when each pen left, in the world's own save, and makes up the lost time a few seconds after the game's catch-up. Hens roosting inside a hutch are made up by nobody, as in the game; a pen whose record was lost in a crash before the world was saved is left to the game. Turns itself off on a server running the Java add-on's pen fix, which keeps the pen's time itself.
 
-[b]Baby animals catch up once[/b]
+[b]Baby animals catch up once[/b] (42.22 only: 42.23 fixed it)
 Option: [i]Baby Animals Catch Up Once[/i]
 Coming back to an animal pen, the game makes up the time you were away. Since 42.22 it does that once for each grown animal but, for each baby, once for every animal in the pen, so in a pen of 20 the chicks, calves, lambs and piglets aged, got hungry and thirsty and ate from the troughs as if you had been gone 20 times as long, and could grow up, starve or die at once. Now each baby is made up once, like the grown animals. A baby that comes back into the world, or a pen whose far end comes back, at the very moment the game makes up the pen still gets the game's count, about one return in 25.
 

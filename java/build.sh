@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds the Java part of Zomboid Fixes B42 and checks every patch against the installed game jar.
 #   java/build.sh
-# Needs a JDK 25 javac on PATH and PZ_DIR (the game folder); on this PC both come from the repo's gitignored
-# local/env.sh, sourced here when it exists. Output: Contents/mods/ZomboidFixesB42/42.20/java/zfix-agent.jar + java.ini, the files the
+# Needs a JDK 25 javac on PATH and PZ_DIR (the game folder); on this PC both come from the modding hub's
+# D:\Zomboid\env.sh through the repo's gitignored local/env.sh, sourced here when it exists. Output: Contents/mods/ZomboidFixesB42/42.20/java/zfix-agent.jar + java.ini, the files the
 # Workshop item carries (gitignored).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -29,4 +29,13 @@ bad=$(find "$here/../Contents" -type f \( -name "*.exe" -o -name "*.dll" -o -nam
 # the game folder on the class path too: PZ Optimization's own classes (pzopt/...) live there
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")$sep$(win "$PZ_DIR")" zfix.Check "$(win "$PZ_DIR/projectzomboid.jar")"
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")" zfix.rt.CraftItemIndex
+# The other build the one jar must work on (42.23, from the modding hub): the sources must compile against it (a helper
+# reading a field that build dropped would only fail in play) and every patch must match it or be marked fixed:.
+for jar in ${PZ_HUB:+"$PZ_HUB/42.23/projectzomboid.jar"}; do
+  [[ -f "$jar" ]] || continue
+  echo "== $jar"
+  rm -rf "$build/other"; mkdir -p "$build/other"
+  javac --release 25 -nowarn -cp "$(win "$jar")" -d "$(win "$build/other")" "@$(win "$build/sources.txt")"
+  java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$jar")" zfix.Check "$(win "$jar")"
+done
 echo "built $out/zfix-agent.jar"

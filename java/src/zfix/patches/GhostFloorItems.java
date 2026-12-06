@@ -35,8 +35,8 @@ public final class GhostFloorItems {
    private static final ClassDesc WRITER = ClassDesc.ofInternalName("zombie/core/network/ByteBufferWriter");
    private static final ClassDesc READER = ClassDesc.ofInternalName("zombie/core/network/ByteBufferReader");
 
-   private static Patch patch(String method, String desc, String fingerprint, Consumer<CodeBuilder> atStart, Consumer<CodeBuilder> beforeReturn) {
-      return new Patch("GhostFloorItems", PACKET_NAME, method, desc, Set.of(fingerprint), new CodeTransform() {
+   private static Patch patch(String method, String desc, Set<String> fingerprints, Consumer<CodeBuilder> atStart, Consumer<CodeBuilder> beforeReturn) {
+      return new Patch("GhostFloorItems", PACKET_NAME, method, desc, fingerprints, new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {
             if (atStart != null) {
@@ -55,17 +55,17 @@ public final class GhostFloorItems {
    }
 
    // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace this packet
-   public static final Patch SET = patch("set", "(Lzombie/iso/IsoObject;)V", "38e6ce861f78f842",
+   public static final Patch SET = patch("set", "(Lzombie/iso/IsoObject;)V", Set.of("38e6ce861f78f842"),
       b -> b.aload(0).aload(1).invokestatic(RUNTIME, "remember", MethodTypeDesc.of(ConstantDescs.CD_void, ConstantDescs.CD_Object, ISO_OBJECT)),
       null);
 
-   public static final Patch WRITE = patch("write", "(Lzombie/core/network/ByteBufferWriter;)V", "a9f8c2baf5c01236", null,
+   public static final Patch WRITE = patch("write", "(Lzombie/core/network/ByteBufferWriter;)V", Set.of("a9f8c2baf5c01236"), null,
       b -> b.aload(0).aload(1).invokestatic(RUNTIME, "writeId", MethodTypeDesc.of(ConstantDescs.CD_void, ConstantDescs.CD_Object, WRITER)));
 
-   public static final Patch PARSE = patch("parse", "(Lzombie/core/network/ByteBufferReader;Lzombie/network/IConnection;)V", "a61debf3a7f55851", null,
+   public static final Patch PARSE = patch("parse", "(Lzombie/core/network/ByteBufferReader;Lzombie/network/IConnection;)V", Set.of("a61debf3a7f55851"), null,
       b -> b.aload(0).aload(1).invokestatic(RUNTIME, "readId", MethodTypeDesc.of(ConstantDescs.CD_void, ConstantDescs.CD_Object, READER)));
 
-   public static final Patch PROCESS = patch("processClient", "(Lzombie/core/raknet/UdpConnection;)V", "5fcd06db5f55a8d2",
+   public static final Patch PROCESS = patch("processClient", "(Lzombie/core/raknet/UdpConnection;)V", Set.of("5fcd06db5f55a8d2", "ede375c11a0c4b8f"),
       b -> b.aload(0).aload(0)
          .aload(0).getfield(PACKET, "x", ConstantDescs.CD_int)
          .aload(0).getfield(PACKET, "y", ConstantDescs.CD_int)

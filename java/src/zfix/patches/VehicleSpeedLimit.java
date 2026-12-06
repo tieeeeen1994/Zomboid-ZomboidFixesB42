@@ -74,7 +74,7 @@ public final class VehicleSpeedLimit {
       "zombie/network/ServerOptions",
       "<init>", "()V",
       // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace ServerOptions
-      Set.of("499e29721a608cf3"),
+      Set.of("499e29721a608cf3", "bde5234dafaef84b"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {

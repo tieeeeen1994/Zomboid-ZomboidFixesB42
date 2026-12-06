@@ -36,7 +36,7 @@ public final class TimedActionReject {
       "zombie/core/NetTimedAction",
       "parse", "(Lzombie/core/network/ByteBufferReader;Lzombie/network/IConnection;)V",
       // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace NetTimedAction
-      Set.of("9b0099c705ba2817"),
+      Set.of("9b0099c705ba2817", "9a1d210e475c5010"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {

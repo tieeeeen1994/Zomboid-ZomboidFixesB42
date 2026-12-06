@@ -26,7 +26,7 @@ public final class NoDebugShortcuts {
       "zombie/characters/NetworkPlayerAI",
       "checkDebugInput", "()V",
       // 42.22.2 (3d39148846), the game's code (upstream PZ Optimization does not replace NetworkPlayerAI)
-      Set.of("a36a4bf917069cb4"),
+      Set.of("a36a4bf917069cb4", "4f16aa2834b50355"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {

@@ -72,7 +72,7 @@ public final class BagContentsSync {
       "BagContentsSync",
       "zombie/network/ServerMap",
       "preupdate", "()V",
-      Set.of("c5e3405a46b9b0ec"),
+      Set.of("c5e3405a46b9b0ec", "e8665bcd59cf33fa"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {

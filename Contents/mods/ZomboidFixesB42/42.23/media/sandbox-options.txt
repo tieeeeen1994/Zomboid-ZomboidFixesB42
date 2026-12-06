@@ -1,0 +1,897 @@
+VERSION = 1,
+
+option ZomboidFixesB42.FastTransfers
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_FastTransfers,
+}
+
+option ZomboidFixesB42.AnimalGenderChange
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AnimalGenderChange,
+}
+
+option ZomboidFixesB42.AnimalCarryAll
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AnimalCarryAll,
+}
+
+option ZomboidFixesB42.AnimalGroupCheats
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AnimalGroupCheats,
+}
+
+option ZomboidFixesB42.ForagingDebugFixes
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ForagingDebugFixes,
+}
+
+option ZomboidFixesB42.ItemEditorSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ItemEditorSync,
+}
+
+option ZomboidFixesB42.FixDebugAddFluid
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_FixDebugAddFluid,
+}
+
+option ZomboidFixesB42.HutchRemoveEggCheat
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_HutchRemoveEggCheat,
+}
+
+option ZomboidFixesB42.DeleteSelectionSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_DeleteSelectionSync,
+}
+
+option ZomboidFixesB42.RemoveItemToolSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RemoveItemToolSync,
+}
+
+option ZomboidFixesB42.AdminTag
+{
+    type = enum,
+    numValues = 3,
+    default = 2,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminTag,
+}
+
+option ZomboidFixesB42.NoFastMoveFallDamage
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_NoFastMoveFallDamage,
+}
+
+option ZomboidFixesB42.DeleteNegativeWeightItems
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_DeleteNegativeWeightItems,
+}
+
+option ZomboidFixesB42.ClothingWearRework
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ClothingWearRework,
+}
+
+option ZomboidFixesB42.FallenClothingSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_FallenClothingSync,
+}
+
+option ZomboidFixesB42.SpikedArmorHurtsZombies
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_SpikedArmorHurtsZombies,
+}
+
+option ZomboidFixesB42.ChestRigOverSuspenders
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ChestRigOverSuspenders,
+}
+
+option ZomboidFixesB42.ThrowableBallistics
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ThrowableBallistics,
+}
+
+option ZomboidFixesB42.RescueHutchAnimals
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RescueHutchAnimals,
+}
+
+option ZomboidFixesB42.PenAwayAfterRestart
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_PenAwayAfterRestart,
+}
+
+option ZomboidFixesB42.HutchDirtSpeed
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.25,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_HutchDirtSpeed,
+}
+
+option ZomboidFixesB42.HutchGrabAllEggs
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_HutchGrabAllEggs,
+}
+
+option ZomboidFixesB42.NoStairAutoVault
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_NoStairAutoVault,
+}
+
+option ZomboidFixesB42.MultiplayerFastForward
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MultiplayerFastForward,
+}
+
+option ZomboidFixesB42.AutoFastForwardActions
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AutoFastForwardActions,
+}
+
+option ZomboidFixesB42.AutoFastForwardDelay
+{
+    type = integer,
+    min = 0,
+    max = 600,
+    default = 5,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AutoFastForwardDelay,
+}
+
+option ZomboidFixesB42.AutoFastForwardIgnoredActions
+{
+    type = string,
+    default = Fishing;ISPickupFishAction;ISTienInspectWeaponAction;ISTienInspectWeaponHoldAction,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AutoFastForwardIgnoredActions,
+}
+
+option ZomboidFixesB42.AutoFastForwardFinishFirstActions
+{
+    type = string,
+    default = ISInventoryTransferAction;ISGrabItemAction,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AutoFastForwardFinishFirstActions,
+}
+
+option ZomboidFixesB42.GoMTooltipLineLength
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 200,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GoMTooltipLineLength,
+}
+
+option ZomboidFixesB42.GoMMagazineTooltip
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GoMMagazineTooltip,
+}
+
+option ZomboidFixesB42.GunworksGripSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GunworksGripSync,
+}
+
+option ZomboidFixesB42.BetterContainersSmartDeposit
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_BetterContainersSmartDeposit,
+}
+
+option ZomboidFixesB42.BetterWalkieTalkiesScan
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_BetterWalkieTalkiesScan,
+}
+
+option ZomboidFixesB42.TooltipStacking
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_TooltipStacking,
+}
+
+option ZomboidFixesB42.GrabAmount
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GrabAmount,
+}
+
+option ZomboidFixesB42.FirearmRadialNoBlanks
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_FirearmRadialNoBlanks,
+}
+
+option ZomboidFixesB42.HotbarStrayClicks
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_HotbarStrayClicks,
+}
+
+option ZomboidFixesB42.TurboGameMultiplayer
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_TurboGameMultiplayer,
+}
+
+option ZomboidFixesB42.UntypedModItems
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_UntypedModItems,
+}
+
+option ZomboidFixesB42.AdminSpawnProtection
+{
+    type = integer,
+    min = 0,
+    max = 600,
+    default = 0,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminSpawnProtection,
+}
+
+option ZomboidFixesB42.BodyStatsEditor
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_BodyStatsEditor,
+}
+
+option ZomboidFixesB42.ChopperControls
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ChopperControls,
+}
+
+option ZomboidFixesB42.StormControls
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_StormControls,
+}
+
+option ZomboidFixesB42.AdminHotbar
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminHotbar,
+}
+
+option ZomboidFixesB42.AdminFullBright
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminFullBright,
+}
+
+option ZomboidFixesB42.AdminFullBrightSpacing
+{
+    type = integer,
+    min = 1,
+    max = 20,
+    default = 8,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminFullBrightSpacing,
+}
+
+option ZomboidFixesB42.AdminFullBrightRadius
+{
+    type = integer,
+    min = 1,
+    max = 20,
+    default = 20,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminFullBrightRadius,
+}
+
+option ZomboidFixesB42.AdminGodVehicle
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminGodVehicle,
+}
+
+option ZomboidFixesB42.AdminNoWear
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminNoWear,
+}
+
+option ZomboidFixesB42.AdminNoWearItems
+{
+    type = enum,
+    numValues = 2,
+    default = 2,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminNoWearItems,
+}
+
+option ZomboidFixesB42.AdminEndlessSupplies
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminEndlessSupplies,
+}
+
+option ZomboidFixesB42.AdminFastReload
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminFastReload,
+}
+
+option ZomboidFixesB42.AdminEndlessLiquids
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AdminEndlessLiquids,
+}
+
+option ZomboidFixesB42.RerollContainerFix
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RerollContainerFix,
+}
+
+option ZomboidFixesB42.NoWalkOnSquarePick
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_NoWalkOnSquarePick,
+}
+
+option ZomboidFixesB42.BooksStayRead
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_BooksStayRead,
+}
+
+option ZomboidFixesB42.ServerOptionsTooltip
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ServerOptionsTooltip,
+}
+
+option ZomboidFixesB42.UserPanelDisplay
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_UserPanelDisplay,
+}
+
+option ZomboidFixesB42.RememberClosedWindows
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RememberClosedWindows,
+}
+
+option ZomboidFixesB42.VehicleBatteryDrain
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_VehicleBatteryDrain,
+}
+
+option ZomboidFixesB42.GasTankWelding
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GasTankWelding,
+}
+
+option ZomboidFixesB42.GeneratorRefuelTime
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GeneratorRefuelTime,
+}
+
+option ZomboidFixesB42.WashingTimeFix
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_WashingTimeFix,
+}
+
+option ZomboidFixesB42.MilkingStressFix
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MilkingStressFix,
+}
+
+option ZomboidFixesB42.RaceCarTuning
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RaceCarTuning,
+}
+
+option ZomboidFixesB42.MilkingContainers
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MilkingContainers,
+}
+
+option ZomboidFixesB42.WaterDispenserCheck
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_WaterDispenserCheck,
+}
+
+option ZomboidFixesB42.MakeUpSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MakeUpSync,
+}
+
+option ZomboidFixesB42.MedicalCheckNoReset
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MedicalCheckNoReset,
+}
+
+option ZomboidFixesB42.NotebookSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_NotebookSync,
+}
+
+option ZomboidFixesB42.PadlockFixes
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_PadlockFixes,
+}
+
+option ZomboidFixesB42.UITextFixes
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_UITextFixes,
+}
+
+option ZomboidFixesB42.StuckActionTimeout
+{
+    type = integer,
+    min = 0,
+    max = 600,
+    default = 15,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_StuckActionTimeout,
+}
+
+option ZomboidFixesB42.EntityNetIDRefresh
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_EntityNetIDRefresh,
+}
+
+option ZomboidFixesB42.KeepContainerContents
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_KeepContainerContents,
+}
+
+option ZomboidFixesB42.BarricadeFixes
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_BarricadeFixes,
+}
+
+option ZomboidFixesB42.MechanicsXPLimit
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MechanicsXPLimit,
+}
+
+option ZomboidFixesB42.CraftResultSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftResultSync,
+}
+
+option ZomboidFixesB42.CraftOutOfReach
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftOutOfReach,
+}
+
+option ZomboidFixesB42.VehicleWorkCancel
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_VehicleWorkCancel,
+}
+
+option ZomboidFixesB42.MaxItemSizePerItem
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MaxItemSizePerItem,
+}
+
+option ZomboidFixesB42.RemoveMaxItemSize
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RemoveMaxItemSize,
+}
+
+option ZomboidFixesB42.ShoulderHolsterAnyItem
+{
+    type = boolean,
+    default = false,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ShoulderHolsterAnyItem,
+}
+
+option ZomboidFixesB42.MapSymbolsSave
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MapSymbolsSave,
+}
+
+option ZomboidFixesB42.PrintMediaSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_PrintMediaSync,
+}
+
+option ZomboidFixesB42.InstantBuildHandy
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_InstantBuildHandy,
+}
+
+option ZomboidFixesB42.MapAdminCapabilities
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_MapAdminCapabilities,
+}
+
+option ZomboidFixesB42.RememberSeenRooms
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RememberSeenRooms,
+}
+
+option ZomboidFixesB42.RemoveBushToolWear
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RemoveBushToolWear,
+}
+
+option ZomboidFixesB42.RemoveBushWholeSquare
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RemoveBushWholeSquare,
+}
+
+option ZomboidFixesB42.WaterPlantOnce
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_WaterPlantOnce,
+}
+
+option ZomboidFixesB42.CraftSoundsMP
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftSoundsMP,
+}
+
+option ZomboidFixesB42.ReloadAnimTiming
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ReloadAnimTiming,
+}
+
+option ZomboidFixesB42.RepairLostEntities
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RepairLostEntities,
+}
+
+option ZomboidFixesB42.TransferResync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_TransferResync,
+}
+
+option ZomboidFixesB42.BagContentsSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_BagContentsSync,
+}
+
+option ZomboidFixesB42.ZombieCarDamageSync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ZombieCarDamageSync,
+}
+
+option ZomboidFixesB42.AnimalZoneResync
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AnimalZoneResync,
+}
+
+option ZomboidFixesB42.InventoryPerformance
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_InventoryPerformance,
+}
+
+option ZomboidFixesB42.FloorHighlightLimit
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_FloorHighlightLimit,
+}
+
+option ZomboidFixesB42.AnimalCorpseLoot
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_AnimalCorpseLoot,
+}
+
+option ZomboidFixesB42.CraftGroupStates
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftGroupStates,
+}
+
+option ZomboidFixesB42.EvoRecipeMenuDuplicates
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_EvoRecipeMenuDuplicates,
+}
+
+option ZomboidFixesB42.VehicleBloodDebugAll
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_VehicleBloodDebugAll,
+}
+
+option ZomboidFixesB42.RoomShelterFromCorpses
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RoomShelterFromCorpses,
+}
+
+option ZomboidFixesB42.CraftingPerformance
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftingPerformance,
+}
+
+option ZomboidFixesB42.ReturnKeepsQueue
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ReturnKeepsQueue,
+}
+
+option ZomboidFixesB42.CraftClickQueue
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_CraftClickQueue,
+}
+
+option ZomboidFixesB42.ItemDataFixes
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_ItemDataFixes,
+}
+
+option ZomboidFixesB42.RecipeFixes
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_RecipeFixes,
+}

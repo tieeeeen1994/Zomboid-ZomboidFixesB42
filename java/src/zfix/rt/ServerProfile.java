@@ -387,13 +387,28 @@ public final class ServerProfile {
 
    // helpers --------------------------------------------------------------------------------------------------------
 
+   /** Prototype.file / filename in 42.22.2, Prototype.origin.file() / filename() in 42.23. */
+   private static String fileOf(Prototype p, String name) {
+      try {
+         if (!Build.V42_23) {
+            return (String) Prototype.class.getField(name).get(p);
+         }
+         Object origin = Prototype.class.getField("origin").get(p);
+         return origin == null ? null : (String) origin.getClass().getMethod(name).invoke(origin);
+      } catch (ReflectiveOperationException | ClassCastException e) {
+         return null;
+      }
+   }
+
    /** "ModName: server/File.lua:123" from a closure's file, or vanilla's "media/lua/..." path. */
    static String where(Object closure) {
       if (!(closure instanceof LuaClosure c) || c.prototype == null) {
          return String.valueOf(closure);
       }
       Prototype p = c.prototype;
-      String f = p.file != null && p.file.contains("lua") ? p.file : p.filename != null ? p.filename : String.valueOf(p.file);
+      String file = fileOf(p, "file");
+      String filename = fileOf(p, "filename");
+      String f = file != null && file.contains("lua") ? file : filename != null ? filename : String.valueOf(file);
       f = f.replace('\\', '/');
       int line = p.lines != null && p.lines.length > 0 ? p.lines[0] : 0;
       int lua = f.lastIndexOf("media/lua/");

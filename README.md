@@ -14,7 +14,7 @@ Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, most
 - Clothing wear down rework for multiplayer: zombie attacks that clothing or armor stops wear it down like in single player, so armor with full protection no longer lasts forever; clothing destroyed while worn falls off for everyone and stays destroyed after relogging, with no plain copy of itself left on your character (a white scarf for a green one).
 - Picking up a floor item in multiplayer no longer removes a different one, which happened on the spot where a hat, helmet, mask or pair of glasses was knocked off when something else dropped there at the same time, like the scarf the same zombie attack tore off.
 - Chickens the game deletes after laying in a full hutch are put back.
-- Baby animals in a pen you come back to live the time you were away once, like the grown animals, instead of once for every animal in the pen as 42.22 does, which could make them grow up, starve or die at once.
+- Baby animals in a pen you come back to live the time you were away once, like the grown animals, instead of once for every animal in the pen as 42.22 does, which could make them grow up, starve or die at once. (42.22 only: 42.23 fixed it.)
 - Animal pens remember how long you were away over server restarts: every restart reset the pen's clock, so a farm left for months was made up only for the time since the last restart, with no eggs, dung or growth (beta).
 - Hutches and nest boxes get dirty at a quarter of the normal speed. The speed can be changed, or set back to vanilla.
 - Grab Eggs takes every egg in the nest box, also with Timed Action Instant on a server or fast forward in single player, which used to leave most of them behind.

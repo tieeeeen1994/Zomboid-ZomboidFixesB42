@@ -85,6 +85,11 @@ public final class QueuedAmount {
       }
    }
 
+   /** The input whose amount is queued: 42.23 counts the consume-from-item script's (vanilla's fix), 42.22.2 the input's. */
+   private static InputScript counted(InputScript inputScript) {
+      return Build.V42_23 ? inputScript.getConsumeFromItemScript() : inputScript;
+   }
+
    public static float get(IsoGameCharacter player, InventoryItem item, float variableInputRatio) {
       Scope scope = SCOPE.get();
       float fast;
@@ -154,10 +159,10 @@ public final class QueuedAmount {
             switch (inputScript.getConsumeFromItemScript().getResourceType()) {
                case Item:
                case Energy:
-                  amount += (int) inputScript.getAmount();
+                  amount += (int) counted(inputScript).getAmount();
                   break;
                case Fluid:
-                  amount += inputScript.getAmount();
+                  amount += counted(inputScript).getAmount();
                   break;
                default:
                   break;
@@ -212,10 +217,10 @@ public final class QueuedAmount {
                      switch (inputScript.getConsumeFromItemScript().getResourceType()) {
                         case Item:
                         case Energy:
-                           amount += (int) inputScript.getAmount();
+                           amount += (int) counted(inputScript).getAmount();
                            break;
                         case Fluid:
-                           amount += inputScript.getAmount();
+                           amount += counted(inputScript).getAmount();
                            break;
                         default:
                            break;

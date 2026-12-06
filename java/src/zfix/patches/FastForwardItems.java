@@ -60,7 +60,7 @@ public final class FastForwardItems {
       "zombie/inventory/types/Food",
       "update", "()V",
       // 42.22.2 (3d39148846), the game's code
-      Set.of("6372a17b6929d852"),
+      Set.of("6372a17b6929d852", "d845d6b403fde930"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {
