@@ -366,6 +366,17 @@ or methods exist.
   `PYTHONPATH=<scratch>/py python3 -c "from luaparser import ast; ast.parse(open(f).read())"`. It only checks syntax;
   walking its AST for free names is a cheap way to spot typos in globals.
 - Python 3 with Pillow and `sips` are available (image sizes, generating lists of game files).
+  On the second Mac (2026-12-07) `/usr/bin/python3` (3.9) has neither Pillow nor numpy: they are in the hub,
+  `~/ZomboidHub/tools/py` (`python3 -m pip install --target ~/ZomboidHub/tools/py Pillow numpy`). `python3 -I`
+  ignores PYTHONPATH, so a script run that way appends the folder to `sys.path` itself (Guns of Tien's
+  `image_search.py`, `ref_hunt.py`, `photo_grid.py` do). Blender 5.2.2 is `/opt/homebrew/bin/blender`.
+- Steam can list Workshop items as installed with nothing on disk (2026-12-07): `appworkshop_108600.acf` had 211
+  items and 23.6 GB, `steamapps/workshop/content/108600` was empty. `logs/workshop_log.txt` showed all 214 items
+  "Set ... to disabled locally" (Properties > Workshop), after which the files were gone; enabling single items
+  again ran a download job with an empty list ("last update installed nothing"), because the manifests still
+  matched. Verify integrity of game files, or unsubscribe and resubscribe, makes Steam fetch them. steamcmd on
+  macOS writes its logs into the Steam client's own `~/Library/Application Support/Steam/logs`: the two share
+  that folder, so the hub's steamcmd was not used to fetch Workshop items into it while Steam ran.
 - On the Windows machine Python is the `py` launcher (`python3` is a Store stub). A real Lua (5.5) for running a mod
   file against mocked Java objects: `py -m pip install --target <scratch>/lupa lupa`, then
   `lupa.LuaRuntime().execute('loadfile([[harness.lua]])([[mod.lua]])')`. Mocks are plain Lua tables with methods
