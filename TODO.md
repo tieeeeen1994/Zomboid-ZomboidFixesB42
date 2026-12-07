@@ -33,6 +33,15 @@ game).
       `first` and `ownedFor` of many seconds, `target=<owner>(owner)` = the target rule gave it to a client that never
       built it (fix: keep the target rule within the owner client's loaded area, or hand over a silent zombie);
       `ownedFor=0s` = just made real / handed over (look at the population manager instead).
+      2026-12-07: **cause settled** (server logs of 12-05 / 12-06, CLAUDE.md "Zombie sync"): a pooled zombie keeps its
+      old owner (`resetForReuse` never clears it), so a reused one whose old owner is picked again is never put on
+      that player's list: on the server only, sent to nobody, until another player takes it over.
+      2026-12-08: fix built (`server/*_ZombiePopIn.lua`, option `ZombiePopIn`, 4.2.4, both version folders; checked
+      in lupa only). Played solo on the staged server 2026-12-08 (55 min): horde of 5 all shown, 0 `pop-in silent`,
+      0 `moveZombie: There are no zombies in nz.zombies.` (12-06: 2,238), nothing seen popping in. Still to do: one
+      session with a second player (a separate connection; split-screen shares one): hordes of 5 beside each where an
+      earlier horde was killed, then bring the players together; same three checks. Then drop
+      `[BETA]` / "(beta)" (Sandbox.json, README, forum.txt, mod.info) and set `ZombiePopInLog` back off on the server.
 - [ ] 42.22 pen catch-up gap without the Java add-on: an animal the worker puts back after its zone's `doMeta` stays
       frozen (`fromMeta`) until the next away and return (~7% of returns in the lupa port). BabyAnimalCatchUp rescues
       babies only; the Java `AnimalPenCatchUp` fixes it for every animal on servers that run the add-on.

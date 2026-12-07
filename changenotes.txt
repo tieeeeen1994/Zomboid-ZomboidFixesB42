@@ -1,0 +1,4 @@
+4.2.4
+
+- Servers: zombies no longer stand unseen by everyone and then appear out of nowhere next to players. The server reused a killed zombie with its old owner and never told that player's game about it, so nobody saw it until another player came close; admin hordes could miss most of their zombies the same way. Option: [BETA] Zombies No Longer Appear Out Of Nowhere.
+- Ready for 42.23 (the pre-release branch): the mod has its own 42.23 folder, which the game picks by itself. Baby animals catch up once is left out there, since 42.23 fixed it. The Java add-on works on both 42.22 and 42.23.

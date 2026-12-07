@@ -1397,6 +1397,31 @@ Traced 2026-11-28 / 29 and 2026-12-05 for zombies appearing next to players on t
   zombie owned by a player's client that has not built it, so never sent or relayed until that player comes close;
   4.2.2's server lines (`pop-in silent` before, `pop-in relay` with `ownerGap` / `ownedFor` / `target=...(owner)` at the
   pop-in) settle it.
+- **Cause (settled 2026-12-07, 42.22.2; same code in 42.23.0-RC2; fixed by `server/*_ZombiePopIn.lua`, option
+  `ZombiePopIn`, built 2026-12-08, beta until played on the server, see TODO.md)**: zombies are
+  pooled (`VirtualZombieManager.reusableZombies`). `IsoZombie.removeFromWorld` sets `onlineId = -1` and calls
+  `moveZombie(this, null, null)`, whose branch for a dead zombie clears the owner only when `realState` is OnGround,
+  and `resetForReuse` never clears it (`NetworkZombieComponent.authOwner`), nor `lastChangeOwner`: a killed zombie
+  goes into the pool still owned. `getZombieAuth` (every `postupdate`, every fully connected connection) drops an ID
+  -1 zombie from its owner's list. Made real again (new ID), `updateAuth` keeps the old owner unless another player is
+  1.618 x closer or targeted, and `moveZombie` does nothing when `getOwner() == to`: the zombie is never put back on
+  that connection's list, so it is in no `ZombieList`, its owner's client never hears of it and never sends it, and
+  nothing is relayed. It stands on the server only, unseen by everyone, until the owner changes (another player
+  closer, the owner out of range and back, a disconnect); then it appears at once and vanilla logs `moveZombie: There
+  are no zombies in nz.zombies.` (2,238 lines in the 2026-12-06 session, present in 248 of the server's 469 log
+  folders). Seen 2026-12-07 00:20: three hordes of 5 spawned beside three players, 6 shown, the other 9 logged
+  `pop-in silent ... owner=jenek ownedFor=1254..1576s never-sent` 6 s after they were made, 2-6 tiles from everyone.
+  `Events.OnZombieCreate(zombie)` fires in `createRealZombieAlways` (server too) right before the new ID is given, so
+  server Lua clears the owner there (`setOwner(nil)`, `setOwnerPlayer(nil)`; `updateAuth` then treats it as new and
+  `moveZombie` puts it on a list). A zombie pooled and reused within one server update is still on the old list and
+  gets a second entry; vanilla heals that: a packet from a connection that does not own the zombie runs
+  `NetworkZombieManager.recheck` (`NetworkZombiePacker.parseZombie`), which drops every entry of that connection's
+  list it does not own. `NetworkZombieManager` is not exposed to Lua.
+  Reading the logs: a relay line is only printed for the first relay to a connection or one after 5 s, and the
+  connection's own zombies are skipped, so nearly every `pop-in relay` is a plain hand-over between players standing
+  together (`ownedFor=0s`); and 719 of the 769 client `pop-in id=` lines of 12-01 to 12-07 were the user's own admin
+  horde spawns (the server's `*_admin.txt` "created a horde" lines, same place, same seconds), most of the rest the
+  arrival after an admin teleport. The 12-05 reading of "clusters of another player's zombies" was those spawns.
 - `ZombieCountOptimiser` (sandbox `ZombieConfig.ZombiesCountBeforeDelete`, default 300): above that many zombies sent
   to one connection, deletes target-less outdoor zombies farther than (relevantRange - 2) x 10 tiles from every
   player. Indoor zombies are added when a server cell (8 x 8 chunks) loads (`ServerMap.ServerCell`), not when a room
