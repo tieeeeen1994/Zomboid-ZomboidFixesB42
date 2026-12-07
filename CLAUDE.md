@@ -324,7 +324,17 @@ puts the hub's JDK 25 and python3 shim on PATH and sets `PZ_DIR`, `ZOMBOID`, `VI
 on a fresh login for any branch unless `+app_info_update 1` comes first. `unzip 'zombie/*'` extracts only the top
 package on Windows (134 of ~5100 classes): use `jar xf <jar> zombie`.
 
-On the Mac: no decompiler is installed. Vineflower handles the Java 25 classes (CFR 0.152 also works for single classes):
+**On the Mac: the hub is `~/ZomboidHub`** (set up 2026-12-07, same layout and script names; `~/Zomboid` is the
+game's cache folder there). `42.22` = the installed 42.22.2 (Steam build 26486631), `42.23` = the dedicated server's
+`pre-release` branch (build 27118802, 42.23.0-RC2, downloaded to `servers/pre-release/`, 6.8 GB); `tools/` holds
+Vineflower, Temurin JDK 25 (aarch64) and the native macOS steamcmd. `fetch.sh` uses that steamcmd with
+`+@sSteamCmdForcePlatformType linux` (the jar is the same on every platform): steamcmd in Docker (amd64 image) segfaults
+at "Loading Steam API" under emulation on Apple Silicon. On the Linux server the jar is in `java/` and `media/` one
+level up (`decompile.sh` looks in both). This repo's `local/env.sh` sources the hub's `env.sh`, so `java/build.sh`
+builds and checks against both jars here too. Vineflower fails one method of 42.23's `RequestDataPacket` (the file
+carries a "Couldn't be decompiled" comment; use CFR for it).
+
+The plain commands behind `decompile.sh`, should the hub be missing (CFR 0.152 also works for single classes):
 
 ```sh
 JAVA=".../Project Zomboid.app/Contents/PlugIns/jre-aarch64/Contents/Home/bin/java"
