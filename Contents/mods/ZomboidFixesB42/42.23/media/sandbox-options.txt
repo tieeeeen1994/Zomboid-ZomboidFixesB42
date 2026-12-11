@@ -255,6 +255,14 @@ option ZomboidFixesB42.GunworksGripSync
     translation = ZomboidFixesB42_GunworksGripSync,
 }
 
+option ZomboidFixesB42.GunworksFireRateCatchUp
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_GunworksFireRateCatchUp,
+}
+
 option ZomboidFixesB42.BetterContainersSmartDeposit
 {
     type = boolean,

@@ -23,6 +23,7 @@ description=- Grab Eggs takes every egg in the nest box, also with Timed Action 
 description=- Guns of Marz tooltips wrap instead of stretching across the screen: attachments' gun lists and every Information line.
 description=- Guns of Marz guns show the magazine really in them, and its capacity, in their tooltip (jungle magazines: the side in the gun, plus the other side's rounds).
 description=- Gunworks guns with a held pose of their own (Heavy Ordnance's RPG, Guns of Marz's SMG and foregrip stances) keep it for players coming back into range, relogging or respawning.
+description=- Gunworks full-auto guns keep their rate of fire at low frame rates: each shot also fires the rounds the frame rate made it miss (beta).
 description=- Better Containers' Smart Deposit no longer freezes the game when a big stack is dragged onto its Proximity view.
 description=- Better Walkie Talkies no longer lags the game with thousands of items carried.
 description=- Plysken Attachments Reborn's bag attachment slot box fits the tooltip font size and goes under other mods' tooltip lines.

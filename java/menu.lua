@@ -11,7 +11,8 @@
     The item sits under PZ Optimization's (or under Options), pushing the rows below it down, as pzopt's own does; pzopt's
     fitMenuColumn fits the column, ours included. Main menu only, not the pause menu: a change applies at the next start.
 
-    Files (<Zomboid>/Lua, the only folder Lua can read and write): ZomboidFixesB42_java_status.txt, written by the agent
+    Files (<Zomboid>/Lua, read and written through the agent's zfixReadFile / zfixWriteFile, since 42.23.0-RC3 refuses
+    getFileReader / getFileWriter to Lua outside a mod folder): ZomboidFixesB42_java_status.txt, written by the agent
     at every start ("Option=on|off|skipped", skipped = the game code it edits has changed), lists the fixes and how they
     run now; ZomboidFixesB42_java.ini, written here on every click, holds the player's switches, which win over the game
     folder's java.ini at the next start. The search box keeps the rows holding every word typed (name, text or java.ini
@@ -81,17 +82,16 @@ local FONT_SMALL = getTextManager():getFontHeight(UIFont.Small)
 local FONT_MEDIUM = getTextManager():getFontHeight(UIFont.Medium)
 local FONT_LARGE = getTextManager():getFontHeight(UIFont.Large)
 
+-- zfixReadFile / zfixWriteFile: set by the agent (zfix.rt.MenuLua) before it runs this file; getFileReader /
+-- getFileWriter throw on 42.23 for Lua that belongs to no mod.
 local function readLines(name)
-    local reader = getFileReader(name, false)
-    if not reader then return nil end
+    local text = zfixReadFile(name)
+    if not text then return nil end
     local list = {}
-    while true do
-        local line = reader:readLine()
-        if not line then break end
+    for line in string.gmatch(text, "[^\r\n]+") do
         local id, value = string.match(line, "^%s*([%w_]+)%s*=%s*(%w+)")
         if id then list[#list + 1] = { id = id, value = value } end
     end
-    reader:close()
     return list
 end
 
@@ -263,13 +263,14 @@ end
 
 function ZfixMenuScreen:onTick(index, selected, fixIndex)
     self.fixes[fixIndex].on = selected
-    local writer = getFileWriter(SWITCH_FILE, true, false)
-    writer:write("# Written by the main menu's ZOMBOID FIXES screen. Read by the Java add-on at game start; these lines win over\r\n")
-    writer:write("# java.ini in the game folder. Delete this file to go back to java.ini.\r\n")
+    local text = {
+        "# Written by the main menu's ZOMBOID FIXES screen. Read by the Java add-on at game start; these lines win over\r\n",
+        "# java.ini in the game folder. Delete this file to go back to java.ini.\r\n",
+    }
     for _, fix in ipairs(self.fixes) do
-        writer:write(fix.id .. "=" .. tostring(fix.on) .. "\r\n")
+        text[#text + 1] = fix.id .. "=" .. tostring(fix.on) .. "\r\n"
     end
-    writer:close()
+    zfixWriteFile(SWITCH_FILE, table.concat(text))
 end
 
 function ZfixMenuScreen:render()

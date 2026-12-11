@@ -8,6 +8,18 @@ game).
 
 ## Open
 
+- [ ] Check on 42.23.0-RC4 or later (2026-12-11, built and checked offline: lupa against RC4's ModOptions.lua, a bare
+      Kahlua for the menu functions): the main menu's ZOMBOID FIXES screen opens, lists the fixes and a click writes
+      `Zomboid/Lua/ZomboidFixesB42_java.ini` (on RC3+ the old `getFileReader` threw there); and mod options of a mod
+      not loaded survive Apply and come back when it is loaded again. Also once on 42.22.2 (same jar and menu.lua).
+- [ ] Play `GunworksFireRateCatchUp` (beta, 2026-12-11): a 900+ rpm Gunworks gun in RealAuto, frame rate capped at
+      30 (and 60), single player and on the server: count rounds over a few seconds of fire against the rpm, ammo
+      left matches (client and server), zombies die about as fast as at high FPS, no change in burst or single fire.
+      Into a crowd lined up: one shot at low FPS should drop several zombies (extra projectiles); one zombie: it
+      takes the rounds' damage. On the server also an animal (server-rolled damage) and, if possible, a second
+      player (the server's extra damage lands one shot late: the command arrives after the hit packet). Watch the
+      server log for `Anti-cheat="HitWeapon"` lines, with and without the option (high rpm may trip it anyway).
+      Then drop `[BETA]` / "(beta)". Decide its home after: Guns of Tien, or a report to the Gunworks author.
 - [ ] Next release: redesign the main menu's ZOMBOID FIXES screen (java/menu.lua; the user finds the 4.0.0 one ugly,
       screenshot 2026-11-29). Seen in it: the main menu shows through the dim backdrop (its SCENARIOS button behind the
       list), the rows are a wall of full-length text with no grouping, the list and BACK float with no frame. Ideas: an

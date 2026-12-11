@@ -529,6 +529,10 @@ A Guns of Marz gun's tooltip names the magazine really in it, with its capacity,
 Option: [i]Gunworks Held Pose Sync[/i]
 Gunworks lets a gun mod give a gun a held pose of its own, such as Heavy Ordnance's RPG or Guns of Marz's SMG and foregrip stances. Gunworks only set that pose when the gun in a player's hands (or its foregrip) changed, and remembered it per player number rather than per character, so a player who left your range and came back, relogged or respawned, or a second split-screen player, was shown in the vanilla pose (the gun often off their hands) until they changed weapons. Each player's pose is now checked a few times a second and given back.
 
+[b]Gunworks full auto at low frame rates (beta)[/b]
+Option: [i][BETA] Gunworks Full Auto Rate At Low FPS[/i]
+The game can only fire a round every few frames, so Gunworks' full-auto guns fired slower than their rate of fire whenever the frame rate dropped: a 900 rpm gun managed about 450-600 at 30 FPS, and the faster the gun the more it lost. While you hold the trigger, each shot now also fires the rounds the frame rate made it miss: they leave the magazine as extra projectiles, so a shot into a crowd can hit as many targets as it fired rounds (zombies, players, animals), and rounds with no target of their own add their damage to the first hit (one zombie in front takes them all). The extra rounds fly along the same aim as the shot. In multiplayer the server takes the rounds and checks them against the gun's rate of fire. The sound, muzzle flash and casing still come once per shot, and burst fire is unchanged. Does nothing without Gunworks.
+
 [b]Better Containers Smart Deposit without freezes[/b]
 Option: [i]Better Containers Smart Deposit Without Freezes[/i]
 Better Containers' Smart Deposit (dropping items on its Proximity view) looked through every item of every nearby container once for each item dropped, and did it on every frame of the drag, so dragging a big stack next to full crates froze the game for 10 to 20 seconds at a time. Now each container is looked through once per drag. The items go to the same containers as before.

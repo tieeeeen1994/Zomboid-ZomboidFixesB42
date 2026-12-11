@@ -19,8 +19,9 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   <= the game version and `GameVersion.getInt` = major x 1e6 + minor x 1000 + patch, so 42.23.0-RC2 already loads `42.23`.
   Every fix goes into both, one `modversion` for both. 42.22 is the current stable build and 42.23 only a pre-release;
   `42.20` is in a feature freeze already: fixes, and a feature only when really needed. Once 42.23 goes stable, `42.20`
-  stays as it is and work goes on in `42.23` only. Only Zomboid Fixes has a `42.23` folder; another mod gets
-  one only when it needs a 42.23-only change (its `42` / `42.20` folder loads on both). The Java jar is one for both
+  stays as it is and work goes on in `42.23` only. Zomboid Fixes and Tien's Generator Manager (vanilla's fridge plug,
+  2026-12-11) have a `42.23` folder; another mod gets one only when it needs a 42.23-only change (its `42` / `42.20`
+  folder loads on both). The Java jar is one for both
   builds and ships in `42.20/java` only: each patch lists both builds' fingerprints, `fixed:<fingerprint>` marks a build
   whose own code already does the edit (logged "not needed", not counted as skipped), runtime helpers ask
   `zfix.rt.Build.V42_23` or use reflection for members only one build has; `java/build.sh` also compiles against and
@@ -107,6 +108,25 @@ Traced 2026-12-06 / 07 in 42.23.0-RC2 (`pre-release` branch, Steam build 2711880
   wrapper of the global writer redirects vanilla's file: `*_KeepModOptions.lua` (42.23 folder) wraps the
   `LuaFileWriter` class's write / writeln / close instead. `disallowModCallers` blocks 19 save / file globals for
   mod callers (none used).
+- **RC3 / RC4 storage changes** (re-traced 2026-12-11 in 42.23.0-RC4, Steam build 27293642, on the second Windows PC's
+  hub `C:\Users\jenek\ZomboidHub`): the legacy globals (`getFileWriter`, `getFileReader`, `getFileOutput`,
+  `getFileInput`, `cacheFileExists`, `listFilesInZomboidLuaDirectory`) go through `LuaManager.legacyModStorage`: the
+  nearest Lua frame with an origin, and **throw** `IllegalStateException` ("only for mods") when it belongs to no mod
+  (game folder files: `ZomboidFileSystem.getModIdForFile` = null). Vanilla no longer calls them: its own files are the
+  `GameFile` enum (`GameFile.MOD_OPTIONS`, `KEYS_B42`, `LAYOUT`, `CHEAT_PANEL`... `:lines()` = Java list for `iter`,
+  `:writer()` = `LuaFileWriter`, `:exists()`, always `Zomboid/Lua`), looked up as a global at each call in
+  ModOptions.lua and MainOptions.lua. New for mods: `getModStorage([modId])` (`ModStorage`: `writer`, `appender`,
+  `reader`, `dataOutput`, `dataInput`, `exists`, `delete`, `list`; another mod's id only while that mod is on the call
+  stack), `getCallingModId()`, mod.info `renamedFromId`; a mod id outside A-Z a-z 0-9 with single `_ . -` separators
+  gets no storage (all of ours pass). `disallowModCallers` and `getModFileWriter` are gone. So `java/menu.lua` reads and
+  writes its two files through `zfixReadFile` / `zfixWriteFile`, Java functions `zfix.rt.MenuLua` sets before running
+  it (both builds), and `*_KeepModOptions.lua` (42.23 folder) reads and writes both files only through `GameFile`
+  (splits glued lines in the file itself before vanilla's load). Cheats: `ExtraInfoPacket` is now server -> client only; `sendPlayerExtraInfo` sends a
+  `CheatsPacket` (a `PlayerCheats` set; the server refuses each flag the role lacks on its own, echoes to everyone,
+  `RefreshCheats`). Events `OnDoTileBuilding2/3` renamed `_Keyboard` / `_Joypad` (unused). Manual chambering:
+  `ISChamberRound` (key, radial, inventory menu; queued after a reload at Reloading >= 5 for `isRackAfterShoot` guns).
+  `ISMoveableSpriteProps:getScrapItemsList` takes a second argument (Skill Mastery's wrapper passes `...`).
+  `Commands.player.setWeight` now needs `CanModifyPlayerStatsInThePlayerStatsUI`. Every Java patch still matches RC4.
 - Admin tag: `IsoPlayer.calculateShowAdminTag` is gone, `isShowAdminTag()` is computed live (ghost mode no longer
   counts), `setShowAdminTag` is empty. The 42.23 `*_AdminTag.lua` still gives both modes: Every Cheat raises the
   farming cheat (health without UseFarmingCheat) on a player with an uncounted cheat from OnTick (last Lua before the
@@ -323,6 +343,13 @@ puts the hub's JDK 25 and python3 shim on PATH and sets `PZ_DIR`, `ZOMBOID`, `VI
 `local/env.sh` holds only its own machine settings and sources the hub's. steamcmd answers "Missing configuration"
 on a fresh login for any branch unless `+app_info_update 1` comes first. `unzip 'zombie/*'` extracts only the top
 package on Windows (134 of ~5100 classes): use `jar xf <jar> zombie`.
+
+**On the second Windows PC (no D: drive): the hub is `C:\Users\jenek\ZomboidHub`** (set up 2026-12-11; `env.sh`, the
+repo's `local/env.sh` sources it). `42.22` = the installed 42.22.2 (its `media/lua` also holds pzopt's own `pzopt/`
+files), `42.23` = the dedicated server's `pre-release` branch (42.23.0-RC4, build 27293642, `servers/pre-release/`);
+`tools/` holds Vineflower, Temurin JDK 25 and the native Windows steamcmd (exits with code 7 after updating itself on
+its first run: run it again). No `decompile.sh` / `fetch.sh` there yet: the steps are the plain commands below with
+Python's `zipfile` for extracting (no `unzip` in Git Bash).
 
 **On the Mac: the hub is `~/ZomboidHub`** (set up 2026-12-07, same layout and script names; `~/Zomboid` is the
 game's cache folder there). `42.22` = the installed 42.22.2 (Steam build 26486631), `42.23` = the dedicated server's
@@ -2798,6 +2825,34 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   follows installed parts (`RegisterForegrip(s)` → "Foregrip" on any gun; a gun's `variants` → "ForegripSMG"), so it
   changes with a foregrip too; the per-check `GetGripForGun` call already covers that (re-checked 2026-11-23, the
   `lastGripByOnlineId` early return is still in Gunworks).
+- `shared/ZomboidFixesB42_GunworksFireRate.lua` (option `GunworksFireRateCatchUp`, beta, 2026-12-11, at the user's
+  request for testing; by the gun-fix rule it belongs in a gun mod or upstream in Gunworks): a full-auto shot costs
+  3-4 frames whatever the rpm (Attack hook once per player update while `CanAttack`, then the actiongroup's
+  `ranged` substate in and out on `ActiveAnimFinishing`; Gunworks' clips are shorter than their 0.15 s blend out),
+  and `RateOfFire.canFire` drops what a late shot owed. A `canFire` wrapper counts the intervals a RealAuto shot
+  came late while the trigger stays down (max 10). Those rounds fly as extra projectiles: `MaxHitCount` x (1 + owed)
+  for that shot (`calculateHitInfoList` keeps the first MaxHitCount valid ballistics targets; raised in the canFire
+  wrapper, before Gunworks' `DoAttack` -> `pressedAttack` builds the list, and again in `OnWeaponSwingHitPoint`, before
+  `attackCollisionCheck` rebuilds it; back on the next OnTick), so each round can hit a target of its own, rolled by
+  vanilla on both sides. Rounds with no target of their own (rest = 1 + owed - ceil(targets / MaxHitCount), targets =
+  `getHitInfoList():size()` from `pressedAttack`, still that list in `OnWeaponSwingHitPoint`) raise the first hit's
+  damage x (1 + rest), back at that gun's first `OnWeaponHitCharacter` (fired in `IsoGameCharacter.Hit` after the
+  hit's damage was rolled). Gunworks spread grows per round. MP: the server keeps a client's damage only on zombies
+  and only 0-200 (`fields/hit/Hit.process`), so every full-auto shot sends `gunworksExtraRounds {itemId, n, rest}`;
+  the server takes the rounds at once (owns the count, keeps one for onShoot), caps n by the rpm (rounds bank at the
+  rpm, max 11, a shot spends 1 + n) and raises its own gun's first hit by rest for that player's next hit packet
+  (`PlayerHitPacket.processServer` fires `OnWeaponSwingHitPoint` with the server's item right before rolling).
+  `PlayerHit` is priority 0 (IMMEDIATE), `ClientCommand` 1 (HIGH), so the command usually arrives after the shot's own
+  hit packet and the server's part lands one shot late. SP: rounds leave on the next OnTick, after vanilla's onShoot.
+  Lua cannot fire a shot of its own (`CombatManager` and `BallisticsController` not exposed; `sendHitPlayer` is
+  players only). `ProjectileCount` only counts with `rangeFalloff`, which doubles every hit (`getRangeDel` 1 -> 2,
+  `processHitDamage` = damage x it). Server `AntiCheatHitWeapon` (`AntiCheatHit`, default 2 = kick after 2 strikes,
+  `CantBeKickedByAnticheat` roles only lose the packet): hits of the server copy's `ProjectileCount x MaxHitCount`
+  (`max(3, ...)` with sandbox MultiHitZombies) x 3 per 450 ms, 45 ms for fire mode "Auto" but Gunworks' "RealAuto"
+  takes the 150 ms branch, so a gun with MaxHitCount 1 passes 400 rpm of hits at most: high-rpm full auto into a crowd
+  may trip it at any frame rate (not checked in a server log); this fix sends no more hits per second than a high
+  frame rate player. Checked in lupa (10 fps 1200 rpm, 3 s: 55 of 60 rounds, 10 without; one target 10 hits carrying
+  55 rounds' damage, 20 targets 55 hits; an MP pair, a client claiming 10 owed every shot stays at the gun's rate).
 - `shared/ZomboidFixesB42_ScriptFixes.lua` + `*_ItemFixesClothing/Weapons/Food.lua`: item and recipe data fixes, behind
   `ItemDataFixes` / `RecipeFixes`, applied once at `OnLoadMapZones` (a changed option waits for the next world load)
   (`ScriptFixes.register(option, name, apply)`, several fixes per option, `name` for the log;
