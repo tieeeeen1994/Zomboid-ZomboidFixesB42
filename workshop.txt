@@ -10,5 +10,7 @@ description=
 description=The full list of fixes, what each one does and which sandbox option turns it off is in the pinned thread in the Discussions tab.
 description=
 description=Licensed under the GNU GPL v3.
+description=
+description=[url=https://ko-fi.com/tieeeeen1994][img]https://i.imgur.com/30OK0zE.png[/img][/url]
 tags=Build 42;Misc;Multiplayer;QoL
 visibility=public
