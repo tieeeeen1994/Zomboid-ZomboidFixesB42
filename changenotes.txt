@@ -1,0 +1,4 @@
+4.3.0
+
+- Gunworks full-auto guns keep their rate of fire at low frame rates (beta): the game fires at most one round every few frames, so a 900 rpm gun managed about 450-600 at 30 FPS. Each shot now also fires the rounds it missed: they leave the magazine as extra projectiles, each can hit another target, and the rest add their damage to the first hit. In multiplayer the server checks them against the gun's rate of fire. Sandbox option: [BETA] Gunworks Full Auto Rate At Low FPS.
+- Build 42.23 (release candidate 4): Keep Mod Options and the Java add-on's main menu screen follow the game's new mod file storage.
