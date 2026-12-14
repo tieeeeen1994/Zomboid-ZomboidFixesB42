@@ -26,6 +26,7 @@ Zomboid Fixes B42.23 is a set of fixes for Project Zomboid Build 42.22.2 and 42.
 - Gunworks full-auto guns keep their rate of fire at low frame rates: the game fires at most one round every few frames, so a 900 rpm gun managed about 450-600 at 30 FPS; each shot now also fires the rounds it missed (they leave the magazine as extra projectiles: each can hit another target, and the rest add their damage to the first hit) (beta).
 - Better Containers' Smart Deposit no longer freezes the game for seconds when a big stack is dragged onto its Proximity view next to full containers; the items go where they went before.
 - Better Walkie Talkies no longer checks every carried item on every tick, which lagged the game with thousands of items carried.
+- A switched-on radio on your belt, in another hotbar slot or on your back no longer plays static the whole time nothing is being broadcast; a carried radio only makes static while it is in your hand. Broadcasts and voice chat are still heard (Build 42.23 only, beta).
 - Plysken Attachments Reborn's bag attachment slot box is drawn at the tooltip's font size (the slot names no longer overlap or spill out of the box with bigger fonts) and under the lines other mods add to a bag's tooltip, such as Dynamic Backpack Upgrades' upgrade slots, in any load order.
 - Grab amount... between Grab one and Grab all takes exactly as many items from a stack as you type, in loot windows and search mode.
 - Empty slices are left out of the firearm radial menu, so it only shows what can be done.

@@ -1,0 +1,3 @@
+4.3.2
+
+- New (beta, Build 42.23 only): a switched-on radio on your belt, in another hotbar slot or on your back no longer plays static the whole time. It only makes static while it is in your hand; broadcasts and voice chat are still heard. Sandbox option: [BETA] No Radio Static Unless In Hand, on by default.

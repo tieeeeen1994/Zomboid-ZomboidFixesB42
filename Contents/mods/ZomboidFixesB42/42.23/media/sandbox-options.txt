@@ -279,6 +279,14 @@ option ZomboidFixesB42.BetterWalkieTalkiesScan
     translation = ZomboidFixesB42_BetterWalkieTalkiesScan,
 }
 
+option ZomboidFixesB42.QuietAttachedRadios
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_QuietAttachedRadios,
+}
+
 option ZomboidFixesB42.TooltipStacking
 {
     type = boolean,

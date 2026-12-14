@@ -2779,6 +2779,12 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   "Vehicle top speed"); 4.2.3: brake parts x 1, `brakeAssist 0.8` g as a central force while `isBraking()`,
   `grip 1.5` front / `gripRear 1.8` (rears carry engine and brakes). Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
+- `client/*_RadioStatic.lua` (option `QuietAttachedRadios`, 42.23 folder only, beta, 2026-12-15): mutes the static of the
+  `getEquipedRadio()` that is not in a hand (the game counts a switched-on radio in a hotbar slot or on the back as
+  equipped). `DeviceData.updateEmitter` restarts a stopped `RadioStatic` with a `RadioZap` every update, so it sets
+  `device:getEmitter():setVolumeAll(0)` instead, which lasts because the game leaves the volume of sounds with a
+  `DeviceVolume` parameter alone. Checked in the real FMOD banks (a small Java harness on the game's jar, run from the
+  game folder: `FMODManager.instance.init()`, `getEventDescription`): the loop keeps playing at volume 0.
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`
   (`DoParam` BodyLocation + CanBeEquipped at OnLoadMapZones), placed after webbing in that order; each copies every

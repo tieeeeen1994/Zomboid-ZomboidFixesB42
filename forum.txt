@@ -541,6 +541,10 @@ Better Containers' Smart Deposit (dropping items on its Proximity view) looked t
 Option: [i]Better Walkie Talkies Without Inventory Lag[/i]
 Better Walkie Talkies checked every item you carry on every tick to find your walkie talkies, about a tenth of the game's time with a few thousand items carried. Now it follows the radios it has found and only looks through the whole inventory when the number of items changes, and once a second. The radios behave the same.
 
+[b]No radio static unless in hand (Build 42.23 only, beta)[/b]
+Option: [i][BETA] No Radio Static Unless In Hand[/i]
+A switched-on radio on your belt, in another hotbar slot or on your back played static the whole time nothing was being broadcast. Now a radio you carry only makes static while it is in your hand. Broadcasts and voice chat are still heard, and the radio still receives, uses its battery and attracts zombies as before. Radios placed in the world and in vehicles are not changed.
+
 [b]Bag attachment slots tooltip box[/b]
 Option: [i]Bag Attachment Slots Tooltip Box[/i]
 Plysken Attachments Reborn's bag attachment slot box is drawn at the tooltip's real font size, so with a bigger font size the slot names no longer overlap each other or spill out of the box. It also starts under the lines other mods add to a bag's tooltip, such as Dynamic Backpack Upgrades' or Tien's Bag Upgrades' upgrade slots, whichever mod loads first.
