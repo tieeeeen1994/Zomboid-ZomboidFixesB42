@@ -1,6 +1,6 @@
-[h1]Zomboid Fixes B42.22.2: what every fix does[/h1]
+[h1]Zomboid Fixes B42.23: what every fix does[/h1]
 
-A set of fixes for Build 42.22.2, mostly for multiplayer. Install it on both the server and the clients.
+A set of fixes for Build 42.22.2 and 42.23, mostly for multiplayer. Install it on both the server and the clients.
 
 Every fix can be turned off on the [b]Zomboid Fixes[/b] page of the sandbox settings, and is on by default unless it says otherwise. Each one below names its option; the item and recipe fixes share two options. If you are updating from a version before 3.0.0, check [i]Admin Tag[/i], [i]Item Data Fixes (Requires Restart)[/i] and [i]Recipe And Repair Fixes (Requires Restart)[/i]: they replace older options and start at their default.
 
@@ -642,7 +642,7 @@ Host on the main menu starts the game's server as a separate program, and the ga
 
 [b]Requirements[/b]
 [list]
-[*]Project Zomboid Build 42.22.2. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
+[*]Project Zomboid Build 42.22.2 and 42.23. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
 [*]The Zomboid Fixes mod, subscribed and downloaded (the add-on ships inside it).
 [*]On the game: [url=https://github.com/xD3I/PZ_Optimization]PZ Optimization[/url], installed first by its own guide, including its Steam launch option. The Java add-on loads right after it and uses that same launch option.
 [*]A dedicated server needs neither PZ Optimization nor a launch option (PZ Optimization is not for servers). Windows: PowerShell, built in. Linux: bash and Python 3.

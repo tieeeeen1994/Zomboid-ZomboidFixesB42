@@ -25,7 +25,7 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   builds and ships in `42.20/java` only: each patch lists both builds' fingerprints, `fixed:<fingerprint>` marks a build
   whose own code already does the edit (logged "not needed", not counted as skipped), runtime helpers ask
   `zfix.rt.Build.V42_23` or use reflection for members only one build has; `java/build.sh` also compiles against and
-  checks the hub's `D:\Zomboid\42.23` jar.
+  checks every jar in the hub (`42.2*`).
 - **Release check on a real start** (2026-11-29, after 4.0.0 shipped FastForwardItems half applied while every offline
   check passed): before calling a release ready, start the dedicated server (~/bin scripts over SSH) and run
   `zfix.Check --log <agent.log>` (`java -cp "zfix-agent.jar;projectzomboid.jar" zfix.Check --log ...`): every patch of a
@@ -98,6 +98,9 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 - The user's PC: an NVIDIA "Prefer layered on DXGI swapchain" setting fixed borderless Alt+Tab freezes (not a mod bug).
 
 ## 42.23 changes that touch this mod
+
+**42.23.0 is stable since 2026-12-14** (revision bda9fe80f6, game build 27379912, server 27379959); the Windows hub's
+`42.23` is that jar since 2026-12-15. Every Java patch matches it.
 
 Traced 2026-12-06 / 07 in 42.23.0-RC2 (`pre-release` branch, Steam build 27118802, hub `D:\Zomboid\42.23`; its
 `lua-changes.txt`, `lua-hooks.txt`, `java-names-gone.txt` list the diff against 42.22.2).
@@ -208,7 +211,7 @@ premain loads no game class. Toggles: `<Zomboid>/Lua/ZomboidFixesB42_java.ini` (
 in `media/lua` would be, the game's `SandboxVars.lua` exemption compares a lowercased path and never matches; its lines win; `<Zomboid>` = `-cachedir=` from
 `sun.java.command` else user.home/Zomboid), then `<game>/ZomboidFixesB42/java.ini` (servers); the agent writes
 `<Zomboid>/Lua/ZomboidFixesB42_java_status.txt` (`Option=on|off|skipped`, rewritten when a patch skips), from which the
-screen builds its rows, so a new fix needs only its name and text in menu.lua's `FIXES` (English: no mod
+screen builds its rows (deleted by a shutdown hook and by both uninstallers since 4.3.1: a leftover one, after an uninstall or a game update resetting the launcher JSON, kept the Lua fixes stepped aside through `javaFixOn` with no Java fix running, found 2026-12-15), so a new fix needs only its name and text in menu.lua's `FIXES` (English: no mod
 translations at the main menu). `java.ini`: `Option=true` (missing = off; the shipped
 file has every fix on). `java/build.sh` (JDK 25 + PZ_DIR from the modding hub `D:\Zomboid\env.sh`, which the repo's gitignored `local/env.sh` sources; build.sh sources that) compiles into the
 gitignored `Contents/.../42.20/java/` and runs `zfix.Check` (fingerprint + JVM verifier) against the installed jar;

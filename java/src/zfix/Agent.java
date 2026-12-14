@@ -58,7 +58,7 @@ import zfix.patches.InstantTransfers;
  *
  * A player's own switches: <Zomboid>/Lua/ZomboidFixesB42_java.ini, written by the Lua mod's page in Options > Mods; any
  * line there wins over java.ini. Beside it the agent writes ZomboidFixesB42_java_status.txt, one "Option=on|off|skipped"
- * line per fix (skipped = its game code differs), which that page reads. <Zomboid> is the game's cache folder: the
+ * line per fix (skipped = its game code differs), which that page reads, and deletes it when the game closes. <Zomboid> is the game's cache folder: the
  * -cachedir= argument, else user.home/Zomboid (ZomboidFileSystem.getCacheDir). Lua can only read and write there.
  */
 public final class Agent {
@@ -123,6 +123,15 @@ public final class Agent {
       boolean server = System.getProperty("sun.java.command", "").startsWith("zombie.network.GameServer");
       if (!server && Files.isDirectory(luaDir)) {
          statusFile = luaDir.resolve("ZomboidFixesB42_java_status.txt");
+         // Gone with the game, or the next start without the agent (uninstalled, or a game update reset the launcher
+         // file) would read this run's "on" lines and keep the Lua fixes off with no Java fix in their place (found
+         // 2026-12-15). A crash still leaves the file; the next start with the agent rewrites it.
+         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+               Files.deleteIfExists(statusFile);
+            } catch (Throwable ignored) {
+            }
+         }, "zfix-status"));
       }
       for (Patch p : PATCHES) {
          STATUS.put(p.option(), "true".equalsIgnoreCase(ini.getProperty(p.option(), "").trim()) ? "on" : "off");

@@ -29,9 +29,10 @@ bad=$(find "$here/../Contents" -type f \( -name "*.exe" -o -name "*.dll" -o -nam
 # the game folder on the class path too: PZ Optimization's own classes (pzopt/...) live there
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")$sep$(win "$PZ_DIR")" zfix.Check "$(win "$PZ_DIR/projectzomboid.jar")"
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")" zfix.rt.CraftItemIndex
-# The other build the one jar must work on (42.23, from the modding hub): the sources must compile against it (a helper
-# reading a field that build dropped would only fail in play) and every patch must match it or be marked fixed:.
-for jar in ${PZ_HUB:+"$PZ_HUB/42.23/projectzomboid.jar"}; do
+# Every build in the modding hub (42.22 and 42.23: the one jar must work on both, whichever the installed game is): the
+# sources must compile against it (a helper reading a field that build dropped would only fail in play) and every patch
+# must match it or be marked fixed:.
+for jar in ${PZ_HUB:+"$PZ_HUB"/42.2*/projectzomboid.jar}; do
   [[ -f "$jar" ]] || continue
   echo "== $jar"
   rm -rf "$build/other"; mkdir -p "$build/other"

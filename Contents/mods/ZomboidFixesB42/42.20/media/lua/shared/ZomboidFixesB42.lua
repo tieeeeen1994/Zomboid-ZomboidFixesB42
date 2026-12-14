@@ -161,7 +161,7 @@ ZomboidFixesB42.CMD_REMOVE_ITEM_TOOL_DONE = "removeItemToolDone"
 ZomboidFixesB42.FAST_FORWARD_SPEEDS = { 1, 5, 20, 40 }
 
 --[[ The optional Java add-on's fixes on this machine. Its agent writes Zomboid/Lua/ZomboidFixesB42_java_status.txt at
-    every start, one "Option=on|off|skipped" line per fix (on = switched on in java.ini or the main menu's ZOMBOID FIXES
+    every start and deletes it when the game closes, one "Option=on|off|skipped" line per fix (on = switched on in java.ini or the main menu's ZOMBOID FIXES
     screen; skipped = written when the fix met other game code than it was made for, as its class loaded). A Lua fix
     that a Java fix replaces asks here and steps aside where the Java one runs. Read on the first question after Lua
     loads (in game, so the classes these fixes edit have loaded by then); no file = no Java add-on, every answer false.

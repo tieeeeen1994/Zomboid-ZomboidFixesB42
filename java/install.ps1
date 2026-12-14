@@ -56,6 +56,8 @@ foreach ($name in 'StartServer64.bat', 'StartServer64_nosteam.bat', 'ProjectZomb
 
 if ($Uninstall) {
   if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+  # The agent's list of running fixes: left behind it would keep the Lua versions of those fixes off.
+  Remove-Item -LiteralPath (Join-Path $env:USERPROFILE 'Zomboid\Lua\ZomboidFixesB42_java_status.txt') -Force -ErrorAction SilentlyContinue
   Write-Host "Removed. If your Steam launch option names $dst\launch.cmd, clear it, or the game will not start."
   return
 }

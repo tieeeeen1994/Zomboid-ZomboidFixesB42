@@ -61,6 +61,8 @@ PY
   uninstall)
     edit_json remove
     rm -rf "$dst"
+    # The agent's list of running fixes: left behind it would keep the Lua versions of those fixes off.
+    rm -f "$HOME/Zomboid/Lua/ZomboidFixesB42_java_status.txt"
     echo "removed $dst" ;;
   *) echo "usage: $0 install|uninstall" >&2; exit 2 ;;
 esac

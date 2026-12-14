@@ -1,4 +1,4 @@
-Zomboid Fixes B42.22.2 is a set of fixes for Project Zomboid Build 42.22.2, mostly for multiplayer. Install it on both the server and clients. Every fix is on by default and can be turned off in the sandbox options; the few that are off by default say so.
+Zomboid Fixes B42.23 is a set of fixes for Project Zomboid Build 42.22.2 and 42.23, mostly for multiplayer. Install it on both the server and clients. Every fix is on by default and can be turned off in the sandbox options; the few that are off by default say so.
 
 - Changing an animal's gender in the animal info window also changes its model and type, and no longer reverts for other players.
 - The foraging debug menu can add, move and refresh icons, and added icons can be picked up.
@@ -153,7 +153,7 @@ A few fixes cannot be made in Lua, so they come as a small Java add-on that ship
 
 **Requirements**
 
-- Project Zomboid Build 42.22.2. On another build each Java fix checks the game's code first and skips itself (it says so in `ProjectZomboid/ZomboidFixesB42/agent.log`).
+- Project Zomboid Build 42.22.2 and 42.23. On another build each Java fix checks the game's code first and skips itself (it says so in `ProjectZomboid/ZomboidFixesB42/agent.log`).
 - The Zomboid Fixes mod, subscribed and downloaded (the add-on ships inside it).
 - On the game: [PZ Optimization](https://github.com/xD3I/PZ_Optimization), installed first by its own guide, including its Steam launch option. The Java add-on loads right after it and uses that same launch option.
 - A dedicated server needs neither PZ Optimization nor a launch option (PZ Optimization is not for servers). Windows: PowerShell, built in. Linux: bash and Python 3.
