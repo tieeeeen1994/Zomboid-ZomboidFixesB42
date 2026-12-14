@@ -26,7 +26,7 @@
 
 if isClient() then return end
 
-require "TimedActions/ISFixVehiclePartAction"
+require "Vehicles/TimedActions/ISFixVehiclePartAction"   -- moved there in 42.23 (old path only warns)
 
 local function isEnabled()
     local vars = SandboxVars and SandboxVars.ZomboidFixesB42

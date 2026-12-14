@@ -18,9 +18,10 @@
     the client did that on its copy and sends it too, this only keeps the server's
     copy right whatever arrives first.
 
-    Same checks as vanilla's packet: Edit Item (what the packet needs and what the
-    menu is offered for) and Add Item (what processServer acts on). Every delete is
-    logged. The other clients near a world container are told with
+    Same check as vanilla's packet: Edit Item (what the menu is offered for and what
+    42.23's DebugRemoveItem packet needs; 42.22's RemoveInventoryItemFromContainer
+    also wanted Add Item in processServer, which 42.23.0-RC4's no longer asks for,
+    traced 2026-12-14). Every delete is logged. The other clients near a world container are told with
     sendRemoveItemsFromContainer, which for bags in furniture often reaches nobody
     (see BagContentsSync, which re-sends the outermost bag when its option is on);
     the deleting client already removed them.
@@ -109,9 +110,9 @@ local function onDeleteItems(player, args)
     if not player or not isEnabled() then return end
 
     local role = player:getRole()
-    if not role or not role:hasCapability(Capability.EditItem) or not role:hasCapability(Capability.AddItem) then
+    if not role or not role:hasCapability(Capability.EditItem) then
         print("[ZomboidFixesB42] deleteItems refused for " .. tostring(player:getUsername())
-            .. ": needs the Edit Item and Add Item permissions")
+            .. ": needs the Edit Item permission")
         return
     end
     if type(args.ids) ~= "table" then return end

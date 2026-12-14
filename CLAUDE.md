@@ -127,6 +127,22 @@ Traced 2026-12-06 / 07 in 42.23.0-RC2 (`pre-release` branch, Steam build 2711880
   `ISChamberRound` (key, radial, inventory menu; queued after a reload at Reloading >= 5 for `isRackAfterShoot` guns).
   `ISMoveableSpriteProps:getScrapItemsList` takes a second argument (Skill Mastery's wrapper passes `...`).
   `Commands.player.setWeight` now needs `CanModifyPlayerStatsInThePlayerStatsUI`. Every Java patch still matches RC4.
+- **Workspace audit against RC4 (2026-12-14)**, every mod's live folder (42.23 where it has one, else 42): hooked
+  vanilla Lua functions, global Lua functions, Java names, events, requires, packets, file storage, scripts, anims.
+  Findings beyond this file's own: `sendRemoveItemFromContainer` sends nothing from a client (`LuaManager` ~12311,
+  server branch only; vanilla's debug delete uses the new `sendDebugRemoveItemFromContainer` = `DebugRemoveItem`
+  packet, Edit Item only, still one per item and capped by `PacketsCache.validateRate`), so `*_DeleteItems.lua`
+  (42.23 folder) collects both globals and Tien's Coolers clears carried spent ice by command. A server-run timed
+  action must now be a global class whose `SuperType` chain reaches `ISBaseTimedAction`
+  (`NetTimedAction` -> `LuaManager.getLuaClassDerivedFrom`; `BuildAction` the same with `ISBuildingObject`): every
+  mod's passes. A failed firearm hit roll on a zombie does full damage again (`CombatManager.getHitData` ~689 sets
+  `HitData.isMiss` instead of `ignoreDamage`; isMiss only stops XP, and server-rolled player / animal hits); Guns of
+  Tien's `FirearmMinimumDamage` was reworked for it. Gun crits roll per target again (`processHit` ~2928, local
+  wielder only, so not on a server): Guns of Tien's `FirearmCritRule` was reworked the same way. Sound `DesertEagleUnequip` was renamed `DesertEagleUnEquip`
+  (Guns of Tien renames it in item scripts on 42.23). `ISFixVehiclePartAction`'s old require path only warns:
+  `*_GasTankWelding.lua` (42.23) uses the new one. The audit scripts were throwaway; the method: function-level diff
+  of vanilla Lua, `@LuaMethod` global bodies, public method overloads, `@PacketSetting`, identifiers gone, each
+  matched against the mods' text.
 - Admin tag: `IsoPlayer.calculateShowAdminTag` is gone, `isShowAdminTag()` is computed live (ghost mode no longer
   counts), `setShowAdminTag` is empty. The 42.23 `*_AdminTag.lua` still gives both modes: Every Cheat raises the
   farming cheat (health without UseFarmingCheat) on a player with an uncounted cheat from OnTick (last Lua before the

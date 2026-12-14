@@ -49,9 +49,16 @@
     - After vanilla fills the menu, "One item" is pointed at the row under the mouse
       (the first selected item if the mouse is over none).
 
-    Not changed: vanilla offers the option for Edit Item but the server only acts
-    for Add Item, so a role with the first and not the second still deletes on its
-    own client only (admin and moderator have both).
+    42.23 (traced in 42.23.0-RC4, 2026-12-14): removeItem (~277) sends with the new
+    global sendDebugRemoveItemFromContainer (its own DebugRemoveItem packet, Edit
+    Item, a RemoveInventoryItemFromContainerPacket underneath, still one per item and
+    still capped per second: PacketsCache.validateRate rejects past the limit on a
+    client), and sendRemoveItemFromContainer sends nothing from a client any more. So
+    both globals are collected here (up to 4.3.0 only the old one was, which on 42.23
+    collected nothing and left vanilla's capped packets), and a container without an
+    address falls back to the debug send. The packet no longer needs Add Item on the
+    server, so neither does CMD_DELETE_ITEMS here. "One item" still deletes
+    listItems[1] (~362).
 --]]
 
 if not isClient() then return end
@@ -129,7 +136,7 @@ local function sendCollected(groups, order, playerObj)
         else
             -- No address the server could use: vanilla's packet per item.
             for _, item in ipairs(items) do
-                sendRemoveItemFromContainer(container, item)
+                sendDebugRemoveItemFromContainer(container, item)
             end
         end
     end
@@ -183,7 +190,8 @@ local function removeNow(items, player)
     local groups = {}
     local order = {}
     local vanillaSend = sendRemoveItemFromContainer
-    sendRemoveItemFromContainer = function(container, item)
+    local vanillaDebugSend = sendDebugRemoveItemFromContainer
+    local function collect(container, item)
         local group = groups[container]
         if not group then
             group = {}
@@ -192,6 +200,8 @@ local function removeNow(items, player)
         end
         group[#group + 1] = item
     end
+    sendRemoveItemFromContainer = collect
+    sendDebugRemoveItemFromContainer = collect
 
     local ok, err = pcall(function()
         for _, item in ipairs(items) do
@@ -204,6 +214,7 @@ local function removeNow(items, player)
     end)
 
     sendRemoveItemFromContainer = vanillaSend
+    sendDebugRemoveItemFromContainer = vanillaDebugSend
     -- Whatever was already removed locally must still reach the server.
     if playerObj then
         sendCollected(groups, order, playerObj)
