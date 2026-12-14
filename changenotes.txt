@@ -1,6 +1,0 @@
-4.3.1
-
-- Build 42.23: deleting many items at once from the inventory's debug menu reaches the server again. The game changed how it sends those deletes, so the fix stopped catching them, and part of a large selection could stay on the server. Only the Edit Item permission is needed now, as in the game itself.
-- Build 42.23: the gas tank welding fix loads from the game's new place for that file, without a warning in the log.
-- Java add-on: uninstalling it, or a game update switching it off, no longer leaves the Lua versions of its fixes turned off. The list of running Java fixes is now deleted when the game closes and when you uninstall.
-- Java add-on: checked against Build 42.23.0 stable and 42.22.2. The game update resets the launcher file, so run the installer again.
