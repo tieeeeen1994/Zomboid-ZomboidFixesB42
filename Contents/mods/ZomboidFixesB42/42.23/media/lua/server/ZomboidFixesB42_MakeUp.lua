@@ -8,6 +8,15 @@
     Only the sender's own make-up, found by item ID among their worn items and in
     their main inventory: the client's worn copy can be one SyncClothingPacket made
     (in no inventory, with the real item's ID), so either can be missing.
+
+    Leftovers: vanilla's applies and removals (42.23 still keeps both, see the shared
+    file) left every replaced or removed make-up hidden in the server's inventory,
+    0.2 weight each (MakeUp_* scripts), saved for good. Once per session, on the
+    first poll that sees a player online (every 2 s), every make-up in their main
+    inventory that no worn item has the ID of is removed and sent. Only then: while
+    the make-up window is open its preview takes the real make-up's place on the
+    server (SyncClothing), so a sweep during play could take a make-up the preview
+    only covers; a join has no window open.
 --]]
 
 if isClient() then return end
@@ -59,3 +68,53 @@ local function onClientCommand(module, command, player, args)
 end
 
 Events.OnClientCommand.Add(onClientCommand)
+
+local function removeLeftovers(player)
+    local worn = {}
+    local wornItems = player:getWornItems()
+    for i = 0, wornItems:size() - 1 do
+        local item = wornItems:get(i):getItem()
+        if item then worn[item:getID()] = true end
+    end
+    local inventory = player:getInventory()
+    local items = inventory:getItems()
+    local leftovers = {}
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if ZomboidFixesB42.isMakeUp(item) and not worn[item:getID()] then
+            table.insert(leftovers, item)
+        end
+    end
+    for _, item in ipairs(leftovers) do
+        sendRemoveItemFromContainer(inventory, item)
+        inventory:Remove(item)
+    end
+    if #leftovers > 0 then
+        print("[ZomboidFixesB42] Make-up: removed " .. tostring(#leftovers)
+            .. " leftover make-up item(s) from " .. tostring(player:getUsername()))
+    end
+end
+
+local POLL_MS = 2000
+local lastPoll = 0
+local swept = {}  -- player -> true, for the players online at the last poll
+
+local function onTick()
+    local now = getTimestampMs()
+    if now - lastPoll < POLL_MS then return end
+    lastPoll = now
+    if not isEnabled() then
+        swept = {}
+        return
+    end
+    local seen = {}
+    local online = getOnlinePlayers()
+    for i = 0, online:size() - 1 do
+        local player = online:get(i)
+        if not swept[player] then removeLeftovers(player) end
+        seen[player] = true
+    end
+    swept = seen
+end
+
+Events.OnTick.Add(onTick)

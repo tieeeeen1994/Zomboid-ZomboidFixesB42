@@ -164,9 +164,11 @@ Traced 2026-12-06 / 07 in 42.23.0-RC2 (`pre-release` branch, Steam build 2711880
   reads (`Role.new` + `player:setRole`; the shared `getRoles()` ones, which the roles editor saves, stay untouched).
   Lua only, no Java patch (the user's call, 2026-12-07; don't re-propose).
 - Fixed by vanilla: `DesignationZoneAnimal.doMeta`'s baby loop runs once (BabyAnimalCatchUp dropped from the 42.23
-  folder, `AnimalPenCatchUp`'s baby patch marked `fixed:`); `ServerCell.update` hot-saves on a dedicated server too
-  (`ConsistentSaves` part marked `fixed:`); `itemGetQueuedAmount` counts the consume-from-item script's amount
-  (`zfix.rt.QueuedAmount` follows per build); `ISApplyMakeUp` sends the make-up, debug delete has its own packet.
+  folder, `AnimalPenCatchUp`'s BABIES patch removed 2026-12-16); `ServerCell.update` hot-saves on a dedicated server too
+  (`ConsistentSaves`' HOT_SAVES removed 2026-12-16; both stay in the frozen 42.22 add-on); `itemGetQueuedAmount` counts the consume-from-item script's amount
+  (`zfix.rt.QueuedAmount` follows per build); `ISApplyMakeUp` sends the make-up (but still removes the replaced one only when the server's inventory holds what
+  is worn there, the preview copy by then, and removal stays client only: `*_MakeUp.lua` still needed; its 42.23 server
+  file also sweeps unworn make-up out of each player's inventory once per join, 2026-12-16), debug delete has its own packet.
 - Java names gone: `GameEntityManager.needSave` (now `ServerMap.NEED_SAVE_META`, an AtomicBoolean cleared just
   before `GameEntityManager.Save`), `Prototype.file` / `filename` (now `Prototype.origin`, a `ChunkOrigin` record).
   `NetworkPlayerAI.checkDebugInput` now wants a connection and Right Ctrl (157).

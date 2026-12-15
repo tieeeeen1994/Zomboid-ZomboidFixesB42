@@ -38,6 +38,11 @@
         with it on the copy above came off 2 s after applying. That file now never
         takes off make-up.
 
+    42.23 (2026-12-16): vanilla's complete now sends the new make-up, but still
+    removes the replaced one only when the server's inventory holds what is worn
+    there (the preview copy by then), and onRemoveMakeUp is still client only.
+    Leftovers from before are swept at join (server/ZomboidFixesB42_MakeUp.lua).
+
     So complete (server) removes every make-up item at that location from the
     inventory and sends the right item before wearing it, and removing asks the
     server (server/ZomboidFixesB42_MakeUp.lua), which takes the item off and out of

@@ -74,7 +74,7 @@ Zomboid Fixes B42.23 is a set of fixes for Project Zomboid Build 42.22.2 and 42.
 - The Add ingredient menus of soups, stews, salads and other dishes list each ingredient once (30 salt packets no longer give 30 Salt lines).
 - The crafting and build windows no longer stutter with many items nearby: they refresh once things settle and once per batch of crafts instead of over and over.
 - Water dispenser bottles can no longer be duplicated by taking the bottle twice or putting one on from a bag.
-- Make-up in multiplayer: removing it deletes it on the server instead of leaving it hidden in your inventory, applying new make-up deletes the make-up it replaces, and applied make-up no longer comes off after two seconds with the clothing wear rework on.
+- Make-up in multiplayer: removing it deletes it on the server instead of leaving it hidden in your inventory, applying new make-up deletes the make-up it replaces, leftovers from before are deleted when you join (Build 42.23), and applied make-up no longer comes off after two seconds with the clothing wear rework on.
 - A second medical check on a player whose health window is still open no longer resets their hunger, thirst, tiredness, pain, panic, stress and other stats in multiplayer.
 - A notebook or note you lock in multiplayer stays locked after relogging and for whoever you give it to, and what you write is saved the moment you press OK.
 - A padlock taken off in multiplayer can be put on again straight away, and its key no longer stays on your key ring.

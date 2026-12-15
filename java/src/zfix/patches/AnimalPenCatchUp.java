@@ -5,7 +5,6 @@ import java.lang.classfile.CodeElement;
 import java.lang.classfile.CodeTransform;
 import java.lang.classfile.Opcode;
 import java.lang.classfile.instruction.FieldInstruction;
-import java.lang.classfile.instruction.InvokeInstruction;
 import java.lang.constant.ClassDesc;
 import java.lang.constant.ConstantDescs;
 import java.lang.constant.MethodTypeDesc;
@@ -13,14 +12,11 @@ import java.util.Set;
 import zfix.Patch;
 
 /**
- * An animal pen's catch-up after it was out of range (42.22.2, traced 2026-11-10 / 2026-11-29). Four patches, one
+ * An animal pen's catch-up after it was out of range (42.22.2, traced 2026-11-10 / 2026-11-29). Its patches share one
  * java.ini line (AnimalPenCatchUp):
  *
- * BABIES: DesignationZoneAnimal.doMeta makes up the away hours of every baby once per animal in the pen, its baby loop
- * being `for (i = 0; i < isoAnimals.size(); i++) for (animal : isoAnimals) if (baby) updateStatsAway(hours)`: in a pen of
- * 20 each chick, calf or lamb ages, eats and grows 20 times over. The loop's isoAnimals.size() (the method's only
- * Set.size call) becomes 1, so each baby is made up once, like every adult. The Lua fix BabyAnimalCatchUp keeps the
- * babies out of vanilla's pass instead.
+ * (Another, BABIES, made the baby loop of DesignationZoneAnimal.doMeta run once instead of once per animal; 42.23 fixed
+ * it in vanilla, so it was removed 2026-12-16. It stays in the frozen 42.22 add-on, tag java-42.22.)
  *
  * FROZEN: AnimalManagerMain.fromWorker sets fromMeta = true on an animal the animal worker puts back into a pen (not
  * while loading), IsoAnimal.updateInternal does nothing while it is set, and only updateStatsAway (the pen's doMeta)
@@ -47,23 +43,6 @@ import zfix.Patch;
 public final class AnimalPenCatchUp {
    private static final ClassDesc RUNTIME = ClassDesc.ofInternalName("zfix/rt/AnimalArrival");
    private static final ClassDesc ANIMAL = ClassDesc.ofInternalName("zombie/characters/animals/IsoAnimal");
-
-   public static final Patch BABIES = new Patch(
-      "AnimalPenCatchUp",
-      "zombie/iso/areas/DesignationZoneAnimal",
-      "doMeta", "(I)V",
-      // 42.22.2 (3d39148846), the game's code
-      Set.of("67d262b65742e4f7", "fixed:b0eb123e64b9b6a1"),
-      new CodeTransform() {
-         @Override
-         public void accept(CodeBuilder b, CodeElement e) {
-            if (e instanceof InvokeInstruction i && i.owner().asInternalName().equals("java/util/Set") && i.name().equalsString("size")) {
-               b.pop().iconst_1(); // the baby loop's bound: one pass
-               return;
-            }
-            b.with(e);
-         }
-      });
 
    public static final Patch FROZEN = new Patch(
       "AnimalPenCatchUp",

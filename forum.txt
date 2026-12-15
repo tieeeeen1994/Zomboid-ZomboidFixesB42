@@ -309,7 +309,7 @@ Taking the bottle off an office water dispenser twice in a row, or two players t
 
 [b]Make-up fixes in multiplayer[/b]
 Option: [i]Make-Up Fixes In Multiplayer[/i]
-Removing make-up in the make-up window deletes it on the server. It used to only come off, and the hidden make-up item stayed in your inventory for good, as did every make-up that new make-up replaced; applying make-up now deletes the one it replaces, and any left over from before. Applied make-up also no longer comes off two seconds later when Clothing Wear Down Rework is on.
+Removing make-up in the make-up window deletes it on the server. It used to only come off, and the hidden make-up item stayed in your inventory for good, as did every make-up that new make-up replaced; applying make-up now deletes the one it replaces. On Build 42.23 every leftover make-up a player carries is deleted when they join. Applied make-up also no longer comes off two seconds later when Clothing Wear Down Rework is on.
 
 [b]Medical check stats reset fix[/b]
 Option: [i]Medical Check Stats Reset Fix[/i]

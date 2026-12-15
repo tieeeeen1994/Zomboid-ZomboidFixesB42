@@ -18,7 +18,7 @@ import zfix.Patch;
  * Rain collectors, wells, drying racks and rain-catching items lose their contents after restoring a backup or a crash
  * (42.22.2, traced 2026-11-29). These objects are entities; while their chunk is unloaded their components live in
  * <save>/entity_data.bin and the chunk file holds a MetaTag pointing there. The chunk files and entity_data.bin must
- * therefore match, and four things let them drift apart on a dedicated server:
+ * therefore match, and these let them drift apart on a dedicated server:
  *
  * ENTITY_SAVE   GameEntityManager.Save truncates entity_data.bin and writes it in place, under no lock: a copy taken in
  *               the middle (the backup's first pass, a crash) gets it empty or cut short. Now written to a temp file and
@@ -30,12 +30,8 @@ import zfix.Patch;
  *               others: re-zipped in the locked pass when they changed since the first.
  * BACKUP_QUIET  before the locked pass, the backup thread waits (at most 5 s) for a pending entity save
  *               (GameEntityManager.needSave) to land (zfix.rt.BackupQuiet).
- * HOT_SAVES     loading a chunk moves its entities' components back from entity_data.bin and flags the chunk for a hot
- *               save, but ServerMap.ServerCell.update skips hot saves on a dedicated server (`!GameServer.server &&`):
- *               the chunk file keeps its MetaTags until the chunk unloads, while the next entity_data.bin no longer has
- *               those entities. Any backup or crash in between loses them. Hot saves now run on the server too, through
- *               vanilla's ServerCell.saveChunk (serialised on the main thread, written on the chunk saver's thread under
- *               WriteLock, so a running backup never stalls the game).
+ * (HOT_SAVES, which let ServerMap.ServerCell.update hot-save chunks on a dedicated server, was removed 2026-12-16:
+ *               42.23 does it in vanilla. It stays in the frozen 42.22 add-on, tag java-42.22.)
  *
  * The Lua fix RepairLostEntities still repairs saves damaged before. Server only (and single player, where the first
  * two apply as well).
@@ -44,7 +40,6 @@ public final class ConsistentSaves {
    private static final ClassDesc FOS = ClassDesc.of("java.io.FileOutputStream");
    private static final ClassDesc ATOMIC = ClassDesc.ofInternalName("zfix/rt/AtomicFileOutputStream");
    private static final ClassDesc CHUNK = ClassDesc.ofInternalName("zombie/iso/IsoChunk");
-   private static final ClassDesc SERVER = ClassDesc.ofInternalName("zombie/network/GameServer");
 
    public static final Patch ENTITY_SAVE = new Patch(
       "ConsistentSaves",
@@ -106,28 +101,6 @@ public final class ConsistentSaves {
                && f.name().equalsString("WriteLock")) {
                done = true;
                b.invokestatic(ClassDesc.ofInternalName("zfix/rt/BackupQuiet"), "await", MethodTypeDesc.of(ConstantDescs.CD_void));
-            }
-            b.with(e);
-         }
-      }));
-
-   public static final Patch HOT_SAVES = new Patch(
-      "ConsistentSaves",
-      "zombie/network/ServerMap$ServerCell",
-      "update", "()V",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace ServerMap
-      Set.of("d8f0a5f723cfcff6", "fixed:e46e92a6e2881533"),
-      CodeTransform.ofStateful(() -> new CodeTransform() {
-         private boolean done;
-
-         @Override
-         public void accept(CodeBuilder b, CodeElement e) {
-            // `!GameServer.server && hotSaveFrequency.Check()`: the server reads as false here
-            if (!done && e instanceof FieldInstruction f && f.opcode() == Opcode.GETSTATIC && f.owner().asSymbol().equals(SERVER)
-               && f.name().equalsString("server")) {
-               done = true;
-               b.iconst_0();
-               return;
             }
             b.with(e);
          }
