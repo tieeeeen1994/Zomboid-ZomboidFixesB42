@@ -83,7 +83,9 @@ public final class AnimalPenCatchUp {
          }
       });
 
-   public static final Patch OVERLAP = hoursPatch("zombie/characters/animals/IsoAnimal", "updateStatsAway", "36698e8e94a57d31", "68f56f830ab10339", "7257aa8421122acf");
+   public static final Patch OVERLAP = hoursPatch("zombie/characters/animals/IsoAnimal", "updateStatsAway", "36698e8e94a57d31", "68f56f830ab10339", "7257aa8421122acf",
+      // PZ Optimization b42.23.0-20261215-1158-a2c716a1's IsoAnimal (same code, isWild's early return compiled as a jump to the tail)
+      "37f8982212f39a5e");
    public static final Patch HUTCH = hoursPatch("zombie/iso/objects/IsoHutch", "doMeta", "d2fdb444f8d8c55f");
 
    /** At the start of an (I)V catch-up method: hours = AnimalArrival.hoursToPay(this, hours). */
