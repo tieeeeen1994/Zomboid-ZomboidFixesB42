@@ -28,6 +28,7 @@ import zfix.patches.FastForwardTransfers;
 import zfix.patches.HandcraftRecipeCacheLeak;
 import zfix.patches.MainMenu;
 import zfix.patches.NoDebugShortcuts;
+import zfix.patches.QuietHotbarRadios;
 import zfix.patches.PzoptLoadingFreeze;
 import zfix.patches.TimedActionReject;
 import zfix.patches.VehicleSpeedLimit;
@@ -78,7 +79,8 @@ public final class Agent {
       ZombiePopInLog.PATCH, ZombiePopInLog.TELEPORT, ZombiePopInLog.RELAY, ZombiePopInLog.OWNER,
       ServerProfile.PACKETS, ServerProfile.MAP_IN, ServerProfile.WORLD, ServerProfile.CELL, ServerProfile.VEHICLES,
       ServerProfile.MAP_OUT, ServerProfile.DOWNLOADS, ServerProfile.BACKUP, ServerProfile.PLAYER_SYNC, ServerProfile.FRAME_END,
-      ServerProfile.LUA, HostedServer.PATCH, ZombieOwnerChecks.PATCH, InstantTransfers.PATCH };
+      ServerProfile.LUA, HostedServer.PATCH, ZombieOwnerChecks.PATCH, InstantTransfers.PATCH,
+      QuietHotbarRadios.EQUIP, QuietHotbarRadios.OVERHEAD };
 
    private static Path logFile;
    private static Path statusFile;

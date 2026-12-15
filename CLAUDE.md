@@ -14,15 +14,23 @@ changed for this mod is in "42.22 changes that touch this mod" below, and notes 
 Gun-mod rules live in `GoMExtensionGunsOfTien/CLAUDE.md` ("Working rules"), map rules in `NagaCity/CLAUDE.md`
 ("Phases and the road plan", "Decisions"), Skill Mastery's in its `docs/working-rules.md`. A new rule the user gives
 goes into the matching repo's CLAUDE.md at once (memory alone is lost on the other computer).
-- **Two version folders until 42.23 is stable** (user, 2026-12-07): `42.20` (runs on 42.22.2) and `42.23` (a full
-  copy; folders replace each other, they never merge). `ZomboidFileSystem.getModVersionDirName` takes the highest folder
-  <= the game version and `GameVersion.getInt` = major x 1e6 + minor x 1000 + patch, so 42.23.0-RC2 already loads `42.23`.
-  Every fix goes into both, one `modversion` for both. 42.22 is the current stable build and 42.23 only a pre-release;
-  `42.20` is in a feature freeze already: fixes, and a feature only when really needed. Once 42.23 goes stable, `42.20`
-  stays as it is and work goes on in `42.23` only. Zomboid Fixes and Tien's Generator Manager (vanilla's fridge plug,
-  2026-12-11) have a `42.23` folder; another mod gets one only when it needs a 42.23-only change (its `42` / `42.20`
-  folder loads on both). The Java jar is one for both
-  builds and ships in `42.20/java` only: each patch lists both builds' fingerprints, `fixed:<fingerprint>` marks a build
+- **42.23 only from now on** (user, 2026-12-15; 42.23.0 stable since 2026-12-14): forget 42.22. All work, fixes and
+  features go into the `42.23` folder only; `42.20` (what 42.22.2 loads) stays frozen as it is, untouched. Don't trace,
+  test, compare against or write notes for 42.22 any more; new Java patches need only a 42.23 fingerprint (existing
+  patches keep their 42.22 one). Other mods: a mod with a `42.23` folder works there only; a mod with only `42` /
+  `42.20` keeps working in that folder until it needs a 42.23-only change, then it gets a `42.23` copy and the old folder
+  freezes. Background, from when both were live (2026-12-07): `42.20` and `42.23` are full copies (folders replace each
+  other, they never merge); `ZomboidFileSystem.getModVersionDirName` takes the highest folder <= the game version and
+  `GameVersion.getInt` = major x 1e6 + minor x 1000 + patch. Zomboid Fixes and Tien's Generator Manager (vanilla's fridge plug,
+  2026-12-11) have a `42.23` folder. **Java add-on split per version** (user, 2026-12-15: players still on 42.22 need
+  it): `42.20/java` holds the frozen 42.22 add-on, **tracked in git** (jar, installers, java.ini, menu.lua, as built
+  2026-12-15 from commit f9f2ede, which passed `zfix.Check` on 42.22.2 and 42.23.0), source tag `java-42.22`; never
+  rebuild or edit it (a fix for 42.22 players only by checking out that tag into a worktree and building there).
+  `java/build.sh` now writes `42.23/java` (gitignored) and checks the installed game + hub `42.2[3-9]*` only; player
+  docs give the `42.23` installer path and tell 42.22 players to swap in `42.20`. `scripts/dev-server.sh` takes
+  `ZF_SERVER_FOLDER` (default 42.23) from `local/env.sh`. The server's own `~/bin/zomboid-update-mods` still has to be
+  pointed at the folder matching the server's build (not in this repo). Before the split the one jar served both
+  builds: patches written before 2026-12-15 list both builds' fingerprints, `fixed:<fingerprint>` marks a build
   whose own code already does the edit (logged "not needed", not counted as skipped), runtime helpers ask
   `zfix.rt.Build.V42_23` or use reflection for members only one build has; `java/build.sh` also compiles against and
   checks every jar in the hub (`42.2*`).
@@ -41,7 +49,9 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   detail in forum.txt (the pinned thread). Never trim feature text to fit Steam's 8000 characters.
 - **The server runs the Workshop copy, or a dev copy staged on purpose** (user, 2026-11-29). Releases:
   `~/bin/zomboid-update-mods` (by hand, then restart) downloads only the `WorkshopItems=` items whose manifest changed
-  (Steam's GetPublishedFileDetails vs `appworkshop_108600.acf`) and installs Zomboid Fixes' Java part. Testing without
+  (Steam's GetPublishedFileDetails vs `appworkshop_108600.acf`) and installs Zomboid Fixes' Java part (from the
+  version folder of the server's build: the server runs 42.23 since 2026-12-15, so `42.23/java`, falling back to
+  `42.20/java` until an upload ships it; the script still has to be switched, see TODO.md). Testing without
   an upload: `scripts/dev-server.sh install` (after `java/build.sh`) copies this working copy to the server's
   `~/Zomboid/Workshop/ZomboidFixesB42` (staged folders load before Workshop downloads, `ZomboidFileSystem.getAllModFolders`
   / `SteamWorkshop.getStageFolders`) and installs its Java part; `remove` goes back to the Workshop copy; restart after
@@ -50,6 +60,9 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   folder in the server's `~/Zomboid/Workshop/<mod>`). **When preparing a release, delete the server's staged copy of
   every mod in that release** (user, 2026-11-29; Zomboid Fixes: `dev-server.sh remove`; others: remove the folder),
   so the server goes back to the Workshop copy; staged copies of mods not in the release stay.
+  **Next Zomboid Fixes release (user, 2026-12-15): update the server's `~/bin/zomboid-update-mods`** to install the
+  Java part from the Workshop copy's `42.23/java` (the server runs 42.23; the first upload that ships that folder),
+  diff shown to the user first, from a PC whose `local/env.sh` has `ZF_SERVER`; then tick the TODO.md item.
   **Never force-stop the server** (user, 2026-11-29): stop it only with `zomboid-exit`; if the process does not quit,
   stop and ask the user, never `kill`. A mod with AnimSets / actiongroups cannot be staged in `~/Zomboid/Workshop`
   on the server, because `~/Zomboid` is a symlink (to `/media/jenek/storage/Zomboid`): `AdvancedAnimator.loadModMedia`
@@ -214,7 +227,7 @@ in `media/lua` would be, the game's `SandboxVars.lua` exemption compares a lower
 screen builds its rows (deleted by a shutdown hook and by both uninstallers since 4.3.1: a leftover one, after an uninstall or a game update resetting the launcher JSON, kept the Lua fixes stepped aside through `javaFixOn` with no Java fix running, found 2026-12-15), so a new fix needs only its name and text in menu.lua's `FIXES` (English: no mod
 translations at the main menu). `java.ini`: `Option=true` (missing = off; the shipped
 file has every fix on). `java/build.sh` (JDK 25 + PZ_DIR from the modding hub `D:\Zomboid\env.sh`, which the repo's gitignored `local/env.sh` sources; build.sh sources that) compiles into the
-gitignored `Contents/.../42.20/java/` and runs `zfix.Check` (fingerprint + JVM verifier) against the installed jar;
+gitignored `Contents/.../42.23/java/` (the frozen 42.22 one sits, tracked, in `42.20/java/`) and runs `zfix.Check` (fingerprint + JVM verifier) against the installed jar;
 `java/install.sh install|uninstall` copies into the game folder and edits `ProjectZomboid64.json`. On Windows the
 agent needs a launch wrapper (`java/launch.cmd` = pzopt's `pzopt-launch.cmd`, jre64\bin on PATH); a Windows server's
 bat runs `jre64\bin\java.exe` itself and needs none. Players: `java/install.ps1` (shipped in the Workshop folder by
@@ -311,6 +324,7 @@ update's time; see "Zombie sync").
 connection's players (`getRelevantAndDistance`) and `moveZombie(z, null)`. With ~6,000 loaded that was up to 8.4 s of
 every 10 s (profile, `mapOut`). `zfix.rt.ZombieAuth.update` skips an ownerless, targetless, ungrappled, live zombie
 unless `(frameCount + onlineId) % 5 == 0` (a check every 0.5 s). No Lua side: Lua cannot reach it.
+`QuietHotbarRadios` (2026-12-15, client, 42.23 only): see the feature line under "Features built on these findings".
 `InstantTransfers` (2026-11-30, server): `ItemTransactionPacket.processServer` ends with `TransactionManager.update()`,
 so a Fast Timed Actions (0-length) transfer or grab moves as its Request arrives instead of at the next server frame;
 Lua side `FastTransfers` (off by default), see "Time speed and timed actions in multiplayer".
@@ -2779,12 +2793,37 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   "Vehicle top speed"); 4.2.3: brake parts x 1, `brakeAssist 0.8` g as a central force while `isBraking()`,
   `grip 1.5` front / `gripRear 1.8` (rears carry engine and brakes). Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
-- `client/*_RadioStatic.lua` (option `QuietAttachedRadios`, 42.23 folder only, beta, 2026-12-15): mutes the static of the
-  `getEquipedRadio()` that is not in a hand (the game counts a switched-on radio in a hotbar slot or on the back as
-  equipped). `DeviceData.updateEmitter` restarts a stopped `RadioStatic` with a `RadioZap` every update, so it sets
-  `device:getEmitter():setVolumeAll(0)` instead, which lasts because the game leaves the volume of sounds with a
-  `DeviceVolume` parameter alone. Checked in the real FMOD banks (a small Java harness on the game's jar, run from the
-  game folder: `FMODManager.instance.init()`, `getEventDescription`): the loop keeps playing at volume 0.
+- `client/*_RadioStatic.lua` (option `QuietHotbarRadios`, "Quiet Radios On The Hotbar", 42.23 folder only, beta, **off
+  by default on both sides**, user 2026-12-15; the first version's key `QuietAttachedRadios`, default on, was renamed on
+  purpose so servers that saved it on start off; the Java option has the same name)
+  + Java `QuietHotbarRadios` (2026-12-15). **The user's goal: no static and no radio text from a radio on the
+  hotbar, while voice chat over it keeps working both ways** (a first rework that also set its volume to 0 was
+  rejected: received radio voice plays at `DeviceData.getDeviceVolume()`, `VoiceManager` ~742, so volume 0 mutes people). 42.23's `radioEquipedCheck` takes
+  `getFirstActiveHotbarRadio` (first switched-on Radio with `getAttachedSlot() > -1`), so a belt radio is the equipped
+  one; in MP every switched-on radio in the main inventory also receives broadcasts (`VoiceManager`'s radio list), and
+  `WaveSignalDevice.AddDeviceText` draws them over the head for `getEquipWornOrHotbarParent` (42.23; 42.22:
+  `player.isEquipped(item)` = worn or hand, chat window only). Voice (VoIP) needs no equipped radio: `VoiceManager`
+  sends and receives through every switched-on radio in the main inventory (~855-872, both builds); only typed local
+  chat sent out over a radio in SP (`ZomboidRadio.checkPlayerForDevice`, `lastSpokenLine`) and the radio chat stream
+  check (`ChatManager.isPlayerCanUseRadioChat`) use the equipped one; MP typed local chat goes out through
+  `ChatManager.getTransmittingRadio` (the VoIP list: any switched-on two-way radio). Lua (user: "try harder", perf hits
+  fine), while the equipped radio is on the hotbar and not in a hand: sounds `device:getEmitter():setVolumeAll(0)` +
+  `tick()` every tick (a `RadioButton` click is let finish; the loop cannot be stopped, `updateEmitter` restarts it with
+  a `RadioZap`, but sounds with a `DeviceVolume` parameter keep the volume set: FMOD banks checked); *bzzt* =
+  `Radio.AddDeviceText` -> `SayRadio` -> `ProcessSay`, which does nothing while `setAllowConversation(false)`: held
+  false, with Lua `Say` / `SayShout` / `SayWhisper` / `Callout` wrapped on IsoPlayer's class table to pass for the
+  call and the Shout key (`OnKeyStartPressed`, before the player update) passing until the next OnTick; Java's own
+  lines (sneeze / cough text, sleep talk, joypad callout) stay hidden; battery: `getPower` held at its mark with
+  `setPower` (a higher power raises the mark). Not reachable: MP broadcast / typed radio chat lines over the head
+  (`WaveSignalDevice.AddDeviceText` -> `ChatElement.addChatLine` "default": ChatElement is not exposed, so no clear,
+  and the over-head check `getEquipWornOrHotbarParent` is Java), the static's zombie noise (`doTriggerWorldSound`,
+  device volume only). Lua cannot unequip (private field, Java-only check); device volume 0 would hide all text but
+  mutes received voice. Java = the
+  user's pick, "mimic 42.22" (after two reworks: volume 0 muted voice; muting sounds + hiding all text went past 42.22):
+  EQUIP `IsoGameCharacter.getFirstActiveHotbarRadio` returns null (its only caller is `radioEquipedCheck`), OVERHEAD
+  the `getEquipWornOrHotbarParent` call in `WaveSignalDevice.AddDeviceText` -> `zfix.rt.QuietRadios.overheadOwner`
+  (owner only if `isEquipped`). pzopt replaces `IsoGameCharacter` on clients: a 42.23 pzopt build needs its fingerprint
+  added to EQUIP. Back radios unchanged. Lua checked in lupa against mocks.
 - `shared/*_WebbingSlots.lua` + `media/registries.lua` (option `ChestRigOverSuspenders`, off by default): the ALICE belts
   and the chest rigs move from `base:webbing` to `zomboidfixesb42:suspenders` / `zomboidfixesb42:chestrig`
   (`DoParam` BodyLocation + CanBeEquipped at OnLoadMapZones), placed after webbing in that order; each copies every

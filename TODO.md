@@ -8,6 +8,16 @@ game).
 
 ## Open
 
+- [ ] Play `QuietHotbarRadios` (beta, 2026-12-15) on the server, Lua (Java add-on's line off) and Java: a
+      switched-on walkie on the belt plays no static, shows no *bzzt*, keeps its battery, comes back when taken in hand;
+      voice chat over it works both ways. Lua: "I can't..." lines and the shout key still show text; sneeze text does
+      not. Java also (as 42.22): no broadcast lines over the head (in MP they still show in the chat window).
+- [ ] Server (runs 42.23 since 2026-12-15): point `~/bin/zomboid-update-mods` (on the server, not in this repo) at
+      `42.23/java` of the Workshop copy, falling back to `42.20/java` while that folder is missing (the Workshop item
+      has no `42.23/java` until the next upload). The Java add-on is split since 2026-12-15: `42.20/java` = the frozen
+      42.22 one, `42.23/java` = the current one; the frozen jar also passes on 42.23, so the server is fine meanwhile.
+      This PC has no `ZF_SERVER` in `local/env.sh` (ssh not set up here): do it from a PC that has. Show the user the
+      diff before changing the server script. `scripts/dev-server.sh` already defaults to `42.23`.
 - [ ] Check on 42.23.0-RC4 or later (2026-12-11, built and checked offline: lupa against RC4's ModOptions.lua, a bare
       Kahlua for the menu functions): the main menu's ZOMBOID FIXES screen opens, lists the fixes and a click writes
       `Zomboid/Lua/ZomboidFixesB42_java.ini` (on RC3+ the old `getFileReader` threw there); and mod options of a mod

@@ -541,9 +541,9 @@ Better Containers' Smart Deposit (dropping items on its Proximity view) looked t
 Option: [i]Better Walkie Talkies Without Inventory Lag[/i]
 Better Walkie Talkies checked every item you carry on every tick to find your walkie talkies, about a tenth of the game's time with a few thousand items carried. Now it follows the radios it has found and only looks through the whole inventory when the number of items changes, and once a second. The radios behave the same.
 
-[b]No radio static unless in hand (Build 42.23 only, beta)[/b]
-Option: [i][BETA] No Radio Static Unless In Hand[/i]
-A switched-on radio on your belt, in another hotbar slot or on your back played static the whole time nothing was being broadcast. Now a radio you carry only makes static while it is in your hand. Broadcasts and voice chat are still heard, and the radio still receives, uses its battery and attracts zombies as before. Radios placed in the world and in vehicles are not changed.
+[b]Quiet radios on the hotbar (Build 42.23 only, off by default, beta)[/b]
+Option: [i][BETA] Quiet Radios On The Hotbar[/i]
+Since Build 42.23 a switched-on radio on your belt or in any other hotbar slot works as if it were in your hand: static the whole time, *bzzt* over your head and in chat, and a draining battery. Now, while a radio on the hotbar is the one your character uses, it makes none of its own sounds, shows no *bzzt* and keeps its battery until you take it in your hand. Voice chat is not touched: people talking over the radio are still heard and your walkie still sends your voice. Broadcasts and other players' typed radio chat still show over your head: the game draws those where Lua cannot reach. While it is on, text your character says by itself (sneeze or cough lines, talking in its sleep) is not shown; the shout key and anything mods make it say still are. The Java add-on makes the radio work exactly as in 42.22 instead, and this option then steps aside on that computer. Radios on your back, placed in the world and in vehicles are not changed.
 
 [b]Bag attachment slots tooltip box[/b]
 Option: [i]Bag Attachment Slots Tooltip Box[/i]
@@ -640,13 +640,17 @@ For server admins and hosts (a dedicated server, or the server of a game you hos
 java.ini: [i]ZombieOwnerChecks[/i]
 Ten times a second the server checks every loaded zombie that no player's game is simulating (the far ones at the edge of the loaded area, usually most of them) for a player close enough to take it over. With thousands of zombies loaded, a horde, that took most of the server's time and slowed everything else down, chunk loading included. Each such zombie is now checked twice a second; zombies near players, chasing someone or being grabbed are checked as before. A far zombie coming into range gets its owner up to half a second later, which cannot be seen at that distance.
 
+[b]Quiet radios on the hotbar (Build 42.23, off by default)[/b]
+java.ini: [i]QuietHotbarRadios[/i]
+Build 42.23 made a switched-on radio in a hotbar slot count as held, so on your belt it played static, showed *bzzt* and broadcast lines over your head and drained its battery. With this on it works as in Build 42.22 again: it counts as held only in your hand (or on your back), so on the hotbar there is no static, no *bzzt*, no broadcasts over your head and no battery drain. Voice chat over it works both ways. As in 42.22, in multiplayer the broadcasts it receives show in the chat window. The Lua option "Quiet Radios On The Hotbar" steps aside on this computer.
+
 [b]Hosted games run the add-on too[/b]
 java.ini: [i]HostedServer[/i]
 Host on the main menu starts the game's server as a separate program, and the game never passed the Java add-on on to it, so none of the add-on's server-side fixes (fast forward, consistent saves, stuck actions, the server profile...) ran in a hosted game. With this on, the hosted server runs the add-on with the same switches as the ZOMBOID FIXES screen.
 
 [b]Requirements[/b]
 [list]
-[*]Project Zomboid Build 42.22.2 and 42.23. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
+[*]Project Zomboid Build 42.23 (the commands below). Still on Build 42.22.2? Use 42.20 in place of 42.23 in the installer's path: that folder holds the last add-on made for 42.22, which stays as it is. On another build each Java fix checks the game's code first and skips itself (see ProjectZomboid/ZomboidFixesB42/agent.log).
 [*]The Zomboid Fixes mod, subscribed and downloaded (the add-on ships inside it).
 [*]On the game: [url=https://github.com/xD3I/PZ_Optimization]PZ Optimization[/url], installed first by its own guide, including its Steam launch option. The Java add-on loads right after it and uses that same launch option.
 [*]A dedicated server needs neither PZ Optimization nor a launch option (PZ Optimization is not for servers). Windows: PowerShell, built in. Linux: bash and Python 3.
@@ -654,13 +658,13 @@ Host on the main menu starts the game's server as a separate program, and the ga
 
 [b]Install (Windows, the game or a dedicated server)[/b]
 Close the game, subscribe and let Steam download the mod, then paste this into PowerShell (change the drive if your Steam library is elsewhere):
-[code]powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.20\java\install.ps1"[/code]
+[code]powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.23\java\install.ps1"[/code]
 On the game, one more step or it closes at start: put the line the installer prints (also copied to the clipboard) into Steam > Project Zomboid > Properties > General > Launch Options, keeping anything you had after %command%. With PZ Optimization installed that line is its own launch option, already in place, so there is nothing more to do. A dedicated server needs no launch option.
 After a game update or Steam's Verify integrity, run the installer again. Turn a fix off from ZOMBOID FIXES in the main menu, or on a server by setting its line to false in java.ini, then restart. Uninstall on Windows: the same command with -Uninstall at the end, then clear the launch option.
 
 [b]Install (Linux, the game or a dedicated server)[/b]
 Close the game or stop the server, let Steam download the mod, then run the installer with PZ_DIR set to the folder that holds ProjectZomboid64.json (on a dedicated server the game's jar sits one folder down, in java/). The game, from a default Steam library:
-[code]PZ_DIR="$HOME/.steam/steam/steamapps/common/ProjectZomboid" bash "$HOME/.steam/steam/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash" install[/code]
+[code]PZ_DIR="$HOME/.steam/steam/steamapps/common/ProjectZomboid" bash "$HOME/.steam/steam/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.23/java/install.bash" install[/code]
 A dedicated server installed with SteamCMD keeps its Workshop downloads in its own folder:
-[code]PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash install[/code]
+[code]PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.23/java/install.bash install[/code]
 It adds the add-on to ProjectZomboid64.json, which both the game and the server start from. No launch option is needed. Uninstall with uninstall in place of install.

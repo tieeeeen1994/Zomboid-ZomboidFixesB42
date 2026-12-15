@@ -26,7 +26,7 @@ Zomboid Fixes B42.23 is a set of fixes for Project Zomboid Build 42.22.2 and 42.
 - Gunworks full-auto guns keep their rate of fire at low frame rates: the game fires at most one round every few frames, so a 900 rpm gun managed about 450-600 at 30 FPS; each shot now also fires the rounds it missed (they leave the magazine as extra projectiles: each can hit another target, and the rest add their damage to the first hit) (beta).
 - Better Containers' Smart Deposit no longer freezes the game for seconds when a big stack is dragged onto its Proximity view next to full containers; the items go where they went before.
 - Better Walkie Talkies no longer checks every carried item on every tick, which lagged the game with thousands of items carried.
-- A switched-on radio on your belt, in another hotbar slot or on your back no longer plays static the whole time nothing is being broadcast; a carried radio only makes static while it is in your hand. Broadcasts and voice chat are still heard (Build 42.23 only, beta).
+- A switched-on radio on your belt or in any other hotbar slot no longer plays static, shows *bzzt* or drains its battery until it is in your hand; voice chat over it still works both ways (Build 42.23 only, off by default, beta).
 - Plysken Attachments Reborn's bag attachment slot box is drawn at the tooltip's font size (the slot names no longer overlap or spill out of the box with bigger fonts) and under the lines other mods add to a bag's tooltip, such as Dynamic Backpack Upgrades' upgrade slots, in any load order.
 - Grab amount... between Grab one and Grab all takes exactly as many items from a stack as you type, in loot windows and search mode.
 - Empty slices are left out of the firearm radial menu, so it only shows what can be done.
@@ -148,13 +148,14 @@ A few fixes cannot be made in Lua, so they come as a small Java add-on that ship
 - On the server, a player's game can only change the details of items it carries or that are within 10 tiles (condition, name, liquid, mod data); a modified game could do it to any container on the loaded map. Roles with the Edit Item permission are not limited.
 - The Full Bright admin power uses the game's own no-lighting mode instead of invisible lamps: every level evenly lit, with no steps between tiles.
 - On the server, zombies no player is simulating (the far ones) look for a nearby player twice a second instead of ten times: with a horde loaded that check took most of the server's time.
+- A radio on your belt or in any other hotbar slot works as in Build 42.22 again: no static, no *bzzt* text, no broadcasts over your head and no battery drain until it is in your hand. Voice chat and typed chat over it work as before; in multiplayer the broadcasts it receives show in the chat window, as in 42.22 (Build 42.23, off by default).
 - Hosted games (Host on the main menu) run the add-on on their server too: the game started that server without it, so none of the server-side fixes ran in a hosted game.
 - For server admins and hosts, off by default: a server profile (`Zomboid/zfix-server-profile.out`) showing how long the server's updates take, where the time goes (world, Lua by mod and file, packets, chunks, saves) and what it was doing during each lag spike.
 - For testing, off by default: log lines, on players' games and on the server, for every zombie that first shows up close to a player or that a player cannot see because the game simulating it sends nothing, to find out why zombies appear next to players on a server.
 
 **Requirements**
 
-- Project Zomboid Build 42.22.2 and 42.23. On another build each Java fix checks the game's code first and skips itself (it says so in `ProjectZomboid/ZomboidFixesB42/agent.log`).
+- Project Zomboid Build 42.23 (the commands below). Still on Build 42.22.2? Use `42.20` in place of `42.23` in the installer's path: that folder holds the last add-on made for 42.22, which stays as it is. On another build each Java fix checks the game's code first and skips itself (it says so in `ProjectZomboid/ZomboidFixesB42/agent.log`).
 - The Zomboid Fixes mod, subscribed and downloaded (the add-on ships inside it).
 - On the game: [PZ Optimization](https://github.com/xD3I/PZ_Optimization), installed first by its own guide, including its Steam launch option. The Java add-on loads right after it and uses that same launch option.
 - A dedicated server needs neither PZ Optimization nor a launch option (PZ Optimization is not for servers). Windows: PowerShell, built in. Linux: bash and Python 3.
@@ -162,7 +163,7 @@ A few fixes cannot be made in Lua, so they come as a small Java add-on that ship
 **Install (Windows, the game or a dedicated server).** Close the game, subscribe to the mod and let Steam download it, then paste this into PowerShell (change the drive if your Steam library is elsewhere):
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.20\java\install.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\3800148259\mods\ZomboidFixesB42\42.23\java\install.ps1"
 ```
 
 It copies the add-on into the game folder (`ProjectZomboid\ZomboidFixesB42\`) and adds it to the game's launcher and the server start files. **On the game, one more step**, or it closes at start: copy the line the installer prints (it is also on the clipboard) into Steam > Project Zomboid > Properties > General > Launch Options, keeping anything you had after `%command%`. With PZ Optimization installed that line is its own launch option, already in place, so there is nothing more to do. A dedicated server needs no launch option.
@@ -171,13 +172,13 @@ It copies the add-on into the game folder (`ProjectZomboid\ZomboidFixesB42\`) an
 
 ```sh
 PZ_DIR="$HOME/.steam/steam/steamapps/common/ProjectZomboid" \
-  bash "$HOME/.steam/steam/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash" install
+  bash "$HOME/.steam/steam/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.23/java/install.bash" install
 ```
 
 A dedicated server installed with SteamCMD keeps its Workshop downloads in its own folder:
 
 ```sh
-PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.20/java/install.bash install
+PZ_DIR=/path/to/server bash /path/to/server/steamapps/workshop/content/108600/3800148259/mods/ZomboidFixesB42/42.23/java/install.bash install
 ```
 
 It copies the add-on into `<folder>/ZomboidFixesB42/` and adds it to `ProjectZomboid64.json`, which both the game and the server start from, right after PZ Optimization's agent. Linux needs no launch option. Uninstall with `uninstall` in place of `install`.

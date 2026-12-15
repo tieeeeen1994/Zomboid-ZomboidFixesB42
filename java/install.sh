@@ -4,12 +4,12 @@
 #                               your choices stay) and add -javaagent right after PZ Optimization's
 #   java/install.sh uninstall   take the argument out and delete <game>/ZomboidFixesB42/
 # PZ_DIR = the game folder: the one with ProjectZomboid64.json (a Linux dedicated server keeps the jar in java/ below it). Files come from this script's own
-# folder (the Workshop download) or, in the repository, Contents/mods/ZomboidFixesB42/42.20/java/ (java/build.sh).
+# folder (the Workshop download) or, in the repository, Contents/mods/ZomboidFixesB42/42.23/java/ (java/build.sh).
 # Steam's Verify integrity and game updates rewrite ProjectZomboid64.json: run install again after them.
 # Windows: use install.ps1 instead (it also sets up the server start files and the launch option the game needs there).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-src="$here"; [[ -f "$src/zfix-agent.jar" ]] || src="$here/../Contents/mods/ZomboidFixesB42/42.20/java" # shipped copy: files beside it
+src="$here"; [[ -f "$src/zfix-agent.jar" ]] || src="$here/../Contents/mods/ZomboidFixesB42/42.23/java" # shipped copy: files beside it
 : "${PZ_DIR:?set PZ_DIR to the game folder}"
 dst="$PZ_DIR/ZomboidFixesB42"
 json="$PZ_DIR/ProjectZomboid64.json"

@@ -3,9 +3,10 @@ tmp/
 __pycache__/
 .vscode/
 
-# Java part: build output (java/build.sh), shipped in the Workshop upload but not tracked
+# Java part: build output (java/build.sh), shipped in the Workshop upload but not tracked.
+# 42.20/java is tracked: the frozen Build 42.22 add-on (source: tag java-42.22), never rebuilt.
 java/build/
-Contents/mods/ZomboidFixesB42/42.20/java/
+Contents/mods/ZomboidFixesB42/42.23/java/
 
 # Machine-local settings (env.sh; shared tools live in the modding hub D:\Zomboid): never committed
 local/

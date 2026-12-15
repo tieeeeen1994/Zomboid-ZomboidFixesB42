@@ -2,11 +2,12 @@
 # Builds the Java part of Zomboid Fixes B42 and checks every patch against the installed game jar.
 #   java/build.sh
 # Needs a JDK 25 javac on PATH and PZ_DIR (the game folder); on this PC both come from the modding hub's
-# D:\Zomboid\env.sh through the repo's gitignored local/env.sh, sourced here when it exists. Output: Contents/mods/ZomboidFixesB42/42.20/java/zfix-agent.jar + java.ini, the files the
-# Workshop item carries (gitignored).
+# D:\Zomboid\env.sh through the repo's gitignored local/env.sh, sourced here when it exists. Output: Contents/mods/ZomboidFixesB42/42.23/java/zfix-agent.jar + java.ini, the files the
+# Workshop item carries (gitignored). The Build 42.22 add-on in 42.20/java is frozen and tracked (source: tag
+# java-42.22); this script never writes there.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-out="$here/../Contents/mods/ZomboidFixesB42/42.20/java"
+out="$here/../Contents/mods/ZomboidFixesB42/42.23/java"
 build="$here/build"
 [[ -f "$here/../local/env.sh" ]] && source "$here/../local/env.sh"
 command -v javac >/dev/null || { echo "javac not on PATH (a JDK 25)" >&2; exit 1; }
@@ -29,10 +30,9 @@ bad=$(find "$here/../Contents" -type f \( -name "*.exe" -o -name "*.dll" -o -nam
 # the game folder on the class path too: PZ Optimization's own classes (pzopt/...) live there
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")$sep$(win "$PZ_DIR")" zfix.Check "$(win "$PZ_DIR/projectzomboid.jar")"
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")" zfix.rt.CraftItemIndex
-# Every build in the modding hub (42.22 and 42.23: the one jar must work on both, whichever the installed game is): the
-# sources must compile against it (a helper reading a field that build dropped would only fail in play) and every patch
-# must match it or be marked fixed:.
-for jar in ${PZ_HUB:+"$PZ_HUB"/42.2*/projectzomboid.jar}; do
+# Every 42.23-or-later build in the modding hub (42.22 is frozen in 42.20/java): the sources must compile against it (a
+# helper reading a field that build dropped would only fail in play) and every patch must match it or be marked fixed:.
+for jar in ${PZ_HUB:+"$PZ_HUB"/42.2[3-9]*/projectzomboid.jar}; do
   [[ -f "$jar" ]] || continue
   echo "== $jar"
   rm -rf "$build/other"; mkdir -p "$build/other"
