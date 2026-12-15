@@ -28,8 +28,8 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   rebuild or edit it (a fix for 42.22 players only by checking out that tag into a worktree and building there).
   `java/build.sh` now writes `42.23/java` (gitignored) and checks the installed game + hub `42.2[3-9]*` only; player
   docs give the `42.23` installer path and tell 42.22 players to swap in `42.20`. `scripts/dev-server.sh` takes
-  `ZF_SERVER_FOLDER` (default 42.23) from `local/env.sh`. The server's own `~/bin/zomboid-update-mods` still has to be
-  pointed at the folder matching the server's build (not in this repo). Before the split the one jar served both
+  `ZF_SERVER_FOLDER` (default 42.23) from `local/env.sh`. The server's own `~/bin/zomboid-update-mods` (not in this repo) installs
+  from `42.23/java` (staged copy first), falling back to `42.20/java` (switched 2026-12-15). Before the split the one jar served both
   builds: patches written before 2026-12-15 list both builds' fingerprints, `fixed:<fingerprint>` marks a build
   whose own code already does the edit (logged "not needed", not counted as skipped), runtime helpers ask
   `zfix.rt.Build.V42_23` or use reflection for members only one build has; `java/build.sh` also compiles against and
@@ -51,7 +51,7 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   `~/bin/zomboid-update-mods` (by hand, then restart) downloads only the `WorkshopItems=` items whose manifest changed
   (Steam's GetPublishedFileDetails vs `appworkshop_108600.acf`) and installs Zomboid Fixes' Java part (from the
   version folder of the server's build: the server runs 42.23 since 2026-12-15, so `42.23/java`, falling back to
-  `42.20/java` until an upload ships it; the script still has to be switched, see TODO.md). Testing without
+  `42.20/java` until an upload ships it). Testing without
   an upload: `scripts/dev-server.sh install` (after `java/build.sh`) copies this working copy to the server's
   `~/Zomboid/Workshop/ZomboidFixesB42` (staged folders load before Workshop downloads, `ZomboidFileSystem.getAllModFolders`
   / `SteamWorkshop.getStageFolders`) and installs its Java part; `remove` goes back to the Workshop copy; restart after
@@ -60,9 +60,6 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
   folder in the server's `~/Zomboid/Workshop/<mod>`). **When preparing a release, delete the server's staged copy of
   every mod in that release** (user, 2026-11-29; Zomboid Fixes: `dev-server.sh remove`; others: remove the folder),
   so the server goes back to the Workshop copy; staged copies of mods not in the release stay.
-  **Next Zomboid Fixes release (user, 2026-12-15): update the server's `~/bin/zomboid-update-mods`** to install the
-  Java part from the Workshop copy's `42.23/java` (the server runs 42.23; the first upload that ships that folder),
-  diff shown to the user first, from a PC whose `local/env.sh` has `ZF_SERVER`; then tick the TODO.md item.
   **Never force-stop the server** (user, 2026-11-29): stop it only with `zomboid-exit`; if the process does not quit,
   stop and ask the user, never `kill`. A mod with AnimSets / actiongroups cannot be staged in `~/Zomboid/Workshop`
   on the server, because `~/Zomboid` is a symlink (to `/media/jenek/storage/Zomboid`): `AdvancedAnimator.loadModMedia`

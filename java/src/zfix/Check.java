@@ -121,6 +121,8 @@ public final class Check {
                state = "on";
             } else if (l.contains(p.option() + ": skipped") && l.contains("." + p.method())) {
                state = "SKIPPED";
+            } else if (l.contains(p.option() + ": not needed, the game's own " + p.className() + "." + p.method() + " ")) {
+               state = "fixed"; // a fixed: fingerprint, the build does the edit itself
             }
          }
          if (state.equals("NOT SEEN")) {
