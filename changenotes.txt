@@ -1,0 +1,4 @@
+4.3.4
+
+- New (beta, Build 42.23): status messages that mods show over your head, such as Gunworks' single / burst / auto switch, no longer go out over your radio. Everyone on your frequency read them like radio chat, and their radios made a noise zombies can hear. Typed chat and voice chat work as before. Sandbox option: [BETA] Status Messages Stay Off The Radio, on by default.
+- Out of beta (played): Animal Pens Remember Time Away Over Restarts, Race Car Tuning, Fast Reload Admin Power, Endless Liquids Admin Power.

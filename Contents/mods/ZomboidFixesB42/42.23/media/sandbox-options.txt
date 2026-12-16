@@ -287,6 +287,14 @@ option ZomboidFixesB42.QuietHotbarRadios
     translation = ZomboidFixesB42_QuietHotbarRadios,
 }
 
+option ZomboidFixesB42.StatusTextOffRadio
+{
+    type = boolean,
+    default = true,
+    page = ZomboidFixesB42,
+    translation = ZomboidFixesB42_StatusTextOffRadio,
+}
+
 option ZomboidFixesB42.TooltipStacking
 {
     type = boolean,

@@ -165,12 +165,12 @@ No Wear, in the Admin Powers window and on the admin hotbar, for roles with the 
 Option: [i]Endless Supplies Admin Power[/i]
 Endless Supplies, in the Admin Powers window and on the admin hotbar, for roles with the Add Item permission. While it is on, everything with charges the admin carries, in their bags too, stays at full charges: batteries, lighters, propane torches, thread, duct tape, glue, paint and the like never run out. Turning it on fills them all at once. Liquids are not changed. The server remembers each admin's choice across relogs.
 
-[b]Endless Liquids admin power (beta)[/b]
-Option: [i][BETA] Endless Liquids Admin Power[/i]
+[b]Endless Liquids admin power[/b]
+Option: [i]Endless Liquids Admin Power[/i]
 Endless Liquids, in the Admin Powers window and on the admin hotbar, for roles with the Add Item permission. While it is on, every container of liquid the admin carries, in their bags too, stays full of what is in it: water bottles, fuel cans, bleach, paint, a pot of soup. Turning it on fills them all at once. A mix stays the same mix. Empty containers stay empty, and one emptied in a single go (poured out, or drunk to the last drop) is not filled again. The server remembers each admin's choice across relogs.
 
-[b]Fast Reload admin power (beta)[/b]
-Option: [i][BETA] Fast Reload Admin Power[/i]
+[b]Fast Reload admin power[/b]
+Option: [i]Fast Reload Admin Power[/i]
 Fast Reload, in the Admin Powers window and on the admin hotbar, for roles with the Unlimited Ammo permission. While it is on, all the admin's reloading runs four times as fast: putting magazines in and taking them out, loading rounds into a gun or a magazine, racking and unloading, Gunworks guns included. The server remembers each admin's choice across relogs.
 
 [b]Working Refill Container and a Reroll button[/b]
@@ -261,8 +261,8 @@ A map house shelters you from the Bad Smell moodle because the game counts the c
 Option: [i]Chest Rig Over ALICE Suspenders (Requires Restart)[/i]
 The Chest Rig, the Tarp Chest Rig and the ALICE Belt and Suspenders all went in the same webbing slot, so putting on one took the other off. Now the rigs and the ALICE belts each have a slot of their own, so a rig can be worn over the suspenders, and the belt keeps its knife and walkie slots. What could not be worn with webbing (shoulder holsters, fanny packs, bulky jackets, full suits) still cannot be worn with either. The models are vanilla's, so the two can overlap a little. A rig or belt you were already wearing moves to its new slot once you take it off and put it on again.
 
-[b]Race car tuning (off by default) (beta)[/b]
-Option: [i][BETA] Race Car Tuning (Requires Restart)[/i]
+[b]Race car tuning (off by default)[/b]
+Option: [i]Race Car Tuning (Requires Restart)[/i]
 The game's three race cars are one car with three paint jobs: the same engine, top speed, weight and handling. With this on, each gets its own numbers, and race cars that already exist get the matching engine the next time they load. The defaults: RaceCar34 is built for top speed and is the one meant to reach 200 km/h, the most any car can do (top speed setting 200, engine 9000, mass 1150), RaceCar12 is the all-rounder (180, engine 8500, mass 1050), RaceCar58 is the sprinter (165, engine 10500, mass 1150, the most pull for its weight). They pull about as hard for their weight as stock, so the last stretch to their top speed is a long climb, as in the stock cars. Its tires grip half again as hard as the same tires on another car and it leans much less in turns, so it can turn harder at high speed without sliding, and it brakes much harder without spinning: the game brakes with the rear wheels only, so stronger brake parts locked them and swung the back round; the extra stopping power now pushes on the whole car instead, and the rear tires grip more than the front ones. Stock is 120, engine 7000, mass 800.
 The numbers are fixed in the mod (until 4.2.2 they were a text option, which a server kept at the value of its first start, so better numbers never reached it).
 On its own this only changes acceleration and handling, because the game holds every car to about 122 km/h and a server's SpeedLimit option cuts the engine. To go faster the driver needs the Java add-on's [i]VehicleSpeedLimit[/i] fix and the server a SpeedLimit above 122 (up to 200 with the add-on on the server too); no car pulls past 200 km/h whatever its numbers. The option is read when the world loads, so a change takes effect after a restart; switching it off leaves cars as they are.
@@ -399,8 +399,8 @@ Running into a stair railing no longer vaults you over it.
 Option: [i]Rescue Animals Lost In Hutch Nest Boxes[/i]
 Chickens the game deletes after laying in a full hutch are put back.
 
-[b]Animal pens remember time away over restarts (beta)[/b]
-Option: [i][BETA] Animal Pens Remember Time Away Over Restarts[/i]
+[b]Animal pens remember time away over restarts[/b]
+Option: [i]Animal Pens Remember Time Away Over Restarts[/i]
 Coming back to an animal pen, the game makes up the time you were away: ageing, hunger and thirst, eggs, dung, feathers, wool and milk. It saves when each pen went out of range, but at every server restart (or single player reload) it overwrites that time with the restart's, so on a server that restarts often a farm left for months was only made up for the time since the last restart: no eggs, no dung, nothing grown. This remembers when each pen left, in the world's own save, and makes up the lost time a few seconds after the game's catch-up. Hens roosting inside a hutch are made up by nobody, as in the game; a pen whose record was lost in a crash before the world was saved is left to the game. Turns itself off on a server running the Java add-on's pen fix, which keeps the pen's time itself.
 
 [b]Baby animals catch up once[/b] (42.22 only: 42.23 fixed it)
@@ -544,6 +544,10 @@ Better Walkie Talkies checked every item you carry on every tick to find your wa
 [b]Quiet radios on the hotbar (Build 42.23 only, off by default, beta)[/b]
 Option: [i][BETA] Quiet Radios On The Hotbar[/i]
 Since Build 42.23 a switched-on radio on your belt or in any other hotbar slot works as if it were in your hand: static the whole time, *bzzt* over your head and in chat, and a draining battery. Now, while a radio on the hotbar is the one your character uses, it makes none of its own sounds, shows no *bzzt* and keeps its battery until you take it in your hand. Voice chat is not touched: people talking over the radio are still heard and your walkie still sends your voice. Broadcasts and other players' typed radio chat still show over your head: the game draws those where Lua cannot reach. While it is on, text your character says by itself (sneeze or cough lines, talking in its sleep) is not shown; the shout key and anything mods make it say still are. The Java add-on makes the radio work exactly as in 42.22 instead, and this option then steps aside on that computer. Radios on your back, placed in the world and in vehicles are not changed.
+
+[b]Status messages stay off the radio (Build 42.23 only, beta)[/b]
+Option: [i][BETA] Status Messages Stay Off The Radio[/i]
+Some mods show a status message by making your character say it: Gunworks does when you switch between single, burst and auto, change the bipod mode or use an underbarrel weapon. The text is drawn only on your screen, but the game also sends whatever your character says over every equipped, switched-on two-way radio near you, so everyone on that frequency read "Change Fire Mode: Auto" like radio chat, and each radio that received it made a noise zombies can hear. Before Build 42.23 only a radio in a hand or on the back did this; now one on the hotbar does too. With this option on, such messages stay on your own screen. Typed chat, voice chat, the shout key, sneezes and coughs work as before. If a mod makes your character really talk this way, the radio no longer sends that either; switch the option off to get it back. It works on each player's own game, for the messages that player's character says.
 
 [b]Bag attachment slots tooltip box[/b]
 Option: [i]Bag Attachment Slots Tooltip Box[/i]

@@ -2730,7 +2730,7 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   ArrayList, `check()` clears and refills it) for one update; still there = no check ran. Checked in lupa against a
   Lua port of the 42.22 Java (2026-11-10): babies 1 call instead of N; a baby arriving, or a
   far corner loading in single player, in the very update of the check keeps vanilla's N (~4-7%), never N + 1.
-- `server/*_PenAwayAfterRestart.lua` (option `PenAwayAfterRestart`, beta, 2026-11-29; steps aside for Java
+- `server/*_PenAwayAfterRestart.lua` (option `PenAwayAfterRestart`, 2026-11-29, played (beta dropped 2026-12-16); steps aside for Java
   `AnimalPenCatchUp`): `DesignationZone.streamed` is not saved and starts true, so the first `checkStreamed` after a
   load overwrites the saved `hourLastSeen` of a pen out of range with the load hour, and every restart drops the away
   time before it (a farm left for months: no eggs, no dung). Lua keeps `ModData` `ZomboidFixesB42_PenAway`
@@ -2766,8 +2766,8 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   `ZomboidFixesB42_Storm`, and in `OnClimateTick` replaces the storm stage's clouds (count, radius, strength,
   ratio, centred on a player) and retargets the wind overrides; it is "ours" while the running period's first stage
   start equals the saved `startHour`.
-- `shared/*_RaceCarTuning.lua` (option `RaceCarTuning`, off by default, beta;
-  drafted 2026-11-29, checked in lupa, not played): at OnLoadMapZones through ScriptFixes each script in the file's
+- `shared/*_RaceCarTuning.lua` (option `RaceCarTuning`, off by default, played (beta dropped 2026-12-16);
+  drafted 2026-11-29, checked in lupa): at OnLoadMapZones through ScriptFixes each script in the file's
   static `TUNING` table gets `VehicleScript:Load(name, "vehicle X { key = v, }")`. Until 4.2.2 the numbers were the
   sandbox text `RaceCarTuningStats`; dropped (the user, 2026-12-05) because a server keeps a string option's value
   from its first start, so new defaults never reached it. On the
@@ -2792,6 +2792,17 @@ whitelist then falls back to any `set*` method, still behind the Edit Item capab
   "Vehicle top speed"); 4.2.3: brake parts x 1, `brakeAssist 0.8` g as a central force while `isBraking()`,
   `grip 1.5` front / `gripRear 1.8` (rears carry engine and brakes). Only shows above
   122 km/h with the Java `VehicleSpeedLimit`; an earlier draft of 2026-10-25 was dropped (its timer, and the cap).
+- `client/*_StatusTextOffRadio.lua` (option `StatusTextOffRadio`, "Status Messages Stay Off The Radio", 42.23 folder
+  only, beta, 2026-12-16): `IsoGameCharacter.ProcessSay` (42.23 ~7154, same in 42.22) draws a "default" `Say` only locally
+  (`showInfoMessage`) but stores it in `lastSpokenLine`, and `ZomboidRadio.update` (~503) sends a local player's new
+  `lastSpokenLine` over every equipped, switched-on two-way radio (mic on) of any player within its mic range, and
+  placed / vehicle ones. So Gunworks' `Say` status texts (fire mode, bipod, underbarrel) reached everyone on the
+  frequency like radio chat; 42.23 made it common by counting hotbar radios as equipped. Each receiving radio's
+  `DeviceData.doReceiveSignal` also makes a world sound at the listener (radius outdoors 5 + BaseVolumeRange x volume, in
+  a room 3 + 0.4 x that; not at volume 0 or with headphones); `Say` itself makes none. The file wraps `Say` on IsoPlayer's
+  class table and puts `lastSpokenLine` back after the call. Typed chat never uses it (`processSayMessage` ->
+  `ChatManager.sendMessageToChat` -> radio chat), nor does voice; Java's own lines bypass the wrapper. Gunworks itself is
+  not touched. Checked in lupa together with `*_RadioStatic.lua`, which wraps `Say` too.
 - `client/*_RadioStatic.lua` (option `QuietHotbarRadios`, "Quiet Radios On The Hotbar", 42.23 folder only, beta, **off
   by default on both sides**, user 2026-12-15; the first version's key `QuietAttachedRadios`, default on, was renamed on
   purpose so servers that saved it on start off; the Java option has the same name)

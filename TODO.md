@@ -8,6 +8,9 @@ game).
 
 ## Open
 
+- [ ] Play `StatusTextOffRadio` (beta, 2026-12-16) on the server, two players more than 3 tiles apart, both with a
+      switched-on walkie on the belt, same frequency: a Gunworks fire mode switch shows on the shooter's screen only; typed
+      chat and voice still arrive over the radio. Option off: the other player reads the fire mode line.
 - [ ] Play `QuietHotbarRadios` (beta, 2026-12-15) on the server, Lua (Java add-on's line off) and Java: a
       switched-on walkie on the belt plays no static, shows no *bzzt*, keeps its battery, comes back when taken in hand;
       voice chat over it works both ways. Lua: "I can't..." lines and the shout key still show text; sneeze text does
