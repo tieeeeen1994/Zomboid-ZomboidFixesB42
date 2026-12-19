@@ -281,6 +281,16 @@ so `entity_data.bin` never matched the chunk files; the locked pass now waits up
 and `ServerMap.ServerCell.update` skipped hot saves on a dedicated server (`!GameServer.server &&`), so a loaded chunk's
 file kept MetaTags the next `entity_data.bin` no longer had (hot saves now run, via `saveChunk` -> the saver thread).
 **Nothing may load a class inside a transform** (found 2026-11-30): a class the JVM loads while a transformer runs on that thread is never handed to any transformer (tested: `Bar` loaded from inside `Foo`'s transform never reached it). Up to 4.0.2 `Agent.log` printed to System.out inside the transform; on a server that is the game's logger, whose console format runs IsoWorld's static init (InventoryItem, GameTime, IsoAnimal...), so on the dedicated server `FastForwardItems`' step and speed patches, `AnimalPenCatchUp`'s `updateStatsAway` and `ServerProfile`'s `IsoWorld.update` never applied (NOT SEEN, or the "cell" column at 0). Console lines now go through a queue printed by the `zfix-console` daemon thread; transforms only write agent.log. The "on" line names the class (`Option: on (pkg/Class.method)`), and `Check --log` matches it with the class.
+**Classes loaded before premain** (found 2026-12-19): PZ Optimization's premain (`pzoptagent.Agent.defineModOnly`, its
+b42.23.0-20261218 build) defines its new classes in game packages through `privateLookupIn(anchor)`, `Class.forName`ing
+one game class per package (BaseVehicle, IsoCell, DesignationZoneAnimal, WaveSignalDevice) before our agent registers,
+so in 4.3.5 those patches never ran on a client with pzopt (race cars stuck at 122 km/h) while status said "on";
+`Check --load` with both agents showed them NOT SEEN (`-XX:LogClassLoadingCauseFor=<class> -Xlog:class+load+cause`
+names the loader). Since 4.3.6 premain retransforms every already-loaded patched class once (manifest
+`Can-Retransform-Classes: true`; a second, retransform-only transformer added and removed around the call, so normal
+loads stay retransform-incapable and a class loaded during the retransform is not patched twice); the retransform
+starts from the class as loaded (pzopt's). Release check: `Check --load` with `-javaagent:pzopt/agent/pzopt-agent.jar`
+first, as the game launches.
 **Several patches on one class** (found 2026-11-29): up to 4.0.2 `Patch.apply` chained them with
 `ClassTransform.andThen`, and `transformingMethodBodies(a).andThen(transformingMethodBodies(b))` writes **every method
 back unchanged** on the game's JDK 25.0.5 (reproduced alone: one transform, or one + a plain pass-through, works). No

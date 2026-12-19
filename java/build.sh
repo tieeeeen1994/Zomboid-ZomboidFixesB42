@@ -18,7 +18,7 @@ sep=":"; command -v cygpath >/dev/null && sep=";"
 rm -rf "$build"; mkdir -p "$build/classes" "$out"
 find "$here/src" -name '*.java' | while read -r f; do win "$f"; done > "$build/sources.txt"
 javac --release 25 -nowarn -cp "$(win "$PZ_DIR/projectzomboid.jar")" -d "$(win "$build/classes")" "@$(win "$build/sources.txt")"
-printf 'Premain-Class: zfix.Agent\n' > "$build/manifest.txt"
+printf 'Premain-Class: zfix.Agent\nCan-Retransform-Classes: true\n' > "$build/manifest.txt"
 jar --create --file "$(win "$out/zfix-agent.jar")" --manifest "$(win "$build/manifest.txt")" -C "$(win "$build/classes")" .
 cp "$here/java.ini" "$here/install.ps1" "$here/launch.cmd" "$here/menu.lua" "$out/"
 # The in-game Workshop upload refuses .exe .dll .bat .app .dylib .sh .so .zip anywhere under Contents

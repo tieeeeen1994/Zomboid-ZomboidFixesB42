@@ -72,7 +72,9 @@ public final class BagContentsSync {
       "BagContentsSync",
       "zombie/network/ServerMap",
       "preupdate", "()V",
-      Set.of("c5e3405a46b9b0ec", "e8665bcd59cf33fa"),
+      // e191639c: PZ Optimization b42.23.0-20261218-1530-4ac50dc2's ServerMap (adds a cell sort branch; the edit only
+      // calls flush at the start)
+      Set.of("c5e3405a46b9b0ec", "e8665bcd59cf33fa", "e191639cd6786fc1"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {

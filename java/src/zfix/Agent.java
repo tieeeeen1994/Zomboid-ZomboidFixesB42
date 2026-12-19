@@ -158,10 +158,41 @@ public final class Agent {
          return;
       }
       ClassLoader system = ClassLoader.getSystemClassLoader();
-      inst.addTransformer(new ClassFileTransformer() {
+      inst.addTransformer(transformer(byClass, system, false));
+      log("active: " + String.join(", ", on));
+      // PZ Optimization's premain (pzoptagent.Agent.defineModOnly, since its 2026-12-18 build) loads one game class
+      // per package it adds classes to, before this agent starts: BaseVehicle, IsoCell, DesignationZoneAnimal,
+      // WaveSignalDevice never reached the transformer above, so VehicleSpeedLimit, FastForwardItems' cooking,
+      // AnimalPenClientReplay and QuietHotbarRadios' overhead part did nothing on a client with it. Patch such classes
+      // by retransforming them once: that starts from the class as loaded (PZ Optimization's), and only method bodies
+      // change, which a retransform allows. The retransform-capable transformer goes again at once, so on normal loads
+      // this agent stays retransform-incapable (see the class comment).
+      List<Class<?>> early = new ArrayList<>();
+      for (Class<?> c : inst.getAllLoadedClasses()) {
+         if (c.getClassLoader() == system && byClass.containsKey(c.getName().replace('.', '/'))) {
+            early.add(c);
+         }
+      }
+      if (!early.isEmpty()) {
+         // only the retransforms: a class the retransform makes the JVM load meanwhile (IsoGameCharacter,
+         // InventoryItem) gets the first transformer's pass and must not get a second
+         ClassFileTransformer again = transformer(byClass, system, true);
+         inst.addTransformer(again, true);
+         try {
+            inst.retransformClasses(early.toArray(Class<?>[]::new));
+         } catch (Throwable t) {
+            log("loaded before this agent and left as they were: " + early + ": " + t);
+         } finally {
+            inst.removeTransformer(again);
+         }
+      }
+   }
+
+   private static ClassFileTransformer transformer(Map<String, List<Patch>> byClass, ClassLoader system, boolean retransformsOnly) {
+      return new ClassFileTransformer() {
          @Override
          public byte[] transform(ClassLoader loader, String name, Class<?> redefined, ProtectionDomain domain, byte[] bytes) {
-            if (loader != system || name == null) {
+            if (loader != system || name == null || retransformsOnly != (redefined != null)) {
                return null;
             }
             List<Patch> patches = byClass.get(name);
@@ -175,8 +206,7 @@ public final class Agent {
                return null;
             }
          }
-      });
-      log("active: " + String.join(", ", on));
+      };
    }
 
    /** The game's cache folder as ZomboidFileSystem picks it: -cachedir=<dir> on the command line, else user.home/Zomboid. */
