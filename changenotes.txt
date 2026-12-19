@@ -1,3 +1,0 @@
-4.3.5
-
-- Java add-on: works with the latest PZ Optimization release again. With its newest versions, three of the add-on's fixes switched themselves off: the higher vehicle speed limit, the faster start of queued crafts, and the cooking catch-up during fast forward in single player. Run the installer again after this update (...\mods\ZomboidFixesB42\42.23\java\install.ps1).
