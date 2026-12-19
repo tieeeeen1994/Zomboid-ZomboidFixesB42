@@ -35,8 +35,9 @@ public final class CraftQueuedAmount {
       "zombie/entity/components/crafting/recipe/CraftRecipeManager",
       "itemGetQueuedAmount",
       "(Lzombie/characters/IsoGameCharacter;Lzombie/inventory/InventoryItem;Lzombie/entity/components/crafting/recipe/CraftRecipeData$CacheData;)F",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace CraftRecipeManager
-      Set.of("bf8ecaaaf2fa8e57", "dd5e93fedc35b65a"),
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization b42.23.0-20261218-1530-4ac50dc2's CraftRecipeManager
+      // (same code, the early returns compiled as jumps to the tail)
+      Set.of("bf8ecaaaf2fa8e57", "dd5e93fedc35b65a", "d566841ad2ce636c"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {

@@ -51,8 +51,9 @@ public final class VehicleSpeedLimit {
       "VehicleSpeedLimit",
       "zombie/vehicles/BaseVehicle",
       "updateVelocityMultiplier", "()V",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace BaseVehicle
-      Set.of("bf2a3373a08b4d8f"),
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization b42.23.0-20261218-1530-4ac50dc2's BaseVehicle
+      // (same code, the early return compiled as a jump to the tail)
+      Set.of("bf2a3373a08b4d8f", "9f1082b8967ac361"),
       new CodeTransform() {
          @Override
          public void accept(CodeBuilder b, CodeElement e) {

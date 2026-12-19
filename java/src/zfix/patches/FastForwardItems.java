@@ -101,8 +101,9 @@ public final class FastForwardItems {
       "FastForwardItems",
       "zombie/iso/IsoCell",
       "updateInternal", "()V",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace IsoCell
-      Set.of("6d776e1224bcb958"),
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization b42.23.0-20261218-1530-4ac50dc2's IsoCell
+      // (same code, rainScroll += compiled as aload_0 aload_0 instead of aload_0 dup)
+      Set.of("6d776e1224bcb958", "d53de16259f050ba"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {

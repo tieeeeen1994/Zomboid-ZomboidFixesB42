@@ -26,8 +26,9 @@ public final class CraftManualInputsScope {
       "zombie/entity/components/crafting/recipe/CraftRecipeData",
       "setManualInputsFor",
       "(Lzombie/scripting/entity/components/crafting/InputScript;Ljava/util/ArrayList;)Z",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace CraftRecipeData
-      Set.of("cdc0ea469cf16fdf"),
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization b42.23.0-20261218-1530-4ac50dc2's CraftRecipeData
+      // (same code, branches compiled the other way round)
+      Set.of("cdc0ea469cf16fdf", "10bd862f7e1d53e6"),
       CodeTransform.ofStateful(() -> new CodeTransform() {
          private Label start;
 
