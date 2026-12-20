@@ -1,0 +1,3 @@
+4.3.7
+
+- Java add-on: with PZ Optimization, "Crafting checks look only at usable items" no longer shows as skipped. PZ Optimization already makes the same speed-up itself, so the fix now steps aside there instead of looking broken. Run the installer again after this update (...\mods\ZomboidFixesB42\42.23\java\install.ps1).

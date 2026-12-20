@@ -34,8 +34,9 @@ public final class CraftInputItems {
       "zombie/entity/components/crafting/recipe/CraftRecipeData",
       "consumeInputFromItems",
       "(Lzombie/scripting/entity/components/crafting/InputScript;Ljava/util/List;ZLzombie/entity/components/crafting/recipe/CraftRecipeData$CacheData;ZLzombie/characters/IsoGameCharacter;)Z",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace CraftRecipeData
-      Set.of("a6ef437960d4a0a6"),
+      // 42.22.2 (3d39148846), the game's code. PZ Optimization's copy (since b42.23.0-20261218-1530-4ac50dc2) indexes
+      // the items by type itself on the testOnly path (pzopt.ItemsByType), the same fix: "not needed" there, not "skipped".
+      Set.of("a6ef437960d4a0a6", "fixed:9de582fa3add0f4a"),
       new CodeTransform() {
          @Override
          public void atStart(CodeBuilder b) {
