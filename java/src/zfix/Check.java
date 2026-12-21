@@ -119,7 +119,8 @@ public final class Check {
          for (String l : rest) {
             if (l.endsWith(applied)) {
                state = "on";
-            } else if (l.contains(p.option() + ": skipped") && l.contains("." + p.method())) {
+            } else if (l.contains(p.option() + ": skipped") && l.matches(".*\\Q" + p.className() + "." + p.method() + "\\E\\W.*")) {
+               // with the class, and the name's end: ".update" alone also matched another class's skip (IsoWorld.update)
                state = "SKIPPED";
             } else if (l.contains(p.option() + ": not needed, the game's own " + p.className() + "." + p.method() + " ")) {
                state = "fixed"; // a fixed: fingerprint, the build does the edit itself

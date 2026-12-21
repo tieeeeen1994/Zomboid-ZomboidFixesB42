@@ -30,6 +30,7 @@ bad=$(find "$here/../Contents" -type f \( -name "*.exe" -o -name "*.dll" -o -nam
 # the game folder on the class path too: PZ Optimization's own classes (pzopt/...) live there
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")$sep$(win "$PZ_DIR")" zfix.Check "$(win "$PZ_DIR/projectzomboid.jar")"
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")" zfix.rt.CraftItemIndex
+java -cp "$(win "$out/zfix-agent.jar")" zfix.rt.HostAgent
 # Every 42.23-or-later build in the modding hub (42.22 is frozen in 42.20/java): the sources must compile against it (a
 # helper reading a field that build dropped would only fail in play) and every patch must match it or be marked fixed:.
 for jar in ${PZ_HUB:+"$PZ_HUB"/42.2[3-9]*/projectzomboid.jar}; do

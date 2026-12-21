@@ -14,6 +14,9 @@ changed for this mod is in "42.22 changes that touch this mod" below, and notes 
 Gun-mod rules live in `GoMExtensionGunsOfTien/CLAUDE.md` ("Working rules"), map rules in `NagaCity/CLAUDE.md`
 ("Phases and the road plan", "Decisions"), Skill Mastery's in its `docs/working-rules.md`. A new rule the user gives
 goes into the matching repo's CLAUDE.md at once (memory alone is lost on the other computer).
+- **Pull first** (user, 2026-12-21): `git fetch` and bring the branch up to date before any work or audit, in every
+  mod's repo. The user works from several computers, so a checkout can be behind (a session that day audited and
+  redid 4.3.5 / 4.3.6 on a checkout 5 commits old, with the old add-on in the game folder too).
 - **42.23 only from now on** (user, 2026-12-15; 42.23.0 stable since 2026-12-14): forget 42.22. All work, fixes and
   features go into the `42.23` folder only; `42.20` (what 42.22.2 loads) stays frozen as it is, untouched. Don't trace,
   test, compare against or write notes for 42.22 any more; new Java patches need only a 42.23 fingerprint (existing
@@ -290,7 +293,23 @@ names the loader). Since 4.3.6 premain retransforms every already-loaded patched
 `Can-Retransform-Classes: true`; a second, retransform-only transformer added and removed around the call, so normal
 loads stay retransform-incapable and a class loaded during the retransform is not patched twice); the retransform
 starts from the class as loaded (pzopt's). Release check: `Check --load` with `-javaagent:pzopt/agent/pzopt-agent.jar`
-first, as the game launches.
+first, as the game launches. **`java/check-pzopt.sh [release classes zip]`** (2026-12-21; default: the installed
+game's `pzopt/`) does that in a scratch copy under `java/build/pzopt-check`, game and Zomboid folders untouched
+(`-Duser.home` and `-cachedir=` point there): run it for every new pzopt release before installing it. Release
+3111ad8e (2026-12-20, 964 override classes, 92 game classes loaded in its premain) and the installed 05e195ed: every
+patch on, CraftInputItems "not needed", only ServerProfile's `Event.trigger` skipped (pzopt calls handlers through
+`pzopt.LuaTick`; the three timers pzopt's classes skipped got its fingerprints).
+**Agent order** (found 2026-12-21): pzopt's transformer ignores the bytes it is given and returns its own class file,
+so an agent registered before it loses every patch of a class pzopt replaces while its own log says "on" (probe agent
+registered last, ours first: `GameTime`, `IsoAnimal`, `Food`, `ServerMap`, `CoopMaster` reached the JVM without our
+code). That was every hosted server up to 4.3.6: pzopt's CoopMaster calls `pzopt.CoopAgent.addAgent(command)`
+(`command.add(1, ...)`) right before `new ProcessBuilder`, our call sits at the constructor and also added at index 1,
+so the server's command named ours first. Since 4.3.7 `HostAgent.place` puts ours behind the agents already there.
+pzopt's `ModCompat` scan does not see our agent (it reads string constants only in classes that are transformers;
+ours are in the patch classes): `Zomboid/pzopt/mod-compat.txt` says no Java mod patches its classes, so it switches
+nothing off for us. Its Lua (`media/lua/*/pzopt/`) hooks `MainScreen`, `MainOptions`, `keyBinding`, `collectgarbage`
+and, only while still vanilla, `ISInventoryPage:update` / `ISInventoryPane:renderdetails`. `Check --log` matched a
+skip line by method name alone (`.update`), so one class's skip showed on another's patch; it wants the class too now.
 **Several patches on one class** (found 2026-11-29): up to 4.0.2 `Patch.apply` chained them with
 `ClassTransform.andThen`, and `transformingMethodBodies(a).andThen(transformingMethodBodies(b))` writes **every method
 back unchanged** on the game's JDK 25.0.5 (reproduced alone: one transform, or one + a plain pass-through, works). No
@@ -343,8 +362,8 @@ java.home's java, memory, library / class path, user.dir, a few -D, the GC flag,
 The patch hands the command to `zfix.rt.HostAgent.withAgent` before `new ProcessBuilder`, adding our own -javaagent
 (absolute path) only; the child reads the same java.ini and, through the same -cachedir, the menu's
 `Lua/ZomboidFixesB42_java.ini`, and writes no status file (a server never does, so the menu keeps the client's).
-pzopt replaces CoopMaster on clients (same command building, own fingerprint); the hosted server loads no pzopt, so
-its classes are the game's.
+pzopt replaces CoopMaster on clients (own fingerprint) and passes its own agent on too (`pzopt.CoopAgent`), so the
+hosted server runs pzopt's classes as well (wrong here until 2026-12-21; see "Agent order" above).
 `ServerProfile` (testing, shipped off; in the menu for hosts, nothing in single player or on a joined game; added 2026-11-29): the dedicated server's counterpart of
 pzopt's profiler (pzopt is not installed on the server). Entry / exit timers on `GameServer.mainLoopDealWithNetData`
 (per packet type), `ServerMap.preupdate` (frame start), `IngameState.update`, `IsoWorld.update`,

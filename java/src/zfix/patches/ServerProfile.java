@@ -77,11 +77,13 @@ public final class ServerProfile {
             b.with(e);
          }
       });
-   public static final Patch MAP_IN = timed(1, "zombie/network/ServerMap", "preupdate", "()V", "c5e3405a46b9b0ec", "e8665bcd59cf33fa");
+   // e191..., 805b..., dfbd...: PZ Optimization 3111ad8e (2026-12-20) in a hosted server, where its agent does run; the
+   // timers only wrap a method. Its Event.trigger calls handlers its own way (pzopt.LuaTick): the Lua column stays skipped.
+   public static final Patch MAP_IN = timed(1, "zombie/network/ServerMap", "preupdate", "()V", "c5e3405a46b9b0ec", "e8665bcd59cf33fa", "e191639cd6786fc1");
    public static final Patch WORLD = timed(2, "zombie/gameStates/IngameState", "update",
       "()Lzombie/gameStates/GameStateMachine$StateAction;", "63fa92a770211c69");
-   public static final Patch CELL = timed(3, "zombie/iso/IsoWorld", "update", "()V", "909a4bc8aa79358b");
-   public static final Patch VEHICLES = timed(4, "zombie/vehicles/VehicleManager", "serverUpdate", "()V", "453decb16acc424e");
+   public static final Patch CELL = timed(3, "zombie/iso/IsoWorld", "update", "()V", "909a4bc8aa79358b", "805b2c5c33f56eac");
+   public static final Patch VEHICLES = timed(4, "zombie/vehicles/VehicleManager", "serverUpdate", "()V", "453decb16acc424e", "dfbd1413e6aecf23");
    public static final Patch MAP_OUT = timed(5, "zombie/network/ServerMap", "postupdate", "()V", "f0d5056e8c8b28da");
    public static final Patch DOWNLOADS = timed(6, "zombie/network/PlayerDownloadServer", "update", "()V", "1f76b84b5558301e", "80a014faf4b058b9");
    public static final Patch BACKUP = timed(7, "zombie/core/backup/ZipBackup", "onPeriod", "()V", "a1007da82639acfc");

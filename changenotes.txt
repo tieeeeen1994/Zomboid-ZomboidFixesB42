@@ -1,3 +1,4 @@
 4.3.7
 
+- Java add-on in a hosted game (Host on the main menu) with PZ Optimization: the hosted server lost every fix on a game class PZ Optimization replaces (item and cooking speed during fast forward, animals' catch-up after time away) while its log said they were on. Fixed.
 - Java add-on: with PZ Optimization, "Crafting checks look only at usable items" no longer shows as skipped. PZ Optimization already makes the same speed-up itself, so the fix now steps aside there instead of looking broken. Run the installer again after this update (...\mods\ZomboidFixesB42\42.23\java\install.ps1).
