@@ -411,6 +411,25 @@ files), `42.23` = the dedicated server's `pre-release` branch (42.23.0-RC4, buil
 `tools/` holds Vineflower, Temurin JDK 25 and the native Windows steamcmd (exits with code 7 after updating itself on
 its first run: run it again). No `decompile.sh` / `fetch.sh` there yet: the steps are the plain commands below with
 Python's `zipfile` for extracting (no `unzip` in Git Bash).
+**PZ Optimization's source on that PC** (2026-12-21, for pull requests to xD3I/PZ_Optimization, issue 160): the
+user's fork cloned at `C:\Users\jenek\PZ_Optimization` (`origin` = the fork, `upstream` = xD3I; branch from
+`upstream/master`; the fork's own master lags). Its scripts are Linux ones: in Git Bash `scripts/build.sh` stops at
+the first javac ("Argument list too long", ~1,500 sources as arguments), so it is built in **WSL** (`Ubuntu-24.04`,
+no sudo there: a Linux Temurin JDK 25 sits in `~/ZomboidHub/tools/jdk-25` inside WSL, python3 is the distro's).
+The clone has `core.autocrlf=false` (LF working tree, or bash fails on the scripts). In WSL: `export
+PATH="$HOME/ZomboidHub/tools/jdk-25/bin:$PATH" PZ_DIR="/mnt/c/Program Files (x86)/Steam/steamapps/common/
+ProjectZomboid" ZOMBOID=/tmp/pzopt-zomboid`, then `bash scripts/build.sh` (13 min on /mnt/c; ends with its bytecode
+audit, 0 mismatches on the untouched tree) and `bash scripts/test.sh` (~250 test mains, well over half an hour there).
+Call wsl from PowerShell, or Git Bash rewrites `/mnt/c/...` arguments. The build rewrites the tracked
+`src/lua/client/pzopt/pzopt_optimizations_dates.lua` from git tags (`git checkout --` it before committing), and
+`GcChoiceTest` fails in WSL (it clamps the heap to half the VM's RAM): neither is ours. For a change in `src/pzopt`
+only, recompiling that file into `build/classes` and running the tests is enough (the audit covers `src/overrides`).
+The fork's `master` = upstream's master + one commit holding `TODO.md` (what is left to send, the per-PR steps; user,
+2026-12-21): keep it up to date, and never branch a PR from it.
+Commits there carry no `Co-Authored-By: Claude` line and PR bodies no "Generated with" line (user, 2026-12-21, after
+PR 165 listed Claude as contributor; the commit was rewritten and force-pushed).
+Their rules for a change: root `CLAUDE.md` there (a `// pzopt:` marker on every edited line of an override, each
+edit in prose in `docs/override-edits.md`, a test in `tests/pzopt`).
 
 **On the Mac: the hub is `~/ZomboidHub`** (set up 2026-12-07, same layout and script names; `~/Zomboid` is the
 game's cache folder there). `42.22` = the installed 42.22.2 (Steam build 26486631), `42.23` = the dedicated server's
