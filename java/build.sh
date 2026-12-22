@@ -23,13 +23,12 @@ jar --create --file "$(win "$out/zfix-agent.jar")" --manifest "$(win "$build/man
 cp "$here/java.ini" "$here/install.ps1" "$here/launch.cmd" "$here/menu.lua" "$out/"
 # The in-game Workshop upload refuses .exe .dll .bat .app .dylib .sh .so .zip anywhere under Contents
 # (42.22 SteamWorkshopItem.validateFileTypes, "FileTypeNotAllowed"), so the Linux installer ships as .bash.
-rm -f "$out/install.sh"; cp "$here/install.sh" "$out/install.bash"
+rm -f "$out/install.sh" "$out/agent.log"; cp "$here/install.sh" "$out/install.bash"
 bad=$(find "$here/../Contents" -type f \( -name "*.exe" -o -name "*.dll" -o -name "*.bat" -o -name "*.app" -o -name "*.dylib" -o -name "*.sh" -o -name "*.so" -o -name "*.zip" \) ! -iname "*pyramid.zip")
 [[ -z "$bad" ]] || { echo "the Workshop upload would refuse: $bad" >&2; exit 1; }
 
 # the game folder on the class path too: PZ Optimization's own classes (pzopt/...) live there
 java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")$sep$(win "$PZ_DIR")" zfix.Check "$(win "$PZ_DIR/projectzomboid.jar")"
-java -cp "$(win "$out/zfix-agent.jar")$sep$(win "$PZ_DIR/projectzomboid.jar")" zfix.rt.CraftItemIndex
 java -cp "$(win "$out/zfix-agent.jar")" zfix.rt.HostAgent
 # Every 42.23-or-later build in the modding hub (42.22 is frozen in 42.20/java): the sources must compile against it (a
 # helper reading a field that build dropped would only fail in play) and every patch must match it or be marked fixed:.

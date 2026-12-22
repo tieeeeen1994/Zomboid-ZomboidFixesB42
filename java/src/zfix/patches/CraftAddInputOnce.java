@@ -43,7 +43,7 @@ public final class CraftAddInputOnce {
       "CraftAddInputOnce",
       "zombie/entity/components/crafting/recipe/CraftRecipeData$InputScriptData",
       "addInputItem", "(Lzombie/inventory/InventoryItem;)Z",
-      // 42.22.2 (3d39148846), the game's code; PZ Optimization does not replace CraftRecipeData
+      // 42.22.2 (3d39148846), the game's code; PZ Optimization's CraftRecipeData leaves this method as it is
       Set.of("c043df7d1758daf6"),
       new CodeTransform() {
          @Override

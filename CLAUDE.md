@@ -239,9 +239,11 @@ build.sh; finds the game from the Workshop path's `steamapps`, edits the JSON an
 `ProjectZomboidServer.bat`, `-Uninstall`; tested on a fake library 2026-11-28), Linux servers `install.sh` with PZ_DIR (shipped as `install.bash`: the in-game upload refuses `.sh`, `.bat`, `.exe`, `.dll`, `.so`, `.dylib`, `.app`, `.zip` anywhere under Contents, `SteamWorkshopItem.validateFileTypes`)
 (untested). The jar is gitignored but must exist in the working folder when uploading to the Workshop: build first.
 Patches: `HandcraftRecipeCacheLeak` (HandcraftLogic's shadowed recipe cache, see "What costs time with many items");
-`CraftInputItems` (`CraftRecipeData.consumeInputFromItems` compared every possible type of an input against every item
-by full name, so each recipe check cost types x items; the crafting window runs every recipe on each rebuild and each
-finished craft; `zfix.rt.CraftItemIndex` hands the loop only the matching items, same order); `CraftQueuedAmount`
+`CraftInputItems` (removed 2026-12-22, the user's call; still in the frozen 42.22 add-on:
+`CraftRecipeData.consumeInputFromItems` compares every possible type of an input against every item by full name, and PZ
+Optimization indexes the items itself since its 2026-12-18 build, `loops` item B1097, on by default, test calls only; so
+a game without PZ Optimization and a dedicated server run vanilla's loop, on a server once per craft, not per recipe
+list); `CraftQueuedAmount`
 (`CraftRecipeManager.itemGetQueuedAmount`, client only in vanilla: walks the whole Lua action queue and every queued
 craft's manualInputs per call, and `setManualInputsFor` tests each manual ingredient against the ones before it, so a
 queued craft's start cost M x M x Q x inputs Kahlua reads, 100-600 ms with a batch queued; `zfix.rt.QueuedAmount`
@@ -299,8 +301,8 @@ first, as the game launches. **`java/check-pzopt.sh [release classes zip]`** (20
 game's `pzopt/`) does that in a scratch copy under `java/build/pzopt-check`, game and Zomboid folders untouched
 (`-Duser.home` and `-cachedir=` point there): run it for every new pzopt release before installing it. Release
 3111ad8e (2026-12-20, 964 override classes, 92 game classes loaded in its premain), 2585ec6a (2026-12-21, render
-passes only since 3111ad8e; checked 2026-12-22) and the installed 05e195ed: every
-patch on, CraftInputItems "not needed", only ServerProfile's `Event.trigger` skipped (pzopt calls handlers through
+passes only since 3111ad8e; checked and installed 2026-12-22, two real starts with every patch on), c6429016 (2026-12-22, newest; checked 2026-12-23, not installed) and 05e195ed: every
+patch on, only ServerProfile's `Event.trigger` skipped (pzopt calls handlers through
 `pzopt.LuaTick`; the three timers pzopt's classes skipped got its fingerprints).
 **Agent order** (found 2026-12-21): pzopt's transformer ignores the bytes it is given and returns its own class file,
 so an agent registered before it loses every patch of a class pzopt replaces while its own log says "on" (probe agent
@@ -342,7 +344,10 @@ only). `FullBright` (client: `DebugOptions.setBoolean` hands its arguments to `z
 `BooleanDebugOption.getValue` answers true for `FBORenderChunk.NoLighting` while the switch
 "ZomboidFixesB42.FullBright" is on; flipping it redraws every chunk (`getRenderLevels(p).invalidateAll(DIRTY_REDRAW)`);
 `*_AdminFullBright.lua` calls `getDebugOptions():setBoolean` instead of placing lamps when `javaFixOn("FullBright")` (drawing only: the game's light level stays dark, no help for reading; the user's choice, 2026-11-30);
-pzopt's replaced render classes still read the option). `ZombiePopInLog` (testing, shipped off: the `setCurrent` in
+pzopt's replaced render classes still read the option, **except under its `pixelLight`** (default off, read at launch):
+chunk textures bake white and `pzopt.PixelLight` lights them per pixel from the native light, never asking for
+`NoLighting`, so the world stayed dark with no lamps; since 4.3.7 the Lua side keeps its lamps when
+`getPerformance():getPzoptOption("pixelLight") == "true"`, 2026-12-22, from the code, not yet seen in game). `ZombiePopInLog` (testing, shipped off: the `setCurrent` in
 `NetworkZombieSimulator.parseZombie`'s build branch goes through `zfix.rt.PopIn.created`, one console line per zombie
 built within 25 tiles on a visible square, plus a `pop-in teleport` line when `NetworkZombieAI.parse` teleports an existing zombie > 3 tiles off;
 since 4.2.2 also on the server (`zfix.rt.PopInServer`): `NetworkZombiePacker.send`'s `getZombieData` call logs `pop-in relay`

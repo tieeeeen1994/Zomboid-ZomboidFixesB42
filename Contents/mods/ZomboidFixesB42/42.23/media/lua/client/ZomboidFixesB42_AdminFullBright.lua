@@ -77,6 +77,12 @@
     The switch only changes how the world is drawn: the game's light level stays
     dark, so reading and other light checks get no help (the user's choice,
     2026-11-30: no light power with the Java version).
+    Not with PZ Optimization's per-pixel lighting (its option pixelLight, off by
+    default, read at launch): there the chunk textures are drawn unlit and
+    pzopt.PixelLight lights them per pixel from the native light, without asking for
+    NoLighting, so the switch would leave the world dark. The lamps are placed then
+    (they are native light); getPerformance():getPzoptOption exists only with PZ
+    Optimization (read in its release 2585ec6a, 2026-12-22).
 --]]
 
 require "ISUI/AdminPanel/ISAdminPowerUI"
@@ -220,8 +226,11 @@ local function addBelow(cell, px, py, pz, step, wanted)
 end
 
 -- The Java add-on's FullBright fix lights everything in the renderer; then no lamps.
+-- PZ Optimization's per-pixel lighting ignores it, so the lamps stay there.
 local function javaLights()
-    return ZomboidFixesB42 ~= nil and ZomboidFixesB42.javaFixOn ~= nil and ZomboidFixesB42.javaFixOn("FullBright")
+    if not (ZomboidFixesB42 and ZomboidFixesB42.javaFixOn and ZomboidFixesB42.javaFixOn("FullBright")) then return false end
+    local performance = getPerformance()
+    return not (performance.getPzoptOption and performance:getPzoptOption("pixelLight") == "true")
 end
 
 local function setEngineFullBright(on)

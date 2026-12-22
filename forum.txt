@@ -564,10 +564,6 @@ Build 42 reads an item's kind only from [i]ItemType = base:normal[/i]. Mods port
 [h2]Java add-on (optional, installed separately)[/h2]
 A few fixes cannot be made in Lua, so they come as a small Java add-on that ships inside this mod and is installed on its own. It is optional: the mod works without it, and a server and its players can each have it or not, in any mix. Each fix below can be turned on or off from ZOMBOID FIXES in the game's main menu, which the add-on adds by itself (it applies the next time you start the game), or on a server in [i]ProjectZomboid/ZomboidFixesB42/java.ini[/i] by setting its line to false.
 
-[b]Crafting checks look only at usable items[/b]
-java.ini: [i]CraftInputItems[/i]
-Finishing a craft no longer freezes the game with thousands of items nearby, and the crafting window refreshes faster: each recipe line now checks only the items it can use, instead of comparing every nearby item against every type it accepts.
-
 [b]Crafting window recipe list no longer grows[/b]
 java.ini: [i]HandcraftRecipeCacheLeak[/i]
 The crafting window kept a copy of its whole recipe list that was never cleared, so it grew by hundreds of dead entries every time the window refreshed. It is cleared now.
@@ -630,7 +626,7 @@ On the server: a player's game can tell the server to change an item's condition
 
 [b]Full Bright with the game's own no-lighting mode[/b]
 java.ini: [i]FullBright[/i]
-The Full Bright admin power lights rooms with a grid of invisible lamps, which leaves steps between tiles and has to follow the admin around. With this on it switches the renderer's own no-lighting mode instead: everything on every level is drawn at full brightness, on that admin's screen only. The Lua power uses it by itself while this is on, and its Light Spacing and Light Radius options are then unused. Does nothing unless Full Bright is used.
+The Full Bright admin power lights rooms with a grid of invisible lamps, which leaves steps between tiles and has to follow the admin around. With this on it switches the renderer's own no-lighting mode instead: everything on every level is drawn at full brightness, on that admin's screen only. The Lua power uses it by itself while this is on, and its Light Spacing and Light Radius options are then unused. With PZ Optimization's per-pixel lighting on, the lamps are used all the same: that lighting ignores the no-lighting mode. Does nothing unless Full Bright is used.
 
 [b]Zombie pop-in log (testing only, off by default)[/b]
 java.ini: [i]ZombiePopInLog[/i]
@@ -638,7 +634,7 @@ On a player's game in multiplayer, writes a line starting with [ZomboidFixesB42]
 
 [b]Server profile (testing only, off by default)[/b]
 java.ini: [i]ServerProfile[/i]
-For server admins and hosts (a dedicated server, or the server of a game you host): writes a profile of the server's update loop to Zomboid/zfix-server-profile.out. Every 10 seconds one line: how many updates ran and how long they took (100 ms apart when healthy), packets handled, the time spent loading chunks, updating the world, vehicles, sending chunks to players, backups and player syncs, the time in Lua, the number of players, zombies, vehicles and heating items, and memory. Every minute the Lua handlers (by mod and file) and packet types that cost the most. Any update or packet over 200 ms gets a SPIKE entry with samples of what the server was doing. It changes nothing in the game and costs a little time per Lua call and packet. It does nothing in single player or on a game joined to someone else's server.
+For server admins and hosts (a dedicated server, or the server of a game you host): writes a profile of the server's update loop to Zomboid/zfix-server-profile.out. Every 10 seconds one line: how many updates ran and how long they took (100 ms apart when healthy), packets handled, the time spent loading chunks, updating the world, vehicles, sending chunks to players, backups and player syncs, the time in Lua, the number of players, zombies, vehicles and heating items, and memory. Every minute the Lua handlers (by mod and file) and packet types that cost the most. Any update or packet over 200 ms gets a SPIKE entry with samples of what the server was doing. It changes nothing in the game and costs a little time per Lua call and packet. It does nothing in single player or on a game joined to someone else's server. With PZ Optimization in the hosted game, the time per Lua handler is missing.
 
 [b]Fewer zombie owner checks (server)[/b]
 java.ini: [i]ZombieOwnerChecks[/i]

@@ -8,29 +8,24 @@ game).
 
 ## Open
 
-- [ ] Release 4.3.7 (changenotes.txt has the entry, mod.info still says 4.3.6): version bump, `java/build.sh`, the
-      release check on a real server start, then the upload. Before it, host one game from the main menu with PZ
+- [ ] Release 4.3.7: upload it (prepared 2026-12-23: version bumped, jar built, checked on a real dedicated server
+      start and against PZ Optimization 2585ec6a and c6429016). Before it, host one game from the main menu with PZ
       Optimization installed and read the hosted server's `agent.log`: `HostAgent.place` (our agent behind pzopt's)
       has only passed its self-check, never a real hosted game.
-- [ ] Update PZ Optimization in the game to release 2585ec6a (`java/check-pzopt.sh` passed against it 2026-12-22),
-      start once and read `ZomboidFixesB42\agent.log`.
+- [ ] Look at Full Bright once in game with the Java add-on's `FullBright` on and PZ Optimization's per-pixel lighting
+      on (4.3.7 keeps the lamps there): rooms and tunnels lit, not dark.
 - [ ] Moving the add-on's optimizations into PZ Optimization (issue 160): what is sent, what is left, the order and
       the set-up on another computer are in the fork's `TODO.md` (github.com/tieeeeen1994/PZ_Optimization, branch
-      master; read it first). State 2026-12-21: PR 165 (loading freeze) open, PR 166 (craft ingredient tested once) a
-      draft whose description still needs the test result, no review yet. After the maintainer merges one: a
-      `fixed:` fingerprint on our patch for that build (`PzoptLoadingFreeze`, `CraftAddInputOnce`), `java/check-pzopt.sh`
-      against his release, a release of ours.
+      master; read it first). State 2026-12-23: PRs 165, 166, 168 and 169 open, no review yet, rebased onto upstream
+      59d2a78a. After the maintainer merges one: a `fixed:` fingerprint on our patch for that build
+      (`PzoptLoadingFreeze`, `CraftAddInputOnce`, `HandcraftRecipeCacheLeak`, `CraftQueuedAmount`),
+      `java/check-pzopt.sh` against his release, a release of ours.
 - [ ] On every other computer after pulling 2d332cf or later: `java/build.sh` and the install into the game
       (`42.23/java` is gitignored, so a pull alone leaves the old jar in the game folder).
 - [ ] For every new PZ Optimization release, before installing it: `java/check-pzopt.sh <release classes zip>`.
 - [ ] A patch whose class was never handed to our transformer (NOT SEEN) still reads "on" in the status file, so the
       Lua fix steps aside with no Java fix running; only `java/check-pzopt.sh` catches it. Fix: write "on" to the status
       file only once the patch's method really changed, like the log line.
-- [ ] `ServerProfile`'s Lua handler timer (`Event.trigger`) is skipped next to PZ Optimization (it calls handlers
-      through `pzopt.LuaTick`): time the handlers there, or leave it for servers without pzopt and say so in the menu.
-- [ ] `CraftInputItems` counts as "not needed" next to PZ Optimization because its loop item B1097 does the work; a
-      player who sets pzopt's `loops` to none gets neither. Decide: accept, or keep ours on when B1097 is off.
-- [ ] `CraftAddInputOnce.java`'s comment still says PZ Optimization does not replace `CraftRecipeData`; it does.
 - [ ] Play `StatusTextOffRadio` (beta, 2026-12-16) on the server, two players more than 3 tiles apart, both with a
       switched-on walkie on the belt, same frequency: a Gunworks fire mode switch shows on the shooter's screen only; typed
       chat and voice still arrive over the radio. Option off: the other player reads the fire mode line.

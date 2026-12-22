@@ -19,7 +19,6 @@ import zfix.patches.BagContentsSync;
 import zfix.patches.ConsistentSaves;
 import zfix.patches.AnimalPenClientReplay;
 import zfix.patches.CraftAddInputOnce;
-import zfix.patches.CraftInputItems;
 import zfix.patches.CraftManualInputsScope;
 import zfix.patches.CraftQueuedAmount;
 import zfix.patches.FastForwardAnimEvents;
@@ -64,7 +63,7 @@ import zfix.patches.InstantTransfers;
  */
 public final class Agent {
    /** Every fix. A new one goes here and gets its line in java/java.ini. */
-   static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftInputItems.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH,
+   static final Patch[] PATCHES = { HandcraftRecipeCacheLeak.PATCH, CraftQueuedAmount.PATCH, CraftManualInputsScope.PATCH,
       CraftAddInputOnce.PATCH, NoDebugShortcuts.PATCH, PzoptLoadingFreeze.PATCH, MainMenu.PATCH,
       AnimalPenClientReplay.PATCH, AnimalPenCatchUp.FROZEN, AnimalPenCatchUp.OVERLAP, AnimalPenCatchUp.HUTCH, AnimalPenCatchUp.SAVE, AnimalPenCatchUp.RESTART, TimedActionReject.PATCH,
       FastForwardAnimEvents.PATCH, FastForwardItems.STEP, FastForwardItems.COOKING, FastForwardItems.SPEED, FastForwardItems.COOKING_TICKS,
