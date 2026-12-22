@@ -12,7 +12,7 @@ game).
       release check on a real server start, then the upload. Before it, host one game from the main menu with PZ
       Optimization installed and read the hosted server's `agent.log`: `HostAgent.place` (our agent behind pzopt's)
       has only passed its self-check, never a real hosted game.
-- [ ] Update PZ Optimization in the game to release 3111ad8e (`java/check-pzopt.sh` passed against it 2026-12-21),
+- [ ] Update PZ Optimization in the game to release 2585ec6a (`java/check-pzopt.sh` passed against it 2026-12-22),
       start once and read `ZomboidFixesB42\agent.log`.
 - [ ] Moving the add-on's optimizations into PZ Optimization (issue 160): what is sent, what is left, the order and
       the set-up on another computer are in the fork's `TODO.md` (github.com/tieeeeen1994/PZ_Optimization, branch
