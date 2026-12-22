@@ -17,6 +17,8 @@ goes into the matching repo's CLAUDE.md at once (memory alone is lost on the oth
 - **Pull first** (user, 2026-12-21): `git fetch` and bring the branch up to date before any work or audit, in every
   mod's repo. The user works from several computers, so a checkout can be behind (a session that day audited and
   redid 4.3.5 / 4.3.6 on a checkout 5 commits old, with the old add-on in the game folder too).
+- **No Claude attribution, in every mod's repo** (user, 2026-12-22): no `Co-Authored-By: Claude` line in commits, no
+  "Generated with" line in PRs. Old commits stay as they are.
 - **42.23 only from now on** (user, 2026-12-15; 42.23.0 stable since 2026-12-14): forget 42.22. All work, fixes and
   features go into the `42.23` folder only; `42.20` (what 42.22.2 loads) stays frozen as it is, untouched. Don't trace,
   test, compare against or write notes for 42.22 any more; new Java patches need only a 42.23 fingerprint (existing
