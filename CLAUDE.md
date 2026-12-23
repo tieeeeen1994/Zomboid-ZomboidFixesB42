@@ -301,7 +301,7 @@ first, as the game launches. **`java/check-pzopt.sh [release classes zip]`** (20
 game's `pzopt/`) does that in a scratch copy under `java/build/pzopt-check`, game and Zomboid folders untouched
 (`-Duser.home` and `-cachedir=` point there): run it for every new pzopt release before installing it. Release
 3111ad8e (2026-12-20, 964 override classes, 92 game classes loaded in its premain), 2585ec6a (2026-12-21, render
-passes only since 3111ad8e; checked and installed 2026-12-22, two real starts with every patch on), c6429016 (2026-12-22, newest; checked 2026-12-23, not installed) and 05e195ed: every
+passes only since 3111ad8e; checked and installed 2026-12-22, two real starts with every patch on), c6429016, 31f2f4c0 (2026-12-22, newest: liquid blood and rain, off by default; checked and installed 2026-12-23) and 05e195ed: every
 patch on, only ServerProfile's `Event.trigger` skipped (pzopt calls handlers through
 `pzopt.LuaTick`; the three timers pzopt's classes skipped got its fingerprints).
 **Agent order** (found 2026-12-21): pzopt's transformer ignores the bytes it is given and returns its own class file,
