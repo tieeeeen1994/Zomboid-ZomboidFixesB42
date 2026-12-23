@@ -9,7 +9,7 @@ game).
 ## Open
 
 - [ ] Release 4.3.7: upload it (prepared 2026-12-23: version bumped, jar built, checked on a real dedicated server
-      start and against PZ Optimization 2585ec6a and c6429016). Before it, host one game from the main menu with PZ
+      start and against PZ Optimization 2585ec6a, c6429016 and b111dddc). Before it, host one game from the main menu with PZ
       Optimization installed and read the hosted server's `agent.log`: `HostAgent.place` (our agent behind pzopt's)
       has only passed its self-check, never a real hosted game.
 - [ ] Look at Full Bright once in game with the Java add-on's `FullBright` on and PZ Optimization's per-pixel lighting
